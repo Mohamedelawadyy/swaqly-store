@@ -15,7 +15,7 @@ const fail = (status: number, code: string) =>
   HttpResponse.json({ success: false, message: 'رسالة', data: null, errors: { field: ['bad'] }, code }, { status })
 
 const server = setupServer()
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {
   server.resetHandlers()
   vi.restoreAllMocks()

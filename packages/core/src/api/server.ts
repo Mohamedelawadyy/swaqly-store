@@ -52,12 +52,10 @@ export async function storefrontGet<T>(
     throw new ApiError(0, 'network', 'network')
   }
 
-  let body: Envelope<T> | null = null
-  try {
-    body = (await response.json()) as Envelope<T>
-  } catch {
-    body = null
-  }
+  const body = await response.json().then(
+    (json) => json as Envelope<T>,
+    () => null,
+  )
 
   const allowed = response.ok || (opts.allowStatus ?? []).includes(response.status)
   if (!allowed || !body || body.data === null || body.data === undefined) {
