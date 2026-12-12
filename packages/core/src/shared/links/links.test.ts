@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { StorefrontRenderData } from '../contract'
-import render from '../../test/fixtures/render-index.demo.json'
+import type { StorefrontRenderData } from '../../contract'
+import render from '../../../test/fixtures/render-index.demo.json'
 import { linkHref } from './links'
 
 const data = render.data as unknown as StorefrontRenderData

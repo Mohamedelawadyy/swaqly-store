@@ -1,6 +1,8 @@
 import 'server-only'
 import type { Category, Locale, PublicStore, RequestContext, StorefrontRender, StorefrontTheme } from '@souqly/core'
-import { getStore, getTheme, renderPath, storefrontGet } from '@souqly/core/api/server'
+import { getCategories } from '@souqly/core/modules/catalog'
+import { renderPath } from '@souqly/core/modules/pages'
+import { getStore, getTheme } from '@souqly/core/modules/store'
 import { cacheLife, cacheTag } from 'next/cache'
 import { env } from '../env'
 import { storeProblem, type StoreProblem } from './store-errors'
@@ -39,7 +41,7 @@ export async function loadStoreBundle(store: string, locale: Locale): Promise<Lo
     ;[storeInfo, theme, categories] = await Promise.all([
       getStore(c),
       getTheme(c),
-      storefrontGet<Category[]>(c, '/storefront/categories').then((r) => r.data),
+      getCategories(c),
     ])
   } catch (error) {
     return failed(error)

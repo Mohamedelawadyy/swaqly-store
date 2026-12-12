@@ -20,4 +20,14 @@ describe('package boundaries', { timeout: 30_000 }, () => {
     const errors = await restrictedImports('tooling/lint-fixtures/packages/core/imports-react.ts')
     expect(errors).toHaveLength(2)
   })
+
+  it('a core module uses another module through its index only', async () => {
+    const errors = await restrictedImports('tooling/lint-fixtures/packages/core/modules/cart/imports-other-module.ts')
+    expect(errors.map((e) => e.line)).toEqual([2])
+  })
+
+  it('shared code may not import a module', async () => {
+    const errors = await restrictedImports('tooling/lint-fixtures/packages/core/shared/money/imports-module.ts')
+    expect(errors.map((e) => e.line)).toEqual([2])
+  })
 })

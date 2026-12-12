@@ -1,4 +1,3 @@
-import type { PublicStore, StorefrontRender, StorefrontTheme } from '../contract'
 import { ApiError } from './errors'
 import type { RequestContext } from './request-context'
 
@@ -65,12 +64,3 @@ export async function storefrontGet<T>(
   }
   return { data: body.data, status: response.status }
 }
-
-export const getStore = (ctx: RequestContext) =>
-  storefrontGet<PublicStore>(ctx, '/storefront/store').then((r) => r.data)
-
-export const getTheme = (ctx: RequestContext) =>
-  storefrontGet<StorefrontTheme>(ctx, '/storefront/theme').then((r) => r.data)
-
-export const renderPath = (ctx: RequestContext, path: string) =>
-  storefrontGet<StorefrontRender>(ctx, '/storefront/render', { path }, { allowStatus: [404] }).then((r) => r.data)

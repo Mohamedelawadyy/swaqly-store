@@ -1,5 +1,5 @@
-import type { StorefrontRenderData, ThemeLinkValue } from '../contract'
-import { localizedHref, type Locale } from '../i18n/locale'
+import type { StorefrontRenderData, ThemeLinkValue } from '../../contract'
+import { localizedHref, type Locale } from '../i18n'
 
 const SAFE_ABSOLUTE = /^https?:\/\//i
 

@@ -1,26 +1,13 @@
-import { http, HttpResponse } from 'msw'
-import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import render from '../../test/fixtures/render-index.demo.json'
-import theme from '../../test/fixtures/theme.demo.json'
+import { describe, expect, it, vi } from 'vitest'
+import type { StorefrontTheme } from '../../contract'
+import { API, ctx, fail, http, HttpResponse, ok, mockApi } from '../../../test/api'
+import theme from '../../../test/fixtures/theme.demo.json'
+import { storefrontGet } from './client'
 import { ApiError } from './errors'
 import type { RequestContext } from './request-context'
-import { getTheme, renderPath, storefrontGet } from './server'
 
-const API = 'https://api.test/api/v1'
-const ctx: RequestContext = { apiUrl: API, store: 'demo', locale: 'ar', deviceId: 'device-0123456789abcdef' }
-const ok = (data: unknown, status = 200) =>
-  HttpResponse.json({ success: true, message: 'ok', data, errors: null, code: null }, { status })
-const fail = (status: number, code: string) =>
-  HttpResponse.json({ success: false, message: 'رسالة', data: null, errors: { field: ['bad'] }, code }, { status })
-
-const server = setupServer()
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => {
-  server.resetHandlers()
-  vi.restoreAllMocks()
-})
-afterAll(() => server.close())
+const server = mockApi()
+const getTheme = (c: RequestContext) => storefrontGet<StorefrontTheme>(c, '/storefront/theme').then((r) => r.data)
 
 describe('storefrontGet', () => {
   it('sends store, language and device headers', async () => {
@@ -36,31 +23,6 @@ describe('storefrontGet', () => {
     expect(seen?.get('accept-language')).toBe('en')
     expect(seen?.get('x-device-id')).toBe('device-0123456789abcdef')
     expect(seen?.get('accept')).toBe('application/json')
-  })
-
-  it('unwraps data', async () => {
-    server.use(http.get(`${API}/storefront/theme`, () => ok(theme)))
-    const result = await getTheme(ctx)
-    expect(result.theme.key).toBe('souqly-basic')
-  })
-
-  it('render 404 returns the body', async () => {
-    server.use(http.get(`${API}/storefront/render`, () => ok({ ...render, type: 'not_found', http_status: 404 }, 404)))
-    const result = await renderPath(ctx, '/nope')
-    expect(result.type).toBe('not_found')
-    expect(result.http_status).toBe(404)
-  })
-
-  it('sends the path to render', async () => {
-    let path: string | null = null
-    server.use(
-      http.get(`${API}/storefront/render`, ({ request }) => {
-        path = new URL(request.url).searchParams.get('path')
-        return ok(render)
-      }),
-    )
-    await renderPath(ctx, '/products/x')
-    expect(path).toBe('/products/x')
   })
 
   it('maps errors', async () => {

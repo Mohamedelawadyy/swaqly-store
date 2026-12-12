@@ -69,14 +69,14 @@ store-swaqly/
 │  ├─ middleware.ts                 الدومين → المتجر، اللغة، كوكي المعاينة، device id
 │  └─ public/themes/<key>/<hash>.css   ناتج build الـ CSS لكل ثيم
 ├─ packages/
-│  ├─ core/                         مفيش UI هنا
-│  │  ├─ api/                       client للسيرفر (fetch + tags) وللمتصفح، والأخطاء
+│  ├─ core/src/                     مفيش UI هنا
+│  │  ├─ modules/<ميزة>/            المنطق بس، زي modules الداشبورد:
+│  │  │     <ميزة>.api.ts · .types.ts · .rules.ts · .schemas.ts · .mocks.ts · index.ts
+│  │  │     store (المتجر والثيم) · pages (render) · catalog · cart · checkout · orders · account · reviews · shipping
+│  │  ├─ shared/                    http (الـ client والأخطاء) · i18n · money · links
 │  │  ├─ contract/                  الأنواع المتولّدة
-│  │  ├─ theme-contract/            شكل الثيم (interface) + Zod لمستند الصفحة والـ manifest
-│  │  ├─ cart/                      حالة السلة ومنطقها
-│  │  ├─ headless/                  hooks من غير شكل: useAddToCart، useSearch، useVariantPicker…
-│  │  └─ seo/ i18n/ money/ media/
-│  └─ platform-ui/                  مكوّنات صفحات المنصة، بتاخد tokens بس
+│  │  └─ theme-contract/            شكل الثيم (interface) + Zod لمستند الصفحة والـ manifest
+│  └─ platform-ui/modules/<ميزة>/   شكل صفحات المنصة (السلة والدفع والحساب) بنفس أسماء الـ modules، بتاخد tokens بس
 ├─ themes/
 │  └─ naseem/
 │     ├─ manifest.json              الإعدادات، الـ sections، القوالب الافتراضية، الـ presets
@@ -95,6 +95,9 @@ store-swaqly/
 - `themes/*` بتستورد من `@souqly/core` بس. ممنوع من ثيم تاني، ومن `apps/`، ومن `platform-ui`.
 - `platform-ui` بتستورد من `core` بس.
 - `core` ما بتستوردش من أي حاجة فوقها.
+- جوه `core`: الـ module بيستورد من module تاني عن طريق الـ `index` بتاعه بس (`../catalog`، مش `../catalog/catalog.api`). و`shared` ما بيستوردش من أي module.
+- الـ module بيتعمل لما الميزة بتاعته تتبني، مش قبلها. في M1 موجود `store` و`pages` و`catalog` بس.
+- نداءات الباك إند بتتستورد من `@souqly/core/modules/<ميزة>`. أما `@souqly/core` نفسه فبيصدّر الأدوات المشتركة وعقد الثيم والقواعد، عشان كود الثيم اللي بيشتغل في المتصفح ما يسحبش نداءات API بالغلط.
 
 ## 6. عقد الثيم (theme-contract)
 

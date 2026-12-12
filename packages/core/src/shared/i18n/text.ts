@@ -1,4 +1,4 @@
-import type { Bilingual } from '../contract'
+import type { Bilingual } from '../../contract'
 import type { Locale } from './locale'
 
 /** The text in the asked language, else the other one; null when there is nothing to show. */

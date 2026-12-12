@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { getTheme, renderPath } from '@souqly/core/api/server'
+import { renderPath } from '@souqly/core/modules/pages'
+import { getTheme } from '@souqly/core/modules/store'
 import { server } from './server'
 import { afterAll, beforeAll } from 'vitest'
 

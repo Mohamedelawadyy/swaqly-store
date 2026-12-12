@@ -8,7 +8,7 @@ import type {
   StorefrontTheme,
   ThemeMediaEntry,
 } from '../contract'
-import type { Locale } from '../i18n/locale'
+import type { Locale } from '../shared/i18n'
 import type { CssVars } from './css-vars'
 import type { ThemeSection } from './document'
 

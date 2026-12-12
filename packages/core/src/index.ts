@@ -1,9 +1,12 @@
-export * from './api/errors'
-export type { RequestContext } from './api/request-context'
-export * from './i18n/locale'
-export * from './i18n/text'
-export * from './money/money'
-export * from './links/links'
+/**
+ * What themes and the app use from core. Shared helpers and the theme contract live here; the backend calls are in
+ * their modules (@souqly/core/modules/<name>), so a theme's client code never pulls them in by accident.
+ */
+export { ApiError, type RequestContext } from './shared/http'
+export * from './shared/i18n'
+export * from './shared/money'
+export * from './shared/links'
+export * from './modules/catalog/catalog.rules'
 export * from './theme-contract/css-vars'
 export * from './theme-contract/document'
 export type * from './theme-contract/module'

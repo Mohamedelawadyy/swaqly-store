@@ -1,4 +1,4 @@
-import type { Locale } from '../i18n/locale'
+import type { Locale } from '../i18n'
 
 /** Who is asking: the store (slug or host), the shopper's language and device, and a preview token if any. */
 export interface RequestContext {

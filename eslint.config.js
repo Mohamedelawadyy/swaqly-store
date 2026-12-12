@@ -20,6 +20,18 @@ const coreBoundary = {
   ],
 }
 
+/** Inside core (spec §5.1): a module uses another module through its index only; shared code uses no module. */
+const moduleBoundary = {
+  patterns: [
+    ...coreBoundary.patterns,
+    { regex: '^\\.\\./(?!\\.\\.)[^/]+/.+', message: "Import another module through its index ('../catalog'), not its files." },
+  ],
+}
+
+const sharedBoundary = {
+  patterns: [...coreBoundary.patterns, { regex: '(^|/)modules(/|$)', message: 'shared code may not depend on a feature module.' }],
+}
+
 export default tseslint.config(
   {
     ignores: [
@@ -52,5 +64,13 @@ export default tseslint.config(
   {
     files: ['packages/core/**/*.ts', 'tooling/lint-fixtures/packages/core/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', coreBoundary] },
+  },
+  {
+    files: ['packages/core/src/modules/**/*.ts', 'tooling/lint-fixtures/packages/core/modules/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', moduleBoundary] },
+  },
+  {
+    files: ['packages/core/src/shared/**/*.ts', 'tooling/lint-fixtures/packages/core/shared/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', sharedBoundary] },
   },
 )
