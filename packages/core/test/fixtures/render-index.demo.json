@@ -1,0 +1,778 @@
+{
+  "path": "/",
+  "type": "index",
+  "http_status": 200,
+  "theme": {
+    "store_theme_id": "01a20f95-7b6f-70d9-8750-f5425d7f56a4",
+    "key": "souqly-basic",
+    "name": {
+      "ar": "سوقلي الأساسي",
+      "en": "Souqly Basic"
+    },
+    "version": "1.1.0",
+    "settings_revision": 1
+  },
+  "template": {
+    "id": "01a20f95-7b76-73c6-9781-1031494b9292",
+    "type": "index",
+    "suffix": "default",
+    "handle": "index",
+    "requested_suffix": "default",
+    "fallback": false,
+    "fallback_reason": "none"
+  },
+  "document": {
+    "sections": [
+      {
+        "id": "hero-1",
+        "type": "hero",
+        "blocks": [
+          {
+            "id": "heading-1",
+            "type": "heading",
+            "disabled": false,
+            "settings": {
+              "text": {
+                "ar": "أهلًا بك في متجرنا",
+                "en": "Welcome to our store"
+              }
+            }
+          },
+          {
+            "id": "button-1",
+            "type": "button",
+            "disabled": false,
+            "settings": {
+              "link": {
+                "type": "none"
+              },
+              "label": {
+                "ar": "تسوق الآن",
+                "en": "Shop now"
+              }
+            }
+          }
+        ],
+        "locked": false,
+        "version": 1,
+        "disabled": false,
+        "settings": {
+          "image": null,
+          "height": "large"
+        }
+      },
+      {
+        "id": "categories-1",
+        "type": "categoryList",
+        "blocks": [],
+        "locked": false,
+        "version": 1,
+        "disabled": false,
+        "settings": {
+          "limit": 6,
+          "title": {
+            "ar": "تسوق حسب التصنيف",
+            "en": "Shop by category"
+          }
+        }
+      },
+      {
+        "id": "products-1",
+        "type": "productGrid",
+        "blocks": [],
+        "locked": false,
+        "version": 1,
+        "disabled": false,
+        "settings": {
+          "limit": 8,
+          "title": {
+            "ar": "منتجات مختارة",
+            "en": "Featured products"
+          },
+          "source": null,
+          "columns": 4
+        }
+      },
+      {
+        "id": "newsletter-1",
+        "type": "newsletter",
+        "blocks": [],
+        "locked": false,
+        "version": 1,
+        "disabled": false,
+        "settings": {
+          "text": {
+            "ar": "",
+            "en": ""
+          },
+          "title": {
+            "ar": "اشترك في نشرتنا",
+            "en": "Join our newsletter"
+          }
+        }
+      }
+    ],
+    "schemaVersion": 1
+  },
+  "document_source": "published",
+  "revision": {
+    "id": "01a20f95-7b79-7462-8da5-3dbe36823818",
+    "number": 2
+  },
+  "entity": null,
+  "data": {
+    "products": {
+      "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2": {
+        "id": "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+        "type": "physical",
+        "slug": "white-cotton-shirt",
+        "name": "قميص قطن أبيض",
+        "description": "وصف قميص قطن أبيض.",
+        "description_format": "text",
+        "description_text": "وصف قميص قطن أبيض.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "slug": "men",
+          "name": "رجالي"
+        },
+        "price": {
+          "amount": 45000,
+          "compare_at_amount": 60000,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "per_variant",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "cotton"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "قميص قطن أبيض",
+            "en": "White cotton shirt"
+          },
+          "description": {
+            "ar": "وصف قميص قطن أبيض.",
+            "en": "Description of the White cotton shirt."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": [
+          {
+            "id": "01a20f95-7ce1-7b7c-837f-21a10e7ab98b",
+            "options": {
+              "size": "S"
+            },
+            "price_amount": 45000,
+            "price_source": "product",
+            "compare_at_amount": 60000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7ce4-734f-8e76-433d658afc0e",
+            "options": {
+              "size": "M"
+            },
+            "price_amount": 45000,
+            "price_source": "product",
+            "compare_at_amount": 60000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7ce6-71eb-a4e9-c9fa2deb7ed0",
+            "options": {
+              "size": "L"
+            },
+            "price_amount": 45000,
+            "price_source": "product",
+            "compare_at_amount": 60000,
+            "in_stock": false,
+            "stock_tracking": "tracked"
+          }
+        ]
+      },
+      "01a20f95-7ce9-727e-9ca5-e3bfb101939e": {
+        "id": "01a20f95-7ce9-727e-9ca5-e3bfb101939e",
+        "type": "physical",
+        "slug": "beige-linen-trousers",
+        "name": "بنطلون كتان بيج",
+        "description": "وصف بنطلون كتان بيج.",
+        "description_format": "text",
+        "description_text": "وصف بنطلون كتان بيج.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "slug": "men",
+          "name": "رجالي"
+        },
+        "price": {
+          "amount": 65000,
+          "compare_at_amount": null,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "per_variant",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "linen"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "بنطلون كتان بيج",
+            "en": "Beige linen trousers"
+          },
+          "description": {
+            "ar": "وصف بنطلون كتان بيج.",
+            "en": "Description of the Beige linen trousers."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": [
+          {
+            "id": "01a20f95-7cec-7f43-8be0-be9af3d9eeb9",
+            "options": {
+              "size": "S"
+            },
+            "price_amount": 65000,
+            "price_source": "product",
+            "compare_at_amount": null,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cee-7d95-aa6f-7a86c7458aa3",
+            "options": {
+              "size": "M"
+            },
+            "price_amount": 65000,
+            "price_source": "product",
+            "compare_at_amount": null,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cf0-7aa3-8eb9-7a604419b6fe",
+            "options": {
+              "size": "L"
+            },
+            "price_amount": 65000,
+            "price_source": "product",
+            "compare_at_amount": null,
+            "in_stock": false,
+            "stock_tracking": "tracked"
+          }
+        ]
+      },
+      "01a20f95-7cf7-7d91-b62f-14191bc388a9": {
+        "id": "01a20f95-7cf7-7d91-b62f-14191bc388a9",
+        "type": "physical",
+        "slug": "summer-dress",
+        "name": "فستان صيفي",
+        "description": "وصف فستان صيفي.",
+        "description_format": "text",
+        "description_text": "وصف فستان صيفي.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb",
+          "slug": "women",
+          "name": "حريمي"
+        },
+        "price": {
+          "amount": 89000,
+          "compare_at_amount": 110000,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "per_variant",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "linen"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "فستان صيفي",
+            "en": "Summer dress"
+          },
+          "description": {
+            "ar": "وصف فستان صيفي.",
+            "en": "Description of the Summer dress."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": [
+          {
+            "id": "01a20f95-7cfb-771e-9610-bf303f5ea34e",
+            "options": {
+              "size": "S"
+            },
+            "price_amount": 89000,
+            "price_source": "product",
+            "compare_at_amount": 110000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cfd-726e-aff7-d61d8c1b6753",
+            "options": {
+              "size": "M"
+            },
+            "price_amount": 89000,
+            "price_source": "product",
+            "compare_at_amount": 110000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cfe-7f3b-9865-cec8774ffb4e",
+            "options": {
+              "size": "L"
+            },
+            "price_amount": 89000,
+            "price_source": "product",
+            "compare_at_amount": 110000,
+            "in_stock": false,
+            "stock_tracking": "tracked"
+          }
+        ]
+      },
+      "01a20f95-7cf3-7683-b4e4-5cf632aa8008": {
+        "id": "01a20f95-7cf3-7683-b4e4-5cf632aa8008",
+        "type": "physical",
+        "slug": "basic-t-shirt",
+        "name": "تيشيرت أساسي",
+        "description": "وصف تيشيرت أساسي.",
+        "description_format": "text",
+        "description_text": "وصف تيشيرت أساسي.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "slug": "men",
+          "name": "رجالي"
+        },
+        "price": {
+          "amount": 22000,
+          "compare_at_amount": null,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "tracked",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "cotton"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "تيشيرت أساسي",
+            "en": "Basic t-shirt"
+          },
+          "description": {
+            "ar": "وصف تيشيرت أساسي.",
+            "en": "Description of the Basic t-shirt."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": []
+      },
+      "01a20f95-7d05-7f8d-b3a9-98e8d9c2c063": {
+        "id": "01a20f95-7d05-7f8d-b3a9-98e8d9c2c063",
+        "type": "physical",
+        "slug": "cotton-scarf",
+        "name": "شال قطن",
+        "description": "وصف شال قطن.",
+        "description_format": "text",
+        "description_text": "وصف شال قطن.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb",
+          "slug": "women",
+          "name": "حريمي"
+        },
+        "price": {
+          "amount": 18000,
+          "compare_at_amount": null,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "tracked",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "cotton"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "شال قطن",
+            "en": "Cotton scarf"
+          },
+          "description": {
+            "ar": "وصف شال قطن.",
+            "en": "Description of the Cotton scarf."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": []
+      },
+      "01a20f95-7d01-7d89-a12b-da1976fa50ad": {
+        "id": "01a20f95-7d01-7d89-a12b-da1976fa50ad",
+        "type": "physical",
+        "slug": "linen-blouse",
+        "name": "بلوزة كتان",
+        "description": "وصف بلوزة كتان.",
+        "description_format": "text",
+        "description_text": "وصف بلوزة كتان.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb",
+          "slug": "women",
+          "name": "حريمي"
+        },
+        "price": {
+          "amount": 52000,
+          "compare_at_amount": null,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "tracked",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "linen"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "بلوزة كتان",
+            "en": "Linen blouse"
+          },
+          "description": {
+            "ar": "وصف بلوزة كتان.",
+            "en": "Description of the Linen blouse."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": []
+      }
+    },
+    "categories": {
+      "01a20f95-7ccd-7512-ab6b-c662b409cdac": {
+        "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+        "parent_id": null,
+        "name": {
+          "ar": "رجالي",
+          "en": "Men"
+        },
+        "name_text": "رجالي",
+        "slug": "men",
+        "image_url": null,
+        "position": 1,
+        "is_active": true,
+        "status": "active",
+        "archived_at": null,
+        "archived_by": {
+          "type": "none",
+          "id": null,
+          "name": ""
+        },
+        "archived_note": "",
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "رجالي",
+            "en": "Men"
+          },
+          "description": {
+            "ar": "رجالي",
+            "en": "Men"
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        }
+      },
+      "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb": {
+        "id": "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb",
+        "parent_id": null,
+        "name": {
+          "ar": "حريمي",
+          "en": "Women"
+        },
+        "name_text": "حريمي",
+        "slug": "women",
+        "image_url": null,
+        "position": 2,
+        "is_active": true,
+        "status": "active",
+        "archived_at": null,
+        "archived_by": {
+          "type": "none",
+          "id": null,
+          "name": ""
+        },
+        "archived_note": "",
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "حريمي",
+            "en": "Women"
+          },
+          "description": {
+            "ar": "حريمي",
+            "en": "Women"
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        }
+      }
+    },
+    "pages": {},
+    "media": {},
+    "sections": {
+      "categories-1": {
+        "categories": [
+          "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb"
+        ]
+      },
+      "products-1": {
+        "products": [
+          "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+          "01a20f95-7ce9-727e-9ca5-e3bfb101939e",
+          "01a20f95-7cf3-7683-b4e4-5cf632aa8008",
+          "01a20f95-7cf7-7d91-b62f-14191bc388a9",
+          "01a20f95-7d01-7d89-a12b-da1976fa50ad",
+          "01a20f95-7d05-7f8d-b3a9-98e8d9c2c063"
+        ]
+      }
+    }
+  },
+  "cache_tags": [
+    "store:01a20f95-7a4a-7800-8aa0-fe663dc4950b",
+    "theme:01a20f95-7b6f-70d9-8750-f5425d7f56a4",
+    "template:01a20f95-7b76-73c6-9781-1031494b9292",
+    "categories:top",
+    "grid:store",
+    "product:01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+    "product:01a20f95-7ce9-727e-9ca5-e3bfb101939e",
+    "product:01a20f95-7cf7-7d91-b62f-14191bc388a9",
+    "product:01a20f95-7cf3-7683-b4e4-5cf632aa8008",
+    "product:01a20f95-7d05-7f8d-b3a9-98e8d9c2c063",
+    "product:01a20f95-7d01-7d89-a12b-da1976fa50ad",
+    "category:01a20f95-7ccd-7512-ab6b-c662b409cdac",
+    "category:01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb"
+  ],
+  "preview": false,
+  "preview_kind": "none"
+}

@@ -1,0 +1,146 @@
+{
+  "store_theme_id": "01a20f95-7b6f-70d9-8750-f5425d7f56a4",
+  "theme": {
+    "key": "souqly-basic",
+    "name": {
+      "ar": "سوقلي الأساسي",
+      "en": "Souqly Basic"
+    }
+  },
+  "version": {
+    "id": "01a20f95-7609-7706-a337-a18bd8f09675",
+    "version": "1.1.0",
+    "schema_version": 1
+  },
+  "settings": {
+    "logo": null,
+    "radius": 8,
+    "font_body": "ibm-plex-sans-arabic",
+    "color_text": "#111827",
+    "logo_width": 140,
+    "logo_source": "custom",
+    "font_heading": "ibm-plex-sans-arabic",
+    "color_primary": "#0F766E",
+    "color_secondary": "#F59E0B",
+    "container_width": "normal",
+    "color_background": "#FFFFFF"
+  },
+  "logo_source": "custom",
+  "brand": {
+    "logo_source_setting": true,
+    "logo": {
+      "source": "custom",
+      "media_id": null,
+      "url": null,
+      "status": "none"
+    },
+    "color_primary": {
+      "source": "custom",
+      "value": "#0F766E"
+    }
+  },
+  "settings_revision": {
+    "id": "01a20f95-7b73-7578-9a17-7ffe05257b75",
+    "number": 1
+  },
+  "header": {
+    "template_id": "01a20f95-7b95-7978-97b1-22c08d502aa0",
+    "document": {
+      "sections": [
+        {
+          "id": "announcement",
+          "type": "announcementBar",
+          "blocks": [],
+          "locked": false,
+          "version": 1,
+          "disabled": true,
+          "settings": {
+            "link": {
+              "type": "none"
+            },
+            "text": {
+              "ar": "شحن مجاني للطلبات الكبيرة",
+              "en": "Free shipping on large orders"
+            }
+          }
+        },
+        {
+          "id": "header",
+          "type": "header",
+          "blocks": [],
+          "locked": false,
+          "version": 2,
+          "disabled": false,
+          "settings": {
+            "sticky": true,
+            "show_search": true,
+            "transparent": false
+          }
+        }
+      ],
+      "schemaVersion": 1
+    },
+    "revision": {
+      "id": "01a20f95-7b97-7ae1-8cb7-c26c77d8beea",
+      "number": 10
+    }
+  },
+  "footer": {
+    "template_id": "01a20f95-7b99-7672-bb08-f332abc4f5c2",
+    "document": {
+      "sections": [
+        {
+          "id": "footer",
+          "type": "footer",
+          "blocks": [],
+          "locked": false,
+          "version": 1,
+          "disabled": false,
+          "settings": {
+            "copyright_text": {
+              "ar": "",
+              "en": ""
+            },
+            "show_payment_icons": true
+          }
+        }
+      ],
+      "schemaVersion": 1
+    },
+    "revision": {
+      "id": "01a20f95-7b9b-777c-886c-5115a0c0bd28",
+      "number": 11
+    }
+  },
+  "revision": 11,
+  "published_at": "2026-11-24T22:03:04+00:00",
+  "media": {},
+  "fonts": {
+    "ibm-plex-sans-arabic": {
+      "key": "ibm-plex-sans-arabic",
+      "family": "IBM Plex Sans Arabic",
+      "scripts": "both",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "files": [],
+      "files_state": "missing",
+      "status": "active"
+    }
+  },
+  "preview": false,
+  "preview_kind": "none",
+  "data": {
+    "products": {},
+    "categories": {},
+    "pages": {},
+    "media": {},
+    "sections": {}
+  },
+  "cache_tags": [
+    "store:01a20f95-7a4a-7800-8aa0-fe663dc4950b",
+    "theme:01a20f95-7b6f-70d9-8750-f5425d7f56a4"
+  ]
+}

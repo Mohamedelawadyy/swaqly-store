@@ -1,0 +1,1253 @@
+{
+  "name": "متجر النيل",
+  "slug": "demo",
+  "blueprint": "fashion",
+  "default_locale": "ar",
+  "locale": "ar",
+  "currency": "EGP",
+  "country": "EG",
+  "timezone": "Africa/Cairo",
+  "holiday": {
+    "active": false,
+    "until": null,
+    "ends_at": null,
+    "message": {
+      "ar": null,
+      "en": null
+    },
+    "message_text": null,
+    "stop_orders": false
+  },
+  "accepting_orders": true,
+  "branding": {
+    "logo_url": "https://79-72-6-122.sslip.io/storage/stores/01a20f95-7a4a-7800-8aa0-fe663dc4950b/zS6wq3cGai7p9Nc8gJ1tf2aYOPnc9noUcZY5U6d8.png",
+    "primary_color": "#0F766E",
+    "favicon_url": "none",
+    "palette": "none",
+    "powered_by": false
+  },
+  "announcement": {
+    "state": "inactive",
+    "text": {
+      "ar": "",
+      "en": ""
+    },
+    "text_text": "",
+    "link": null
+  },
+  "social": {},
+  "site_verification": {},
+  "legal": {
+    "legal_name": "",
+    "address": {
+      "line": "",
+      "city": "",
+      "region": "",
+      "region_name": null,
+      "country": "EG"
+    },
+    "commercial_registration": "",
+    "tax_number": "",
+    "state": "missing"
+  },
+  "policies": [],
+  "policy_values": {
+    "currency": "EGP",
+    "returns": {
+      "return_days": 30,
+      "return_method": "not_set",
+      "return_fees": "not_set"
+    },
+    "shipping": {
+      "country": "EG",
+      "mode": "flat",
+      "regions": [
+        {
+          "code": "EG-C",
+          "name": {
+            "ar": "القاهرة",
+            "en": "Cairo"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-GZ",
+          "name": {
+            "ar": "الجيزة",
+            "en": "Giza"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-ALX",
+          "name": {
+            "ar": "الإسكندرية",
+            "en": "Alexandria"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-KB",
+          "name": {
+            "ar": "القليوبية",
+            "en": "Qalyubia"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-ASN",
+          "name": {
+            "ar": "أسوان",
+            "en": "Aswan"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-AST",
+          "name": {
+            "ar": "أسيوط",
+            "en": "Asyut"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-BH",
+          "name": {
+            "ar": "البحيرة",
+            "en": "Beheira"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-BNS",
+          "name": {
+            "ar": "بني سويف",
+            "en": "Beni Suef"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-DK",
+          "name": {
+            "ar": "الدقهلية",
+            "en": "Dakahlia"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-DT",
+          "name": {
+            "ar": "دمياط",
+            "en": "Damietta"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-FYM",
+          "name": {
+            "ar": "الفيوم",
+            "en": "Faiyum"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-GH",
+          "name": {
+            "ar": "الغربية",
+            "en": "Gharbia"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-IS",
+          "name": {
+            "ar": "الإسماعيلية",
+            "en": "Ismailia"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-KFS",
+          "name": {
+            "ar": "كفر الشيخ",
+            "en": "Kafr El Sheikh"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-LX",
+          "name": {
+            "ar": "الأقصر",
+            "en": "Luxor"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-MT",
+          "name": {
+            "ar": "مطروح",
+            "en": "Matrouh"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-MN",
+          "name": {
+            "ar": "المنيا",
+            "en": "Minya"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-MNF",
+          "name": {
+            "ar": "المنوفية",
+            "en": "Monufia"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-WAD",
+          "name": {
+            "ar": "الوادي الجديد",
+            "en": "New Valley"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-SIN",
+          "name": {
+            "ar": "شمال سيناء",
+            "en": "North Sinai"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-PTS",
+          "name": {
+            "ar": "بورسعيد",
+            "en": "Port Said"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-KN",
+          "name": {
+            "ar": "قنا",
+            "en": "Qena"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-BA",
+          "name": {
+            "ar": "البحر الأحمر",
+            "en": "Red Sea"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-SHR",
+          "name": {
+            "ar": "الشرقية",
+            "en": "Sharqia"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-SHG",
+          "name": {
+            "ar": "سوهاج",
+            "en": "Sohag"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-JS",
+          "name": {
+            "ar": "جنوب سيناء",
+            "en": "South Sinai"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        },
+        {
+          "code": "EG-SUZ",
+          "name": {
+            "ar": "السويس",
+            "en": "Suez"
+          },
+          "served": "flat",
+          "served_by": "not_applicable",
+          "fee_amount": 5000,
+          "free_shipping": {
+            "mode": "over_amount",
+            "over_amount": 150000
+          },
+          "eta": {
+            "mode": "none",
+            "min": 0,
+            "max": 0
+          },
+          "cod": "allowed",
+          "methods": []
+        }
+      ]
+    },
+    "cod": {
+      "state": "available",
+      "deposit": {
+        "mode": "none",
+        "amount": 0,
+        "percent": 0,
+        "applies_to": "new_and_risky"
+      }
+    }
+  },
+  "contact": {
+    "phone": null,
+    "whatsapp": "+201001234567",
+    "email": null
+  },
+  "shipping": {
+    "flat_rate_amount": 5000,
+    "free_shipping": {
+      "mode": "over_amount",
+      "over_amount": 150000
+    },
+    "mode": "flat",
+    "unlisted_region": "flat_rate",
+    "free_over_amount": 150000
+  },
+  "payment_methods": [
+    "cod"
+  ],
+  "payments": {
+    "deposit": {
+      "mode": "none",
+      "amount": 0,
+      "percent": 0,
+      "applies_to": "new_and_risky"
+    },
+    "manual_transfer": {
+      "state": "not_available",
+      "accounts": [],
+      "proof": "required"
+    }
+  },
+  "checkout_form": {
+    "address_mode": "structured",
+    "shipping_mode": "flat",
+    "fields": [
+      {
+        "key": "name",
+        "kind": "built_in",
+        "visibility": "required",
+        "effective_visibility": "required",
+        "required": true,
+        "lock": "always_required",
+        "label": {
+          "ar": "الاسم بالكامل",
+          "en": "Full name"
+        },
+        "label_text": "الاسم بالكامل",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "always",
+        "position": 10,
+        "custom_field": null
+      },
+      {
+        "key": "phone",
+        "kind": "built_in",
+        "visibility": "required",
+        "effective_visibility": "required",
+        "required": true,
+        "lock": "always_required",
+        "label": {
+          "ar": "رقم الموبايل",
+          "en": "Mobile number"
+        },
+        "label_text": "رقم الموبايل",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "always",
+        "position": 20,
+        "custom_field": null
+      },
+      {
+        "key": "alternate_phone",
+        "kind": "built_in",
+        "visibility": "hidden",
+        "effective_visibility": "hidden",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "رقم موبايل آخر",
+          "en": "Another mobile number"
+        },
+        "label_text": "رقم موبايل آخر",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "shipping",
+        "position": 30,
+        "custom_field": null
+      },
+      {
+        "key": "email",
+        "kind": "built_in",
+        "visibility": "optional",
+        "effective_visibility": "optional",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "البريد الإلكتروني",
+          "en": "Email"
+        },
+        "label_text": "البريد الإلكتروني",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "always",
+        "position": 40,
+        "custom_field": null
+      },
+      {
+        "key": "country",
+        "kind": "built_in",
+        "visibility": "hidden",
+        "effective_visibility": "hidden",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "الدولة",
+          "en": "Country"
+        },
+        "label_text": "الدولة",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "shipping",
+        "position": 50,
+        "custom_field": null
+      },
+      {
+        "key": "region",
+        "kind": "built_in",
+        "visibility": "optional",
+        "effective_visibility": "optional",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "المحافظة / المنطقة",
+          "en": "Governorate / region"
+        },
+        "label_text": "المحافظة / المنطقة",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "shipping",
+        "position": 60,
+        "custom_field": null
+      },
+      {
+        "key": "address",
+        "kind": "built_in",
+        "visibility": "required",
+        "effective_visibility": "required",
+        "required": true,
+        "lock": "always_required",
+        "label": {
+          "ar": "العنوان",
+          "en": "Address"
+        },
+        "label_text": "العنوان",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "shipping",
+        "position": 70,
+        "custom_field": null
+      },
+      {
+        "key": "national_address",
+        "kind": "built_in",
+        "visibility": "hidden",
+        "effective_visibility": "hidden",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "العنوان الوطني",
+          "en": "National address"
+        },
+        "label_text": "العنوان الوطني",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "shipping",
+        "position": 80,
+        "custom_field": null
+      },
+      {
+        "key": "customer_notes",
+        "kind": "built_in",
+        "visibility": "optional",
+        "effective_visibility": "optional",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "ملاحظات على الطلب",
+          "en": "Order notes"
+        },
+        "label_text": "ملاحظات على الطلب",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "always",
+        "position": 90,
+        "custom_field": null
+      },
+      {
+        "key": "delivery_time",
+        "kind": "custom",
+        "visibility": "optional",
+        "effective_visibility": "optional",
+        "required": false,
+        "lock": "none",
+        "label": {
+          "ar": "ميعاد التوصيل المفضل",
+          "en": "Preferred delivery time"
+        },
+        "label_text": "ميعاد التوصيل المفضل",
+        "label_override": {
+          "ar": "",
+          "en": ""
+        },
+        "applies_to": "always",
+        "position": 0,
+        "custom_field": {
+          "key": "delivery_time",
+          "type": "select",
+          "label": {
+            "ar": "ميعاد التوصيل المفضل",
+            "en": "Preferred delivery time"
+          },
+          "label_text": "ميعاد التوصيل المفضل",
+          "options": [
+            {
+              "label": {
+                "ar": "صباحًا",
+                "en": "Morning"
+              },
+              "value": "morning",
+              "label_text": "صباحًا"
+            },
+            {
+              "label": {
+                "ar": "مساءً",
+                "en": "Evening"
+              },
+              "value": "evening",
+              "label_text": "مساءً"
+            }
+          ],
+          "rules": {},
+          "default_value": null,
+          "placeholder": null,
+          "placeholder_text": null,
+          "help_text": null,
+          "help_text_text": null,
+          "group": null,
+          "group_text": null,
+          "is_required": false
+        }
+      }
+    ],
+    "address_parts": [
+      {
+        "key": "city",
+        "requirement": "required",
+        "label": {
+          "ar": "المدينة",
+          "en": "City"
+        },
+        "label_text": "المدينة"
+      },
+      {
+        "key": "area",
+        "requirement": "optional",
+        "label": {
+          "ar": "المنطقة",
+          "en": "Area"
+        },
+        "label_text": "المنطقة"
+      },
+      {
+        "key": "street",
+        "requirement": "required",
+        "label": {
+          "ar": "الشارع",
+          "en": "Street"
+        },
+        "label_text": "الشارع"
+      },
+      {
+        "key": "building",
+        "requirement": "optional",
+        "label": {
+          "ar": "العمارة والدور والشقة",
+          "en": "Building, floor, flat"
+        },
+        "label_text": "العمارة والدور والشقة"
+      },
+      {
+        "key": "notes",
+        "requirement": "optional",
+        "label": {
+          "ar": "إرشادات للمندوب",
+          "en": "Directions for the courier"
+        },
+        "label_text": "إرشادات للمندوب"
+      }
+    ],
+    "address_format": {
+      "country": "EG",
+      "state": "active",
+      "rule": "none",
+      "fields": [
+        {
+          "key": "postal_code",
+          "label": {
+            "ar": "الرمز البريدي",
+            "en": "Postal code"
+          },
+          "label_text": "الرمز البريدي",
+          "kind": "mask",
+          "mask": "99999",
+          "spaces": "kept",
+          "case": "as_typed",
+          "min_length": null,
+          "max_length": null,
+          "pattern": "^[0-9]{5}$",
+          "requirement": "optional",
+          "enforced": "optional"
+        }
+      ]
+    }
+  },
+  "order_protection": {
+    "bot_check": "off",
+    "min_fill_seconds": 3,
+    "turnstile": "off",
+    "max_quantity_per_item": 0
+  },
+  "marketing": {
+    "min_order": {
+      "state": "none",
+      "amount": 0
+    },
+    "exit_offer": {
+      "state": "off",
+      "idle_seconds": 45
+    },
+    "recent_purchases": "off"
+  },
+  "newsletter": {
+    "state": "on",
+    "consent_text": {
+      "ar": "أوافق على أن تصلني أخبار وعروض متجر النيل بالبريد الإلكتروني، ويمكنني إلغاء الاشتراك في أي وقت.",
+      "en": "I agree to get news and offers from متجر النيل by email. I can unsubscribe at any time."
+    }
+  },
+  "preselect": {
+    "region": "none",
+    "variant": "none"
+  },
+  "canonical_base_url": "https://demo.79-72-6-122.sslip.io",
+  "domain": {
+    "canonical_base_url": "https://demo.79-72-6-122.sslip.io",
+    "primary_host": "demo.79-72-6-122.sslip.io",
+    "request_host": "demo.79-72-6-122.sslip.io",
+    "redirect": {
+      "state": "none",
+      "to": "none"
+    }
+  },
+  "phone_verification": "off",
+  "capabilities": {
+    "variants": "on",
+    "coupons": "on",
+    "offers": "on",
+    "shipping_zones": "on",
+    "courier": "on",
+    "online_payments": "on",
+    "deposits": "off",
+    "manual_payments": "on",
+    "abandoned_checkout": "on",
+    "ads": "on",
+    "size_charts": "on",
+    "exchange_requests": "on",
+    "batches": "off",
+    "influencer_codes": "off",
+    "digital_delivery": "off",
+    "serials": "off",
+    "made_to_order": "off",
+    "local_delivery": "off",
+    "daily_menu": "off",
+    "bookings": "off",
+    "price_lists": "off",
+    "trade_credit": "off",
+    "e_invoice": "off",
+    "cross_selling": "on",
+    "social_proof": "off",
+    "order_links": "on",
+    "landing_pages": "on",
+    "newsletter": "on"
+  },
+  "reviews": {
+    "enabled": true,
+    "verified_only": true,
+    "requires_approval": true,
+    "max_photos": 3,
+    "photo_max_kb": 4096,
+    "max_body_chars": 2000,
+    "edit_days": 30,
+    "reward_points": 0
+  },
+  "loyalty": {
+    "points": {
+      "earn_points": 1,
+      "earn_per_amount": 1000,
+      "point_value_amount": 10
+    },
+    "referrals": {
+      "friend_discount_amount": 5000,
+      "reward_amount": 5000,
+      "min_order_amount": 10000
+    }
+  },
+  "product_fields": [
+    {
+      "id": "01a20f95-7b55-733b-8530-4f2877d514cf",
+      "entity": "product",
+      "key": "material",
+      "type": "select",
+      "label": {
+        "ar": "الخامة",
+        "en": "Material"
+      },
+      "label_text": "الخامة",
+      "options": [
+        {
+          "label": {
+            "ar": "قطن",
+            "en": "Cotton"
+          },
+          "value": "cotton",
+          "label_text": "قطن"
+        },
+        {
+          "label": {
+            "ar": "كتان",
+            "en": "Linen"
+          },
+          "value": "linen",
+          "label_text": "كتان"
+        },
+        {
+          "label": {
+            "ar": "بوليستر",
+            "en": "Polyester"
+          },
+          "value": "polyester",
+          "label_text": "بوليستر"
+        },
+        {
+          "label": {
+            "ar": "صوف",
+            "en": "Wool"
+          },
+          "value": "wool",
+          "label_text": "صوف"
+        }
+      ],
+      "rules": {},
+      "default_value": null,
+      "placeholder": null,
+      "placeholder_text": null,
+      "help_text": null,
+      "help_text_text": null,
+      "group": null,
+      "group_text": null,
+      "is_required": false,
+      "is_filterable": true,
+      "show_on_storefront": true,
+      "position": 0,
+      "archived_at": null,
+      "archived_reason": "none",
+      "archived_by": {
+        "type": "none",
+        "id": null,
+        "name": ""
+      },
+      "archived_note": ""
+    },
+    {
+      "id": "01a20f95-7b57-7c45-b77b-1330928cfb92",
+      "entity": "product",
+      "key": "gender",
+      "type": "select",
+      "label": {
+        "ar": "الفئة",
+        "en": "Gender"
+      },
+      "label_text": "الفئة",
+      "options": [
+        {
+          "label": {
+            "ar": "رجالي",
+            "en": "Men"
+          },
+          "value": "men",
+          "label_text": "رجالي"
+        },
+        {
+          "label": {
+            "ar": "حريمي",
+            "en": "Women"
+          },
+          "value": "women",
+          "label_text": "حريمي"
+        },
+        {
+          "label": {
+            "ar": "أطفال",
+            "en": "Kids"
+          },
+          "value": "kids",
+          "label_text": "أطفال"
+        }
+      ],
+      "rules": {},
+      "default_value": null,
+      "placeholder": null,
+      "placeholder_text": null,
+      "help_text": null,
+      "help_text_text": null,
+      "group": null,
+      "group_text": null,
+      "is_required": false,
+      "is_filterable": true,
+      "show_on_storefront": true,
+      "position": 1,
+      "archived_at": null,
+      "archived_reason": "none",
+      "archived_by": {
+        "type": "none",
+        "id": null,
+        "name": ""
+      },
+      "archived_note": ""
+    }
+  ],
+  "checkout_fields": [
+    {
+      "id": "01a20f95-7cd4-78e9-9502-5d6ce51bf653",
+      "entity": "order",
+      "key": "delivery_time",
+      "type": "select",
+      "label": {
+        "ar": "ميعاد التوصيل المفضل",
+        "en": "Preferred delivery time"
+      },
+      "label_text": "ميعاد التوصيل المفضل",
+      "options": [
+        {
+          "label": {
+            "ar": "صباحًا",
+            "en": "Morning"
+          },
+          "value": "morning",
+          "label_text": "صباحًا"
+        },
+        {
+          "label": {
+            "ar": "مساءً",
+            "en": "Evening"
+          },
+          "value": "evening",
+          "label_text": "مساءً"
+        }
+      ],
+      "rules": {},
+      "default_value": null,
+      "placeholder": null,
+      "placeholder_text": null,
+      "help_text": null,
+      "help_text_text": null,
+      "group": null,
+      "group_text": null,
+      "is_required": false,
+      "is_filterable": false,
+      "show_on_storefront": true,
+      "position": 0,
+      "archived_at": null,
+      "archived_reason": "none",
+      "archived_by": {
+        "type": "none",
+        "id": null,
+        "name": ""
+      },
+      "archived_note": ""
+    }
+  ]
+}
