@@ -22,6 +22,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "msw": "^3.0.10",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
