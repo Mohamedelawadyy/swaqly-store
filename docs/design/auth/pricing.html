@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوقلي — الباقات والأسعار · Pricing</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* Auth layer (same block on every auth screen; proposed for souqly.css). Builds on .auth / .panel / .showcase / .otp. */
+html[dir="ltr"] .dir-icon { transform: scaleX(-1); }
+.auth .panel { justify-content: flex-start; padding: 24px clamp(16px, 6vw, 88px) 56px; gap: 0; }
+.auth .showcase { position: sticky; top: 0; height: 100vh; gap: 28px; overflow: hidden; isolation: isolate; }
+.auth .showcase::before { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; inset-inline-end: -180px; bottom: -200px; background: rgba(255,255,255,.06); z-index: -1; }
+.auth .showcase::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; inset-inline-start: -80px; top: 30%; background: rgba(255,255,255,.04); z-index: -1; }
+.auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.auth-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 17px; text-decoration: none !important; }
+.auth-brand .logo { width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
+.auth-main { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; padding-top: clamp(24px, 7vh, 72px); }
+.auth-main.wide { max-width: 560px; }
+.auth-main h1 { font-size: 28px; letter-spacing: -.02em; }
+.auth-sub { color: var(--muted); margin-top: 6px; }
+.auth-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); }
+.auth-icon svg { width: 26px; height: 26px; }
+.auth-icon.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.auth-icon.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.auth-icon.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-form .input, .auth-form .select { min-height: 48px; }
+.auth .field .error { display: flex; align-items: center; gap: 6px; }
+.auth .field .error svg { width: 14px; height: 14px; flex: none; }
+.auth .input.invalid { border-width: 2px; }
+.input-icon { position: relative; }
+.input-icon > svg { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.input-icon .input { padding-inline-start: 42px; }
+.input-icon .reveal { position: absolute; inset-inline-end: 4px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.input-icon .reveal svg { width: 18px; height: 18px; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.label-row a { font-size: 13px; font-weight: 600; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--brand-600); flex: none; }
+.auth-alt { text-align: center; font-size: 14px; color: var(--muted); }
+.auth-alt a { font-weight: 600; }
+.auth-foot { margin-top: auto; padding-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 12px; color: var(--muted); }
+.auth-foot a { color: var(--muted); }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.auth-top a, .auth-alt a, a.small { display: inline-flex; align-items: center; gap: 4px; }
+.auth-top a svg, .auth-alt a svg, a.small svg { width: 16px; height: 16px; flex: none; }
+.auth .input-group .addon { display: flex; align-items: center; gap: 6px; }
+
+/* slug + availability */
+.slug-status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.slug-status svg { width: 14px; height: 14px; }
+.slug-status.ok { color: var(--ok-ink); } .slug-status.bad { color: var(--bad-ink); } .slug-status.wait { color: var(--muted); }
+.slug-suggest { display: flex; gap: 6px; flex-wrap: wrap; }
+.slug-suggest .chip { height: 28px; font-family: var(--font-num); font-size: 12px; }
+
+/* blueprint picker */
+.bp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bp { position: relative; display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: var(--radius); border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); }
+.bp input { position: absolute; opacity: 0; }
+.bp .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-sunk); color: var(--ink-2); flex: none; }
+.bp .ic svg { width: 18px; height: 18px; }
+.bp:has(input:checked) { border-color: var(--brand-600); background: var(--brand-50); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 18%, transparent); }
+.bp:has(input:checked) .ic { background: var(--brand-600); color: #fff; }
+.bp:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* password rules */
+.pw-rules { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.pw-rules li { display: inline-flex; align-items: center; gap: 5px; }
+.pw-rules li svg { width: 14px; height: 14px; }
+.pw-rules li.ok { color: var(--ok-ink); }
+.pw-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pw-meter span { height: 4px; border-radius: 2px; background: var(--surface-sunk); }
+.pw-meter span.on { background: var(--brand-500); }
+
+/* steps, countdown, code inputs */
+.steps { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); flex-wrap: wrap; }
+.steps .s { display: inline-flex; align-items: center; gap: 6px; }
+.steps .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-sunk); font: 700 11px var(--font-num); }
+.steps .s.done .n { background: var(--ok-bg); color: var(--ok-ink); }
+.steps .s.now { color: var(--ink); } .steps .s.now .n { background: var(--brand-600); color: #fff; }
+.steps .bar { width: 22px; height: 2px; background: var(--line-strong); border-radius: 1px; }
+.countdown { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface-sunk); color: var(--ink-2); font: 600 12px var(--font-num); }
+.countdown svg { width: 14px; height: 14px; }
+.countdown.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.auth .otp { justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.auth .otp .input { width: 100%; max-width: 52px; min-width: 0; height: 56px; padding: 0; }
+.auth .otp .input.filled { border-color: var(--brand-500); background: var(--brand-50); }
+.auth .otp.invalid .input { border-color: var(--bad-ink); border-width: 2px; }
+.auth .otp .gap { width: 10px; flex: none; }
+.recovery-input .input { font-family: var(--mono); letter-spacing: .08em; text-align: center; direction: ltr; }
+
+/* state sections drawn under the main form */
+.auth-state { display: flex; align-items: center; gap: 10px; margin: 44px 0 16px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.auth-state::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.auth-state .tag { padding: 3px 10px; border-radius: 999px; background: var(--surface-sunk); color: var(--ink-2); }
+.state-grid { display: grid; gap: 14px; }
+.state-card { border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface-2); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.state-card h3 { font-size: 15px; }
+.state-card p { font-size: 14px; color: var(--ink-2); }
+.state-card .code-tag { font: 500 11px var(--mono); color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+.state-head { display: flex; gap: 12px; align-items: flex-start; }
+.state-head .auth-icon { width: 40px; height: 40px; border-radius: 12px; flex: none; }
+.state-head .auth-icon svg { width: 20px; height: 20px; }
+@media (min-width: 1200px) { .state-grid.two { grid-template-columns: 1fr 1fr; } }
+
+/* two-step setup: QR, secret, recovery codes */
+.qr-box { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 16px; border-radius: var(--radius-l); border: 1px solid var(--line); background: var(--surface-2); }
+.qr { width: 148px; height: 148px; padding: 10px; border-radius: 14px; background: #fff; flex: none; box-shadow: var(--shadow-s); }
+.qr svg { width: 100%; height: 100%; display: block; }
+.secret { font: 600 14px var(--mono); letter-spacing: .06em; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px dashed var(--line-strong); direction: ltr; unicode-bidi: isolate; word-break: break-all; }
+.codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px; border-radius: var(--radius); background: var(--surface-sunk); direction: ltr; }
+.codes code { font: 600 14px var(--mono); padding: 8px 10px; border-radius: 8px; background: var(--surface); text-align: center; color: var(--ink); }
+
+/* trial phone card */
+.trial-card { border-radius: var(--radius-xl); padding: 20px; color: #E8F5F2; background: radial-gradient(120% 140% at 100% 0%, #2FA392 0%, #0B5D57 55%, #062F2C 100%); display: flex; flex-direction: column; gap: 10px; }
+.trial-card .big { font: 800 34px/1 var(--font-num); }
+.trial-card p { opacity: .88; font-size: 14px; }
+.trial-card .badge { align-self: flex-start; background: rgba(255,255,255,.16); color: #fff; }
+.ann { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* showcase content */
+.sc-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #fff; }
+.sc-brand .logo { background: rgba(255,255,255,.14); box-shadow: none; }
+.sc-title { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; color: #fff; max-width: 16ch; }
+.sc-lead { color: rgba(232,245,242,.82); max-width: 44ch; margin-top: 12px; }
+.sc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.sc-list li { display: flex; gap: 10px; align-items: center; }
+.sc-list svg { width: 20px; height: 20px; padding: 3px; border-radius: 7px; background: rgba(255,255,255,.12); flex: none; }
+.sc-mock { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 16px; backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+.sc-mock .row { justify-content: space-between; }
+.sc-mock .pill { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 600; }
+.sc-mock .amt { font: 800 26px var(--font-num); color: #fff; }
+.sc-mock .muted2 { font-size: 12px; color: rgba(232,245,242,.7); }
+.sc-bars { display: flex; align-items: flex-end; gap: 6px; height: 54px; }
+.sc-bars span { flex: 1; border-radius: 4px 4px 2px 2px; background: rgba(255,255,255,.22); }
+.sc-bars span.hi { background: var(--accent); }
+.sc-quote { font-size: 14px; color: rgba(232,245,242,.85); display: flex; gap: 12px; align-items: center; }
+.sc-quote .avatar { background: rgba(255,255,255,.14); color: #fff; }
+
+/* platform identity */
+.auth.platform .panel { background: var(--surface); }
+.auth.platform .showcase { background: radial-gradient(110% 120% at 0% 0%, #1F3B36 0%, #0E1F1C 55%, #050B0A 100%); }
+.auth.platform .auth-brand .logo, .auth.platform .sc-brand .logo { background: linear-gradient(135deg, #3F514C, #0E1F1C); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.platform-tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.platform-tag svg { width: 12px; height: 12px; }
+.sc-grid { position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 32px 32px; }
+.sc-log { font: 500 12px var(--mono); color: rgba(232,245,242,.75); display: flex; flex-direction: column; gap: 6px; direction: ltr; text-align: left; }
+.sc-log b { color: var(--brand-200); font-weight: 600; } .sc-log i { color: var(--accent); font-style: normal; }
+@media (max-width: 899px) { .auth-main { padding-top: 20px; } .auth-main h1 { font-size: 24px; } .dz-bar { inset-block-end: 12px; } }
+@media (max-width: 380px) { .bp-grid { grid-template-columns: 1fr; } }
+</style>
+
+<style>
+.pr { min-height: 100vh; background: var(--bg); }
+.pr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 18px 20px; }
+.pr-wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px 56px; }
+.pr-hero { text-align: center; padding: 28px 0 32px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pr-hero h1 { font-size: 32px; letter-spacing: -.02em; max-width: 18ch; }
+.pr-hero p { color: var(--muted); max-width: 52ch; }
+.trial-pill { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--brand-50); color: var(--brand-700); font-weight: 600; font-size: 13px; }
+.trial-pill svg { width: 16px; height: 16px; }
+.plans { display: grid; gap: 16px; }
+.plan { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 24px 22px; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-s); }
+.plan.pop { border: 2px solid var(--brand-600); box-shadow: var(--shadow); }
+.plan .ribbon { position: absolute; top: -13px; inset-inline-start: 22px; padding: 4px 12px; border-radius: 999px; background: var(--brand-600); color: #fff; font-size: 12px; font-weight: 700; }
+.plan h2 { font-size: 18px; }
+.plan .desc { font-size: 13px; color: var(--muted); min-height: 2.6em; }
+.plan .price { display: flex; align-items: baseline; gap: 6px; }
+.plan .price b { font: 800 34px var(--font-num); letter-spacing: -.02em; }
+.plan .price > span { color: var(--muted); font-size: 14px; }
+.plan .comm { font-size: 13px; color: var(--ink-2); padding: 8px 12px; border-radius: 10px; background: var(--surface-2); }
+.plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
+.plan li { display: flex; gap: 8px; align-items: flex-start; }
+.plan li svg { width: 17px; height: 17px; flex: none; margin-top: 2px; color: var(--brand-600); }
+.plan li.off { color: var(--muted); }
+.plan li.off svg { color: var(--line-strong); }
+.plan .btn { margin-top: auto; }
+.plan .policy { font-size: 12px; color: var(--muted); }
+.cmp { margin-top: 36px; }
+.cmp h2, .addons h2, .faq h2 { font-size: 22px; margin-bottom: 14px; }
+.cmp td.c, .cmp th.c { text-align: center; }
+.cmp .yes { color: var(--ok-ink); } .cmp .no { color: var(--line-strong); }
+.cmp svg { width: 18px; height: 18px; }
+.addons { margin-top: 36px; display: grid; gap: 12px; }
+.addon { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: var(--radius-l); background: var(--surface); border: 1px solid var(--line); }
+.addon .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); flex: none; }
+.addon .ic svg { width: 22px; height: 22px; }
+.faq { margin-top: 36px; display: grid; gap: 10px; }
+.faq details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 14px 16px; }
+.faq summary { font-weight: 600; cursor: pointer; }
+.faq p { margin-top: 8px; color: var(--ink-2); font-size: 14px; }
+.cta { margin-top: 40px; border-radius: var(--radius-xl); padding: 32px 24px; text-align: center; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 12px; background: radial-gradient(120% 140% at 100% 0%, #2FA392 0%, #0B5D57 50%, #062F2C 100%); }
+.cta h2 { font-size: 24px; }
+@media (min-width: 720px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } .addons { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .plans { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pr-hero h1 { font-size: 44px; } }
+</style>
+</head>
+<body data-depth="1">
+<div class="pr">
+  <header class="pr-top">
+    <a class="auth-brand" href="pricing.html"><span class="logo" aria-hidden="true">س</span><span lang="ar">سوقلي</span><span lang="en">Souqly</span></a>
+    <div class="row"><a class="btn btn-ghost" href="login.html"><span lang="ar">تسجيل الدخول</span><span lang="en">Sign in</span></a><a class="btn btn-primary" href="register.html"><span lang="ar">أنشئ متجرك</span><span lang="en">Create your store</span></a></div>
+  </header>
+  <main class="pr-wrap" id="main">
+    <section class="pr-hero">
+      <span class="trial-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg> <span lang="ar">جرّب باقة «نمو» مجانًا 14 يومًا بعد تأكيد رقمك</span><span lang="en">Try Growth free for 14 days once you confirm your number</span></span>
+      <h1><span lang="ar">باقات بسيطة تكبر مع متجرك</span><span lang="en">Simple plans that grow with your store</span></h1>
+      <p><span lang="ar">اشتراك شهري ثابت + نسبة صغيرة من الطلبات المُسلَّمة فقط. بلا رسوم إعداد، وبلا حذف لبياناتك إن غيّرت باقتك.</span><span lang="en">A fixed monthly fee + a small share of delivered orders only. No setup fees, and nothing deleted if you change plans.</span></p>
+    </section>
+
+    <section class="plans" aria-label="Plans">
+      <article class="plan">
+        <h2><span lang="ar">مجانية</span><span lang="en">Free</span></h2><p class="desc"><span lang="ar">لتجربة البيع أونلاين.</span><span lang="en">To try selling online.</span></p>
+        <div class="price"><b><span class="money"><span lang="ar"><bdi>0.00</bdi> ج.م</span><span lang="en">EGP 0.00</span></span></b><span><span lang="ar">/ شهريًا</span><span lang="en">/ month</span></span></div>
+        <div class="comm"><span lang="ar">عمولة 2% من المبيعات المُسلَّمة</span><span lang="en">2% of delivered sales</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">20 منتجًا</span><span lang="en">20 products</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">50 طلبًا في الدورة</span><span lang="en">50 orders per cycle</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">صاحب المتجر فقط</span><span lang="en">Owner only</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">التقييمات الأساسية</span><span lang="en">Basic reviews</span></li><li class="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> <span lang="ar">الكوبونات</span><span lang="en">Coupons</span></li><li class="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> <span lang="ar">إزالة شعار سوقلي</span><span lang="en">Remove Souqly branding</span></li>
+        </ul>
+        <p class="policy"><span lang="ar">عند الحد: تتوقف واجهة المتجر حتى الدورة التالية.</span><span lang="en">At the limit: the storefront pauses until the next cycle.</span></p>
+        <a class="btn btn-secondary btn-block" href="register.html"><span lang="ar">ابدأ مجانًا</span><span lang="en">Start free</span></a>
+      </article>
+      <article class="plan">
+        <h2><span lang="ar">أساسية</span><span lang="en">Basic</span></h2><p class="desc"><span lang="ar">لمتجر صغير بدأ يبيع بانتظام.</span><span lang="en">For a small store selling regularly.</span></p>
+        <div class="price"><b><span class="money"><span lang="ar"><bdi>300.00</bdi> ج.م</span><span lang="en">EGP 300.00</span></span></b><span><span lang="ar">/ شهريًا</span><span lang="en">/ month</span></span></div>
+        <div class="comm"><span lang="ar">عمولة 1% من المبيعات المُسلَّمة</span><span lang="en">1% of delivered sales</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">500 منتج</span><span lang="en">500 products</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">300 طلب في الدورة</span><span lang="en">300 orders per cycle</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">2 من فريق العمل</span><span lang="en">2 team members</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">100 رسالة للعملاء</span><span lang="en">100 shopper messages</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">الكوبونات وصور التقييمات</span><span lang="en">Coupons &amp; review photos</span></li><li class="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> <span lang="ar">النقاط ودعوة الأصدقاء</span><span lang="en">Points &amp; referrals</span></li>
+        </ul>
+        <p class="policy"><span lang="ar">بعد الحد: كل طلب إضافي بـ 5.00 ج.م.</span><span lang="en">Past the limit: EGP 5.00 per extra order.</span></p>
+        <a class="btn btn-secondary btn-block" href="register.html"><span lang="ar">اختر الأساسية</span><span lang="en">Choose Basic</span></a>
+      </article>
+      <article class="plan pop">
+        <span class="ribbon"><span lang="ar">الأكثر اختيارًا</span><span lang="en">Most popular</span></span>
+        <h2><span lang="ar">نمو</span><span lang="en">Growth</span></h2><p class="desc"><span lang="ar">لمتجر يكبر ويريد ولاء العملاء.</span><span lang="en">For a growing store that wants loyal customers.</span></p>
+        <div class="price"><b><span class="money"><span lang="ar"><bdi>800.00</bdi> ج.م</span><span lang="en">EGP 800.00</span></span></b><span><span lang="ar">/ شهريًا</span><span lang="en">/ month</span></span></div>
+        <div class="comm"><span lang="ar">عمولة 0.5% من المبيعات المُسلَّمة</span><span lang="en">0.5% of delivered sales</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">2,000 منتج</span><span lang="en">2,000 products</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">1,000 طلب في الدورة</span><span lang="en">1,000 orders per cycle</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">5 من فريق العمل</span><span lang="en">5 team members</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">500 رسالة للعملاء</span><span lang="en">500 shopper messages</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">النقاط ودعوة الأصدقاء</span><span lang="en">Points &amp; referrals</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">تأكيد أرقام العملاء الجدد</span><span lang="en">Confirm new shoppers' numbers</span></li>
+        </ul>
+        <p class="policy"><span lang="ar">بعد الحد: كل طلب إضافي بـ 3.00 ج.م.</span><span lang="en">Past the limit: EGP 3.00 per extra order.</span></p>
+        <a class="btn btn-primary btn-block" href="register.html"><span lang="ar">جرّبها 14 يومًا مجانًا</span><span lang="en">Try free for 14 days</span></a>
+      </article>
+      <article class="plan">
+        <h2><span lang="ar">احترافية</span><span lang="en">Pro</span></h2><p class="desc"><span lang="ar">للعلامات الكبيرة وفرق العمل.</span><span lang="en">For large brands and teams.</span></p>
+        <div class="price"><b><span class="money"><span lang="ar"><bdi>1,800.00</bdi> ج.م</span><span lang="en">EGP 1,800.00</span></span></b><span><span lang="ar">/ شهريًا</span><span lang="en">/ month</span></span></div>
+        <div class="comm"><span lang="ar">عمولة 0.25% بحد أقصى 1,500.00 ج.م شهريًا</span><span lang="en">0.25%, capped at EGP 1,500.00 a month</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">منتجات بلا حد</span><span lang="en">Unlimited products</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">طلبات بلا حد</span><span lang="en">Unlimited orders</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">15 من فريق العمل</span><span lang="en">15 team members</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">2,000 رسالة للعملاء</span><span lang="en">2,000 shopper messages</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">كل المزايا</span><span lang="en">Every feature</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">إزالة شعار سوقلي</span><span lang="en">Remove Souqly branding</span></li>
+        </ul>
+        <p class="policy"><span lang="ar">بلا حد للطلبات.</span><span lang="en">No order limit.</span></p>
+        <a class="btn btn-secondary btn-block" href="register.html"><span lang="ar">اختر الاحترافية</span><span lang="en">Choose Pro</span></a>
+      </article>
+    </section>
+    <p class="small muted" style="text-align:center;margin-top:14px"><span lang="ar">العمولة على قيمة البضاعة بعد الخصم، وعلى أي توصيل فوق سعرك العادي. لا تُحسب على الطلبات الملغاة أو المرتجعة. الأسعار بالجنيه المصري.</span><span lang="en">Commission is on the goods after discount, and on any delivery above your normal fee. Cancelled and returned orders don't count. Prices in EGP.</span></p>
+
+    <section class="cmp card" aria-labelledby="cmp-h">
+      <div class="card-head"><h2 id="cmp-h" style="margin:0;font-size:18px"><span lang="ar">مقارنة تفصيلية</span><span lang="en">Compare in detail</span></h2></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><span lang="ar">الميزة</span><span lang="en">Feature</span></th><th class="c"><span lang="ar">مجانية</span><span lang="en">Free</span></th><th class="c"><span lang="ar">أساسية</span><span lang="en">Basic</span></th><th class="c"><span lang="ar">نمو</span><span lang="en">Growth</span></th><th class="c"><span lang="ar">احترافية</span><span lang="en">Pro</span></th></tr></thead>
+        <tbody>
+          <tr><td><span lang="ar">عدد المنتجات</span><span lang="en">Products</span></td><td class="c num">20</td><td class="c num">500</td><td class="c num">2,000</td><td class="c"><span lang="ar">بلا حد</span><span lang="en">Unlimited</span></td></tr>
+          <tr><td><span lang="ar">الطلبات في الدورة</span><span lang="en">Orders per cycle</span></td><td class="c num">50</td><td class="c num">300</td><td class="c num">1,000</td><td class="c"><span lang="ar">بلا حد</span><span lang="en">Unlimited</span></td></tr>
+          <tr><td><span lang="ar">فريق العمل</span><span lang="en">Team members</span></td><td class="c num">0</td><td class="c num">2</td><td class="c num">5</td><td class="c num">15</td></tr>
+          <tr><td><span lang="ar">الحقول المخصصة لكل نوع</span><span lang="en">Custom fields per type</span></td><td class="c num">3</td><td class="c num">10</td><td class="c num">25</td><td class="c num">50</td></tr>
+          <tr><td><span lang="ar">القوالب في المكتبة</span><span lang="en">Themes in library</span></td><td class="c num">1</td><td class="c num">3</td><td class="c num">5</td><td class="c num">10</td></tr>
+          <tr><td><span lang="ar">الكوبونات</span><span lang="en">Coupons</span></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+          <tr><td><span lang="ar">نقاط الولاء</span><span lang="en">Loyalty points</span></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+          <tr><td><span lang="ar">دعوة الأصدقاء</span><span lang="en">Referrals</span></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+          <tr><td><span lang="ar">التقييمات المتقدمة (صور، تذكير، مكافأة)</span><span lang="en">Reviews plus (photos, reminders, reward)</span></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+          <tr><td><span lang="ar">استيراد العملاء</span><span lang="en">Customer import</span></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+          <tr><td><span lang="ar">إزالة شعار سوقلي</span><span lang="en">Remove Souqly branding</span></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></td><td class="c yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section class="addons" aria-labelledby="ad-h">
+      <h2 id="ad-h" style="grid-column:1/-1"><span lang="ar">إضافات عند الحاجة</span><span lang="en">Add-ons when you need them</span></h2>
+      <div class="addon"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg></span><div style="flex:1"><b><span lang="ar">مقعد إضافي لفريق العمل</span><span lang="en">Extra team seat</span></b><div class="small muted"><span lang="ar">لكل عضو فوق حد باقتك</span><span lang="en">Per member above your plan's limit</span></div></div><b><span class="money"><span lang="ar"><bdi>50.00</bdi> ج.م</span><span lang="en">EGP 50.00</span></span><span class="small muted"> <span lang="ar">/ شهريًا</span><span lang="en">/ mo</span></span></b></div>
+      <div class="addon"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12Z"/></svg></span><div style="flex:1"><b><span lang="ar">500 رسالة إضافية</span><span lang="en">500 extra messages</span></b><div class="small muted"><span lang="ar">أكواد تحقق وتنبيهات طلبات</span><span lang="en">Verification codes and order updates</span></div></div><b><span class="money"><span lang="ar"><bdi>120.00</bdi> ج.م</span><span lang="en">EGP 120.00</span></span><span class="small muted"> <span lang="ar">/ شهريًا</span><span lang="en">/ mo</span></span></b></div>
+    </section>
+
+    <section class="faq" aria-labelledby="fq-h">
+      <h2 id="fq-h"><span lang="ar">أسئلة شائعة</span><span lang="en">Questions</span></h2>
+      <details open><summary><span lang="ar">كيف تعمل الفترة التجريبية؟</span><span lang="en">How does the trial work?</span></summary><p><span lang="ar">بعد إنشاء المتجر، أكّد رقم موبايلك بكود لتبدأ 14 يومًا على باقة «نمو» بلا رسوم. تجربة واحدة لكل رقم. بعدها تعود لباقتك أو تختار أي باقة.</span><span lang="en">After creating your store, confirm your mobile with a code to start 14 days on Growth, free. One trial per number. Afterwards you return to your plan or pick any plan.</span></p></details>
+      <details><summary><span lang="ar">ماذا لو تجاوزت حدود باقتي؟</span><span lang="en">What if I go past my plan's limits?</span></summary><p><span lang="ar">لا يُحذف شيء. لديك مهلة لتختار ما يبقى نشطًا أو ترقّي باقتك.</span><span lang="en">Nothing is deleted. You get a grace period to choose what stays active, or upgrade.</span></p></details>
+      <details><summary><span lang="ar">كيف أدفع؟</span><span lang="en">How do I pay?</span></summary><p><span lang="ar">تحويل عبر إنستاباي أو بنكي برقم الفاتورة، ثم «أنا حوّلت» من لوحة التحكم.</span><span lang="en">InstaPay or bank transfer with the invoice number, then “I've transferred” in your dashboard.</span></p></details>
+    </section>
+
+    <section class="cta"><h2><span lang="ar">متجرك جاهز في دقائق</span><span lang="en">Your store is ready in minutes</span></h2><p style="opacity:.9"><span lang="ar">اختر رابطك، وأضف منتجاتك، وابدأ البيع اليوم.</span><span lang="en">Pick your link, add your products, start selling today.</span></p><a class="btn btn-lg" style="background:#fff;color:#0B5D57" href="register.html"><span lang="ar">أنشئ متجرك مجانًا</span><span lang="en">Create your store free</span></a></section>
+
+    <div class="auth-state"><span class="tag"><span lang="ar">حالة: جارٍ التحميل</span><span lang="en">State: loading</span></span></div>
+    <div class="state-card" style="margin-top:8px" aria-busy="true"><span class="code-tag">loading</span><div class="row" style="gap:12px"><div class="skeleton" style="height:220px;flex:1;border-radius:18px"></div><div class="skeleton" style="height:220px;flex:1;border-radius:18px"></div><div class="skeleton" style="height:220px;flex:1;border-radius:18px"></div></div></div>
+
+    <div class="api-note" style="margin-top:24px">
+      <strong>API</strong>
+      <ul>
+        <li><code>GET /platform/plans</code> {{t:(عام، بلا تسجيل) → <code>{plans, addons, entitlements, trial_days}</code>: الباقات العامة والنشطة فقط. أسماء المزايا من <code>entitlements[].label_text</code> بلغة الطلب. لا تكتب أسماء الباقات أو أرقامها في الكود — الأرقام هنا أمثلة.|(public, no sign-in) → <code>{plans, addons, entitlements, trial_days}</code>: public, active plans only. Feature names from <code>entitlements[].label_text</code> in the request's language. Never hard-code plan names or numbers — the figures here are examples.}}</li>
+        <li><span lang="ar">السعر <code>price_amount</code> / <code>interval</code>؛ العمولة <code>commission_bps / 100</code> % و<code>commission_cap_amount</code>؛ الحدود <code>null</code> = «بلا حد»؛ جملة الحد من <code>order_limit_policy</code> (allow · charge مع <code>overage_per_order_amount</code> · block_storefront · block_all).</span><span lang="en">Price <code>price_amount</code> / <code>interval</code>; commission <code>commission_bps / 100</code> % and <code>commission_cap_amount</code>; limits <code>null</code> = “Unlimited”; limit sentence from <code>order_limit_policy</code> (allow · charge with <code>overage_per_order_amount</code> · block_storefront · block_all).</span></li>
+        <li><span lang="ar">الأزرار تفتح register.html (يحتاج <code>GET /platform/terms</code>).</span><span lang="en">Buttons open register.html (which needs <code>GET /platform/terms</code>).</span></li>
+      </ul>
+    </div>
+  </main>
+</div>
+</body>
+</html>

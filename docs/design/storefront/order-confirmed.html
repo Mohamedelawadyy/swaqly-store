@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر النيل — تم استلام طلبك · Order confirmed</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* Storefront layer (same block on every storefront screen; proposed for souqly.css).
+   The store's colour comes from the theme: brand.color_primary.value → --shop-accent. Everything else is the shared tokens. */
+.shop { --shop-accent: var(--brand-600); --shop-accent-ink: #fff;
+  --shop-accent-soft: color-mix(in srgb, var(--shop-accent) 10%, var(--surface));
+  --shop-accent-line: color-mix(in srgb, var(--shop-accent) 30%, var(--line));
+  --shop-accent-deep: color-mix(in srgb, var(--shop-accent) 55%, #000);
+  min-height: 100vh; padding-bottom: 72px; }
+html[dir="ltr"] .dir-icon { transform: scaleX(-1); }
+.sf-wrap { max-width: var(--shop-max); margin: 0 auto; padding: 0 16px; }
+.btn-shop { background: var(--shop-accent); color: var(--shop-accent-ink); box-shadow: 0 6px 18px color-mix(in srgb, var(--shop-accent) 30%, transparent); }
+.btn-shop:hover { background: color-mix(in srgb, var(--shop-accent) 86%, #000); }
+.btn-shop-soft { background: var(--shop-accent-soft); color: var(--shop-accent); border-color: var(--shop-accent-line); }
+.sf-link { color: var(--shop-accent); font-weight: 600; }
+.shop .money { white-space: nowrap; }
+.shop .price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+.shop .price .was { margin: 0; }
+.shop .money bdi { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.stars-off { color: var(--line-strong); }
+.shop .badge.sale { background: var(--bad-ink); color: #fff; }
+.shop .badge.sale::before, .shop .badge.new::before { display: none; }
+.shop .badge.new { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-s); }
+
+/* announcement + header */
+.shop .shop-announce { background: var(--shop-accent-deep); display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.shop .shop-announce span.sep { opacity: .45; }
+@media (max-width: 599px) { .shop .shop-announce span.sep, .shop .shop-announce span.sep + span { display: none; } }
+.shop-header .inner { gap: 10px; min-height: 60px; padding: 0 12px; }
+.sf-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none !important; flex: none; }
+.sf-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--shop-accent-ink); font-weight: 700; font-size: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shop-accent) 60%, #fff), var(--shop-accent)); }
+.sf-brand strong { font-size: 17px; letter-spacing: -.01em; }
+.sf-brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.sf-nav { display: none; gap: 2px; }
+.sf-nav a { padding: 8px 12px; border-radius: 10px; color: var(--ink-2); font-weight: 500; font-size: 14px; }
+.sf-nav a:hover { background: var(--surface-sunk); text-decoration: none; }
+.sf-nav a[aria-current] { color: var(--shop-accent); background: var(--shop-accent-soft); font-weight: 600; }
+.sf-search { position: relative; flex: 1; min-width: 0; display: none; }
+.sf-search svg { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); }
+.sf-search .input { border-radius: 999px; padding-inline-start: 42px; background: var(--surface-2); min-height: 44px; }
+.sf-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.sf-icon { position: relative; width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; color: var(--ink-2); background: none; border: 0; cursor: pointer; }
+.sf-icon:hover { background: var(--surface-sunk); }
+.sf-icon svg { width: 22px; height: 22px; }
+.sf-icon .dot { position: absolute; top: 4px; inset-inline-end: 2px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--shop-accent); color: var(--shop-accent-ink); font: 700 11px/19px var(--font-num); text-align: center; border: 2px solid var(--surface); }
+.sf-icon.hide-m { display: none; }
+.sf-msearch { padding: 0 12px 12px; }
+.sf-msearch .sf-search { display: block; }
+.sf-lang { font: 600 13px var(--font); }
+
+/* mobile tab bar */
+.sf-tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.sf-tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; min-height: 48px; font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none; position: relative; }
+.sf-tabbar a svg { width: 22px; height: 22px; }
+.sf-tabbar a[aria-current] { color: var(--shop-accent); }
+.sf-tabbar .dot { position: absolute; top: 0; inset-inline-start: 54%; min-width: 18px; height: 18px; border-radius: 9px; background: var(--shop-accent); color: var(--shop-accent-ink); font: 700 10px/18px var(--font-num); text-align: center; }
+@media (max-width: 899px) { .dz-bar { inset-block-end: 84px; } }
+
+@media (min-width: 900px) {
+  .shop { padding-bottom: 0; }
+  .sf-wrap { padding: 0 24px; }
+  .shop-header .inner { min-height: 72px; gap: 18px; padding: 0 24px; }
+  .sf-nav { display: flex; }
+  .sf-search { display: block; max-width: 340px; }
+  .sf-msearch, .sf-tabbar, .sf-only-m { display: none !important; }
+  .sf-icon.hide-m { display: inline-grid; }
+}
+
+/* sections */
+.sf-section { padding: 22px 0; }
+.sf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sf-head h2 { font-size: 20px; }
+.sf-head p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.sf-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--shop-accent); }
+.sf-crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); padding: 14px 0 6px; }
+.sf-crumbs a { color: var(--muted); }
+@media (min-width: 900px) { .sf-section { padding: 32px 0; } .sf-head h2 { font-size: 24px; } }
+
+/* product cards */
+.shop .p-card { border-radius: var(--radius-l); }
+.shop .p-card .img { aspect-ratio: 4 / 5; }
+.shop .p-card .img .ph { font-size: 0; }
+.ph-ico { width: 36%; height: 36%; opacity: .55; stroke-width: 1.4; }
+.p-card .img .tags { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.p-card .img .tags .badge { position: static; }
+.p-card .img .quick { position: absolute; bottom: 10px; inset-inline-end: 10px; width: 40px; height: 40px; border-radius: 12px; border: 0; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
+.p-card .img .quick svg { width: 18px; height: 18px; }
+.p-card .cat { font-size: 12px; color: var(--muted); }
+.p-card .rate { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.p-card .rate .stars { font-size: 12px; }
+.p-card.soldout .img .ph { filter: grayscale(.7) opacity(.6); }
+.p-card a.cover { color: inherit; text-decoration: none; }
+
+/* chips, option pickers, qty */
+.sf-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.sf-chips .chip { flex: none; }
+.shop .chip[aria-pressed="true"] { background: var(--shop-accent); border-color: var(--shop-accent); color: var(--shop-accent-ink); }
+.opt { min-width: 52px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 600 14px var(--font-num); cursor: pointer; }
+.opt[aria-pressed="true"] { border-color: var(--shop-accent); background: var(--shop-accent-soft); color: var(--shop-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-accent) 15%, transparent); }
+.opt[disabled] { color: var(--muted); background: var(--surface-sunk); text-decoration: line-through; cursor: not-allowed; border-style: dashed; }
+.swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line-strong); cursor: pointer; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--shop-accent); }
+.qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.qty button { width: 40px; height: 40px; border: 0; background: none; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.qty button svg { width: 16px; height: 16px; }
+.qty output { min-width: 32px; text-align: center; font: 700 15px var(--font-num); }
+.qty.sm button { width: 34px; height: 34px; }
+
+/* order summary */
+.sum { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.sum .line { display: flex; justify-content: space-between; gap: 12px; }
+.sum .line .k { color: var(--ink-2); }
+.sum .line.disc .v { color: var(--ok-ink); }
+.sum .total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-weight: 700; font-size: 16px; }
+.due { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--shop-accent-soft); border: 1px solid var(--shop-accent-line); }
+.due .k { font-weight: 600; color: var(--ink-2); font-size: 14px; }
+.due .v { font: 800 22px var(--font-num); color: var(--ink); }
+.ship-meter { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; }
+.ship-meter .progress > span { background: var(--shop-accent); }
+
+/* small line item */
+.li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.li .pic { width: 64px; height: 76px; position: relative; }
+.li .pic .ph { border-radius: 12px; }
+.li .pic .ph { font-size: 0; }
+.li .pic .n { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--ink); color: var(--surface); font: 700 11px/22px var(--font-num); text-align: center; }
+.li .nm { font-weight: 600; font-size: 14px; }
+.li .op { font-size: 12px; color: var(--muted); }
+
+/* banners for store states */
+.sf-banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; font-size: 14px; }
+.sf-banner svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.sf-banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.sf-banner.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.sf-banner.info { background: var(--info-bg); color: var(--info-ink); }
+
+/* design-only marker for a second state of the same screen */
+.sf-state { display: flex; align-items: center; gap: 10px; margin: 36px 0 14px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.sf-state::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.sf-state span.tag { padding: 3px 10px; border-radius: 999px; background: var(--surface-sunk); color: var(--ink-2); letter-spacing: 0; text-transform: none; }
+
+/* phone frame helpers */
+.shop .mobile-frame { position: relative; }
+.mf-status { display: flex; justify-content: space-between; padding: 10px 22px 6px; font: 600 12px var(--font-num); color: var(--ink); background: var(--surface); direction: ltr; }
+.mf-screen { height: 760px; overflow-y: auto; position: relative; background: var(--bg); scrollbar-width: none; }
+.mf-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.mf-bar strong { flex: 1; text-align: center; font-size: 15px; }
+.mf-sticky { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: color-mix(in srgb, var(--surface) 96%, transparent); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.06); }
+.frames { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.frames figure { margin: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.frames figcaption { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* bottom sheet (mobile) */
+.sf-sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 5; background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: var(--shadow-l); padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.sf-sheet::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); align-self: center; }
+.sf-scrim { position: absolute; inset: 0; z-index: 4; background: rgba(8, 17, 15, .45); }
+
+/* footer */
+.shop .shop-footer { margin-top: 40px; padding: 36px 0 28px; }
+.sf-foot { display: grid; gap: 24px; grid-template-columns: 1fr; }
+.sf-foot h4 { color: #fff; font-size: 14px; margin-bottom: 10px; }
+.sf-foot a { color: var(--side-muted); display: block; padding: 4px 0; font-size: 14px; }
+.sf-foot p { color: var(--side-muted); font-size: 14px; }
+.sf-foot .pay { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sf-foot .pay span { padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); font-size: 12px; color: var(--side-ink); display: inline-flex; gap: 6px; align-items: center; }
+.sf-foot .pay svg { width: 14px; height: 14px; }
+.sf-legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; color: var(--side-muted); }
+.sf-powered { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.06); color: var(--side-ink); }
+@media (min-width: 720px) { .sf-foot { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; } }
+.sf-wa { position: fixed; inset-inline-start: 16px; bottom: 86px; z-index: 19; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-ink); color: var(--surface); box-shadow: var(--shadow-l); }
+.sf-wa svg { width: 24px; height: 24px; }
+@media (min-width: 900px) { .sf-wa { bottom: 24px; } }
+.p-card .img > a.cover { display: block; height: 100%; }
+.shop .shop-hero { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--shop-accent) 55%, #fff) 0%, var(--shop-accent) 42%, var(--shop-accent-deep) 100%); }
+.sf-hscroll { display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.sf-hscroll > * { scroll-snap-align: start; }
+@media (min-width: 900px) { .sf-hscroll { grid-auto-columns: calc((100% - 54px) / 4); gap: 18px; } }
+.sf-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 40px 20px; }
+.sf-empty .art { width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; background: var(--shop-accent-soft); color: var(--shop-accent); }
+.sf-empty .art svg { width: 38px; height: 38px; }
+.sf-empty p { color: var(--muted); max-width: 360px; }
+.shop .grid > *, .shop main .stack > *, .ok-grid > *, .cart > *, .co > *, .pd > *, .rv > *, .layout > *, .acc > *, .trk > * { min-width: 0; }
+.shop .btn.wrap { white-space: normal; text-align: center; line-height: 1.3; padding-block: 8px; }
+.api-wrap { padding: 28px 0 8px; }
+</style>
+
+<style>
+.ok-hero { margin-top: 18px; border-radius: var(--radius-xl); padding: 28px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #fff; position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--shop-accent) 60%, #fff) 0%, var(--shop-accent) 45%, var(--shop-accent-deep) 100%); }
+.ok-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.14) 0 2px, transparent 3px) 0 0 / 38px 38px; }
+.ok-hero .tick { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--shop-accent); box-shadow: 0 0 0 10px rgba(255,255,255,.18); }
+.ok-hero .tick svg { width: 38px; height: 38px; stroke-width: 2.6; }
+.ok-hero h1 { font-size: 26px; }
+.ok-hero p { opacity: .9; max-width: 46ch; }
+.ok-hero .num-pill { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.16); font: 700 15px var(--font-num); }
+.ok-grid { display: grid; gap: 18px; margin-top: 18px; }
+.track-link { display: flex; gap: 8px; align-items: center; padding: 6px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-2); direction: ltr; }
+.track-link code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 8px; font-size: 13px; }
+.next { display: flex; flex-direction: column; }
+.next .tl-dot { background: var(--shop-accent-soft); color: var(--shop-accent); }
+.next .tl-item.now .tl-dot { background: var(--shop-accent); color: var(--shop-accent-ink); }
+.next .tl-item p { font-size: 13px; color: var(--muted); }
+.acct { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--radius-l); border: 1px solid var(--shop-accent-line); background: linear-gradient(160deg, var(--shop-accent-soft), var(--surface)); }
+.acct ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.acct li { display: flex; gap: 8px; align-items: center; }
+.acct li svg { width: 16px; height: 16px; color: var(--shop-accent); }
+@media (min-width: 900px) { .ok-grid { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 24px; } .ok-hero { padding: 40px; } .ok-hero h1 { font-size: 32px; } }
+</style>
+</head>
+<body data-depth="1">
+<div class="shop">
+<a class="sr-only" href="#main"><span lang="ar">تخطَّ إلى المحتوى</span><span lang="en">Skip to content</span></a>
+<div class="shop-announce" role="note">
+  <span><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg> <span lang="ar">شحن مجاني للطلبات فوق 1,500 ج.م</span><span lang="en">Free shipping on orders over EGP 1,500</span></span>
+  <span class="sep" aria-hidden="true">•</span>
+  <span><span lang="ar">الدفع عند الاستلام في كل المحافظات</span><span lang="en">Cash on delivery across Egypt</span></span>
+</div>
+<header class="shop-header">
+  <div class="inner">
+    <button class="sf-icon sf-only-m" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="sf-brand" href="home.html"><span class="sf-mark" aria-hidden="true">ن</span><span><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></strong></span></a>
+    <nav class="sf-nav" aria-label="Categories">
+      <a href="home.html"><span lang="ar">الرئيسية</span><span lang="en">Home</span></a>
+      <a href="catalog.html"><span lang="ar">رجالي</span><span lang="en">Men</span></a>
+      <a href="catalog.html"><span lang="ar">حريمي</span><span lang="en">Women</span></a>
+      <a href="catalog.html"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></a>
+      <a href="catalog.html"><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span></a>
+    </nav>
+    <form class="sf-search" role="search"><label class="sr-only" for="q"><span lang="ar">ابحث في المتجر</span><span lang="en">Search the store</span></label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="q" type="search" placeholder="ابحث عن منتج" data-l10n="placeholder" data-l10n-ar="ابحث عن منتج" data-l10n-en="Search products"></form>
+    <div class="sf-actions">
+      <a class="sf-icon hide-m" href="track.html" title="Track order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="sr-only"><span lang="ar">تتبع طلبك</span><span lang="en">Track your order</span></span></a>
+      <a class="sf-icon hide-m" href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="sr-only"><span lang="ar">حسابي</span><span lang="en">My account</span></span></a>
+      <a class="sf-icon" href="cart.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="dot">3</span><span class="sr-only"><span lang="ar">السلة، 3 قطع</span><span lang="en">Cart, 3 items</span></span></a>
+    </div>
+  </div>
+  <div class="sf-msearch"><form class="sf-search" role="search"><label class="sr-only" for="qm"><span lang="ar">ابحث في المتجر</span><span lang="en">Search the store</span></label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="qm" type="search" placeholder="ابحث في المتجر" data-l10n="placeholder" data-l10n-ar="ابحث في المتجر" data-l10n-en="Search the store"></form></div>
+</header>
+<style>.ann-ico { width: 15px; height: 15px; vertical-align: -3px; }</style>
+
+<main id="main">
+  <div class="sf-wrap">
+    <section class="ok-hero" aria-labelledby="ok-h">
+      <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <span class="num-pill"><span lang="ar">طلب رقم</span><span lang="en">Order</span> <bdi>#10482</bdi></span>
+      <h1 id="ok-h"><span lang="ar">شكرًا أحمد، وصلنا طلبك!</span><span lang="en">Thanks Ahmed, we've got your order!</span></h1>
+      <p><span lang="ar">سيتواصل معك المتجر لتأكيد الطلب قريبًا. احفظ رابط التتبع لمتابعة طلبك في أي وقت.</span><span lang="en">The store will contact you shortly to confirm. Save the tracking link to follow your order any time.</span></p>
+    </section>
+
+    <div class="ok-grid">
+      <div class="stack l">
+        <section class="card card-pad stack l" aria-labelledby="tr-h">
+          <div class="row between"><h2 id="tr-h" style="font-size:17px"><span lang="ar">رابط تتبع طلبك</span><span lang="en">Your tracking link</span></h2><span class="badge b-warn"><span lang="ar">قيد الانتظار</span><span lang="en">Pending</span></span></div>
+          <div class="track-link"><code>nile-store.souqly.com/track/7f3c9a1e-5b2d…</code><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> <span lang="ar">نسخ</span><span lang="en">Copy</span></button><button class="btn btn-shop btn-sm" type="button" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
+          <p class="small muted"><span lang="ar">أرسلنا الرابط أيضًا في رسالة واتساب إلى رقمك. يمكنك التتبع لاحقًا برقم الطلب ورقم موبايلك.</span><span lang="en">We also sent it by WhatsApp. You can track later with your order number and mobile.</span></p>
+          <a class="btn btn-shop btn-lg" href="track.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg> <span lang="ar">تتبّع الطلب</span><span lang="en">Track order</span></a>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="nx-h">
+          <h2 id="nx-h" style="font-size:17px;margin-bottom:16px"><span lang="ar">ماذا يحدث الآن؟</span><span lang="en">What happens next?</span></h2>
+          <div class="timeline next">
+            <div class="tl-item now"><span class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><div><b><span lang="ar">استلمنا طلبك</span><span lang="en">Order received</span></b><p><span lang="ar">اليوم 3:42 م — بانتظار تأكيد المتجر</span><span lang="en">Today 3:42 pm — awaiting the store's confirmation</span></p></div></div>
+            <div class="tl-item"><span class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span><div><b><span lang="ar">التأكيد</span><span lang="en">Confirmation</span></b><p><span lang="ar">قد يتصل بك المتجر للتأكد من العنوان</span><span lang="en">The store may call to check your address</span></p></div></div>
+            <div class="tl-item"><span class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span><div><b><span lang="ar">التجهيز والشحن</span><span lang="en">Preparing &amp; shipping</span></b><p><span lang="ar">يصلك تحديث مع كل خطوة</span><span lang="en">You get an update at every step</span></p></div></div>
+            <div class="tl-item"><span class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><div><b><span lang="ar">التسليم والدفع</span><span lang="en">Delivery &amp; payment</span></b><p><span lang="ar">خلال 2–4 أيام. ادفع 2,286.00 ج.م للمندوب.</span><span lang="en">In 2–4 days. Pay EGP 2,286.00 to the courier.</span></p></div></div>
+          </div>
+        </section>
+
+        <section class="acct" aria-labelledby="ac-h">
+          <h2 id="ac-h" style="font-size:17px"><span lang="ar">احفظ بياناتك لطلبك القادم</span><span lang="en">Save your details for next time</span></h2>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">كل طلباتك في مكان واحد وإعادة الطلب بضغطة</span><span lang="en">All your orders in one place, reorder in one tap</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">اجمع النقاط وحوّلها إلى رصيد</span><span lang="en">Collect points and turn them into credit</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">عناوين محفوظة وإتمام أسرع</span><span lang="en">Saved addresses and faster checkout</span></li>
+          </ul>
+          <a class="btn btn-shop wrap" href="account.html#signin"><span lang="ar">إنشاء حساب برقم <bdi dir="ltr">0100 123 4567</bdi></span><span lang="en">Create an account with <bdi dir="ltr">0100 123 4567</bdi></span></a>
+          <span class="tiny muted"><span lang="ar">نرسل كود تأكيد مرة واحدة فقط عند إنشاء الحساب.</span><span lang="en">We send a code only once, when you create the account.</span></span>
+        </section>
+      </div>
+
+      <aside class="stack l">
+        <div class="card card-pad stack l">
+          <div class="row between"><h2 style="font-size:17px"><span lang="ar">ملخص الطلب</span><span lang="en">Order summary</span></h2><span class="small muted"><span lang="ar">23 نوفمبر 2026</span><span lang="en">23 Nov 2026</span></span></div>
+          <div class="stack">
+            <div class="li"><div class="pic"><div class="ph ph-2"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div><span class="n">1</span></div><div><div class="nm"><span lang="ar">قميص كتان رجالي</span><span lang="en">Men's linen shirt</span></div><div class="op"><span lang="ar">أبيض عاجي · L</span><span lang="en">Ivory · L</span></div></div><span class="money"><span lang="ar"><bdi>650.00</bdi> ج.م</span><span lang="en">EGP 650.00</span></span></div>
+            <div class="li"><div class="pic"><div class="ph ph-5"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div><span class="n">2</span></div><div><div class="nm"><span lang="ar">تيشيرت قطن مصري</span><span lang="en">Egyptian cotton tee</span></div><div class="op"><span lang="ar">كحلي · M</span><span lang="en">Navy · M</span></div></div><span class="money"><span lang="ar"><bdi>640.00</bdi> ج.م</span><span lang="en">EGP 640.00</span></span></div>
+            <div class="li"><div class="pic"><div class="ph ph-6"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 11h18v7"/><path d="M3 15h18"/><path d="M7 11V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div><span class="n">1</span></div><div><div class="nm"><span lang="ar">طقم ملاءات قطن</span><span lang="en">Cotton sheet set</span></div><div class="op"><span lang="ar">سرير مزدوج</span><span lang="en">Double</span></div></div><span class="money"><span lang="ar"><bdi>1,250.00</bdi> ج.م</span><span lang="en">EGP 1,250.00</span></span></div>
+          </div>
+          <div class="sum">
+            <div class="line"><span class="k"><span lang="ar">المجموع الفرعي</span><span lang="en">Subtotal</span></span><span class="money"><span lang="ar"><bdi>2,540.00</bdi> ج.م</span><span lang="en">EGP 2,540.00</span></span></div>
+            <div class="line disc"><span class="k"><span lang="ar">خصم WELCOME10</span><span lang="en">WELCOME10 discount</span></span><span class="v"><span class="money"><span lang="ar"><bdi>−254.00</bdi> ج.م</span><span lang="en">−EGP 254.00</span></span></span></div>
+            <div class="line"><span class="k"><span lang="ar">الشحن</span><span lang="en">Shipping</span></span><span class="badge b-ok plain"><span lang="ar">مجاني</span><span lang="en">Free</span></span></div>
+            <div class="total"><span><span lang="ar">الإجمالي</span><span lang="en">Total</span></span><span class="money"><span lang="ar"><bdi>2,286.00</bdi> ج.م</span><span lang="en">EGP 2,286.00</span></span></div>
+          </div>
+          <div class="due"><span class="k"><span lang="ar">المطلوب عند الاستلام</span><span lang="en">Due on delivery</span></span><span class="v"><span class="money"><span lang="ar"><bdi>2,286.00</bdi> ج.م</span><span lang="en">EGP 2,286.00</span></span></span></div>
+          <dl class="dl small"><dt><span lang="ar">الدفع</span><span lang="en">Payment</span></dt><dd><span lang="ar">عند الاستلام · غير مدفوع</span><span lang="en">On delivery · Unpaid</span></dd><dt><span lang="ar">التوصيل إلى</span><span lang="en">Deliver to</span></dt><dd><span lang="ar">9 شارع 233، المعادي، القاهرة</span><span lang="en">9 Street 233, Maadi, Cairo</span></dd><dt><span lang="ar">النقاط</span><span lang="en">Points</span></dt><dd><span lang="ar">+228 نقطة عند التسليم</span><span lang="en">+228 points on delivery</span></dd></dl>
+        </div>
+        <a class="btn btn-secondary btn-block" href="catalog.html"><span lang="ar">متابعة التسوق</span><span lang="en">Continue shopping</span></a>
+      </aside>
+    </div>
+
+    <div class="api-wrap">
+      <div class="api-note">
+        <strong>API</strong>
+        <ul>
+          <li><span lang="ar">من رد</span><span lang="en">From the</span> <code>POST /storefront/orders</code> (<code>201</code>, <code>PublicOrder</code>) <span lang="ar">— <code>number</code>، <code>tracking_token</code> (رابط <code>/track/&lt;token&gt;</code>)، <code>status: pending</code>، <code>payment_status: unpaid</code>، <code>due_amount</code> (الرقم الأكبر، لا <code>total_amount</code>)، <code>points_earned</code> يُمنح بعد التسليم.</span><span lang="en">— <code>number</code>, <code>tracking_token</code> (link <code>/track/&lt;token&gt;</code>), <code>status: pending</code>, <code>payment_status: unpaid</code>, <code>due_amount</code> (the biggest figure, not <code>total_amount</code>), points given after delivery.</span></li>
+          <li><span lang="ar">احفظ <code>tracking_token</code> في المتصفح لكل طلب (لعرض «اكتب تقييمًا» للضيف لاحقًا). عند إعادة التحميل:</span><span lang="en">Keep each order's <code>tracking_token</code> in the browser (so a guest can later see “Write a review”). On reload:</span> <code>GET /storefront/orders/track/{token}</code>.</li>
+          <li><span lang="ar">إنشاء الحساب:</span><span lang="en">Account creation:</span> <code>POST /storefront/otp/request</code> → <code>/otp/verify</code> (<span lang="ar">إن كان <code>has_account: true</code> ← تسجيل الدخول</span><span lang="en"><code>has_account: true</code> → sign in</span>) → <code>POST /storefront/auth/register</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="shop-footer">
+  <div class="sf-wrap">
+    <div class="sf-foot">
+      <div>
+        <a class="sf-brand" href="home.html" style="color:#fff"><span class="sf-mark" aria-hidden="true">ن</span><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></strong></a>
+        <p style="margin-top:12px"><span lang="ar">ملابس ومفروشات قطن مصري، مصنوعة في مصر ومُسلَّمة لباب بيتك.</span><span lang="en">Egyptian-cotton clothing and home textiles, made in Egypt and delivered to your door.</span></p>
+        <div class="pay"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg> <span lang="ar">الدفع عند الاستلام</span><span lang="en">Cash on delivery</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg> <span lang="ar">رصيد المتجر</span><span lang="en">Store credit</span></span></div>
+      </div>
+      <div>
+        <h4><span lang="ar">تسوّق</span><span lang="en">Shop</span></h4>
+        <a href="catalog.html"><span lang="ar">رجالي</span><span lang="en">Men</span></a><a href="catalog.html"><span lang="ar">حريمي</span><span lang="en">Women</span></a><a href="catalog.html"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></a><a href="catalog.html"><span lang="ar">وصل حديثًا</span><span lang="en">New in</span></a>
+      </div>
+      <div>
+        <h4><span lang="ar">طلبك</span><span lang="en">Your order</span></h4>
+        <a href="track.html"><span lang="ar">تتبع طلبك</span><span lang="en">Track your order</span></a><a href="account.html"><span lang="ar">حسابي وطلباتي</span><span lang="en">My account &amp; orders</span></a><a href="account.html#rewards"><span lang="ar">نقاطي ورصيدي</span><span lang="en">My points &amp; credit</span></a><a href="#"><span lang="ar">سياسة الاسترجاع</span><span lang="en">Returns policy</span></a>
+      </div>
+      <div>
+        <h4><span lang="ar">تواصل معنا</span><span lang="en">Contact us</span></h4>
+        <p><bdi dir="ltr">+20 100 555 0142</bdi></p>
+        <p><span lang="ar">واتساب من 10 ص إلى 10 م</span><span lang="en">WhatsApp 10 am – 10 pm</span></p>
+        <p><span lang="ar">القاهرة، مصر</span><span lang="en">Cairo, Egypt</span></p>
+      </div>
+    </div>
+    <div class="sf-legal">
+      <span>© 2026 <span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></span>
+      <span class="sf-powered"><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg> <span lang="ar">مدعوم من سوقلي</span><span lang="en">Powered by Souqly</span></span>
+    </div>
+  </div>
+</footer>
+
+<nav class="sf-tabbar" aria-label="Shop">
+  <a href="home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><span lang="ar">الرئيسية</span><span lang="en">Home</span></a>
+  <a href="catalog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span lang="ar">الأقسام</span><span lang="en">Shop</span></a>
+  <a href="cart.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="dot">3</span><span lang="ar">السلة</span><span lang="en">Cart</span></a>
+  <a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span lang="ar">حسابي</span><span lang="en">Account</span></a>
+</nav>
+<a class="sf-wa" href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12Z"/></svg></a>
+
+</div>
+</body>
+</html>

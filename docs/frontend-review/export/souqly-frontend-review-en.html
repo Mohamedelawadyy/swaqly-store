@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend Plan Review</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reference manual in one readable column — cover, contents, then four chapters. Built to print. */
+:root {
+  --bg: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #13211E;
+  --muted: #4E5F5A;
+  --line: #D9E0DD;
+  --accent: #0F766E;
+  --accent-soft: #E1F0EE;
+  --code-bg: #EBF0EE;
+  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1715; --surface: #15211E; --ink: #E7EEEC; --muted: #A3B5B0; --line: #2A3A36;
+    --accent: #4FC3B7; --accent-soft: #17332F; --code-bg: #1C2B28;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1715; --surface: #15211E; --ink: #E7EEEC; --muted: #A3B5B0; --line: #2A3A36;
+  --accent: #4FC3B7; --accent-soft: #17332F; --code-bg: #1C2B28;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.page {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-block: 32px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.cover { padding-block: 24px 28px; border-bottom: 3px solid var(--accent); }
+.cover .brand { margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.cover h1 { margin: 0 0 10px; font-size: 38px; line-height: 1.2; text-wrap: balance; }
+.cover .lead { margin: 0 0 8px; font-size: 18px; color: var(--muted); max-width: 60ch; }
+.cover .stamp { margin: 0; font-size: 14px; color: var(--muted); }
+
+.contents { padding-block: 24px 8px; }
+.contents h2 { margin: 0 0 12px; font-size: 20px; }
+.contents ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; }
+.contents ol > li > a { font-weight: 700; font-size: 17px; }
+.contents ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.contents ul a { font-size: 14.5px; color: var(--muted); }
+.contents a { color: var(--ink); text-decoration: none; }
+.contents a:hover { color: var(--accent); text-decoration: underline; }
+
+.chapter { padding-top: 40px; margin-top: 40px; border-top: 3px solid var(--accent); }
+.chapter h1 { font-size: 30px; line-height: 1.25; margin: 0 0 16px; text-wrap: balance; }
+.chapter h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); text-wrap: balance; }
+.chapter h3 { font-size: 17px; line-height: 1.45; margin: 26px 0 8px; overflow-wrap: anywhere; }
+.chapter p, .chapter ul, .chapter ol { margin: 0 0 14px; }
+.chapter ul, .chapter ol { padding-inline-start: 24px; }
+.chapter li { margin-bottom: 4px; }
+.chapter a { color: var(--accent); text-underline-offset: 3px; }
+.chapter hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+.chapter blockquote { margin: 0 0 14px; padding: 10px 16px; background: var(--accent-soft); border-radius: 8px; }
+.chapter blockquote p:last-child { margin-bottom: 0; }
+.repo-ref { color: var(--muted); }
+
+code, pre { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+code { font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0 0 16px; padding: 14px 16px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; text-align: left; line-height: 1.55; }
+pre code { background: transparent; padding: 0; font-size: 13.5px; overflow-wrap: normal; white-space: pre; }
+
+.scroll { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--accent-soft); }
+tr:last-child td { border-bottom: 0; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .cover h1 { font-size: 29px; }
+  .chapter h1 { font-size: 25px; }
+}
+
+/* Paper: always the light palette, each chapter on a new page, nothing cut in half or clipped. */
+@page { size: A4; margin: 16mm 14mm; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #FFFFFF; --surface: #FFFFFF; --ink: #13211E; --muted: #4E5F5A; --line: #C9D2CF;
+    --accent: #0F766E; --accent-soft: #E1F0EE; --code-bg: #EEF2F0;
+    color-scheme: light;
+  }
+  body { font-size: 10.5pt; line-height: 1.55; }
+  .page { max-width: none; padding: 0; }
+  .cover { padding-top: 60mm; border-bottom-width: 2pt; }
+  .contents { break-before: page; }
+  .contents ol { grid-template-columns: 1fr 1fr; }
+  .chapter { break-before: page; margin-top: 0; padding-top: 0; border-top: 0; }
+  .chapter h1 { font-size: 22pt; }
+  .chapter h2 { font-size: 15pt; margin-top: 22pt; }
+  .chapter h3 { font-size: 12pt; }
+  h1, h2, h3 { break-after: avoid; }
+  tr, pre, blockquote { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .scroll { overflow: visible; }
+  table { font-size: 9pt; }
+  pre { white-space: pre-wrap; overflow: visible; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8.5pt; }
+  .chapter a, .contents a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+<div class="page" dir="ltr" lang="en">
+<header class="cover" id="top"><p class="brand">Souqly</p><h1>Frontend Plan Review</h1><p class="lead">An analysis of plan 3.0 checked against the current backend, with recommendations, improvements and best practices</p><p class="stamp"><strong>Version 1.4</strong></p><p class="stamp">20 November 2026 · Backend at commit b818383 · 209 endpoints · 460 tests</p></header>
+<section class="chapter"><h2>0. About this document</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document reviewed</td>
+<td>&quot;Souqly — Frontend implementation plan and store architecture&quot;, version 3.0, 20 November 2026</td>
+</tr>
+<tr>
+<td>Backend state at review time</td>
+<td>Repository at commit <code>b818383</code>: technical documentation release 22, business document 1.12, 209 endpoints, 460 tests passing on SQLite and PostgreSQL</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>Both partners: the project owner (backend and decisions) and the frontend developer</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Assess the plan, check it against what the backend actually provides, and give specific, actionable recommendations</td>
+</tr>
+<tr>
+<td>Note, 21 November 2026</td>
+<td>Sections 4 and 7 say pages, themes, templates, licences, the media library, preview and cache refresh do not exist in the backend. They are now built: the themes plan (<code>docs/themes-plan/</code>), phases A to E, commits <code>45c1be4</code>, <code>eb15d27</code>, <code>ac67787</code>, <code>f095d16</code> and <code>9095523</code> (292 operations, 555 tests). The review itself is kept as written on 20 November</td>
+</tr>
+<tr>
+<td>Note, 22 November 2026</td>
+<td>Audit wave 1 (commit <code>cba8e98</code>) changed what the frontends must do; sections 6.2, 6.3, 6.4 and 6.10 are updated for it: <code>Idempotency-Key</code> on the merchant's money and status actions and on creating a product, the 409 conflict and idempotency errors, named states instead of null, <code>meta.bounds</code> for settings forms, page sizes as settings, and <code>no-store</code> on private responses</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Version history:</strong> 1.0 — 20 November 2026 — first review. 1.1 — 21 November 2026 — a note in section 0: the backend for sections 4 and 7 is now built (the themes plan, phases A to E). 1.2 — 22 November 2026 — audit wave 1 (commit <code>cba8e98</code>): <code>Idempotency-Key</code> on the merchant's money and status actions and on creating a product, handling the 409 conflict and idempotency errors, named states instead of null, <code>meta.bounds</code> for settings forms, page sizes as settings, and no client caching of private responses (sections 0, 6.2, 6.3, 6.4 and 6.10). 1.3 — 23 November 2026 — audit wave 2 (commit <code>53d5c9f</code>): archive and restore flows in place of deleting, history screens, the new 409 codes, <code>Idempotency-Key</code> on the new idempotent routes, the storefront's cache tags, the store health report's filters, and confirming saved records that break a custom field's rules, with the missing-value filter (sections 6.2, 6.4, 6.5 and 6.10). 1.4 — 23 November 2026 — audit wave 3: a merchant's slug is kept or refused with 409 <code>product_slug_taken</code> or <code>category_slug_taken</code>, a product edit can send <code>expected_updated_at</code> to warn of a concurrent edit (409 <code>product_changed</code>), and platform administrators may be required to change their password (sections 6.2 and 6.3); order notes split into <code>customer_notes</code> and <code>internal_notes</code>, a store settings history screen, a scheduled jobs screen for platform administrators, and a reason on billing and terms settings (section 6.10); the public health check hides its scheduler and problem fields without <code>X-Health-Token</code> (section 6.11).</p>
+<h2>1. Executive summary</h2>
+<p><strong>Overall verdict:</strong> the plan is architecturally sound and fits the project; we rate it 8 out of 10. The technology choices are right, separating the storefront from the dashboards is correct, and treating pages as versioned data documents is the right way to serve thousands of stores from one application.</p>
+<p><strong>Top five recommendations:</strong></p>
+<ol>
+<li><strong>Build the merchant and platform dashboards before the visual builder and templates.</strong> Our first segment is social-media sellers on cash on delivery; their first need is managing orders, money and returns, all of which the backend already provides and which only wait for screens.</li>
+<li><strong>Rely on the API documentation that already exists</strong> (OpenAPI, the Postman collection, the types file and the API client) instead of writing types by hand, and generate the <code>api-types</code> package from it.</li>
+<li><strong>Agree the pages-and-themes contract before building anything on it</strong>, because the backend has none of it today, and it is a large piece of backend work that needs its own plan.</li>
+<li><strong>Close the operational gaps in the plan:</strong> the cart, the shopper session in Next.js, hosting and custom domains, cache refresh when a price or stock changes, and both languages in the same page.</li>
+<li><strong>Apply the project's standing rules to pages and templates:</strong> every number a changeable setting, every state named, every publish or rollback recorded, and no permanent deletion.</li>
+</ol>
+<h2>2. The plan as we understood it</h2>
+<ul>
+<li><strong>Three applications in one repository:</strong> the merchant dashboard and the platform dashboard in React, Vite and TypeScript, and the storefront in Next.js (App Router) rendered on the server.</li>
+<li><strong>One storefront application for every store:</strong> it finds the store from the domain, fetches the published page and renders it on the server.</li>
+<li><strong>The page document:</strong> versioned JSON describing sections and their properties, holding references to commerce data rather than copies of it.</li>
+<li><strong>A component registry:</strong> maps each section type to a known component and safely refuses any unsupported type.</li>
+<li><strong>A visual builder:</strong> Puck Core after a short trial, behind an adapter that keeps the storefront independent of the library, with a custom builder as the fallback.</li>
+<li><strong>Free and paid templates:</strong> each store gets its own copy of a template, with licences and upgradable versions.</li>
+<li><strong>The publishing cycle:</strong> draft, then protected preview, then publishing a fixed revision, then refreshing the cache.</li>
+<li><strong>SEO and performance:</strong> metadata per page, a sitemap per domain, and Core Web Vitals targets measured after launch.</li>
+<li><strong>Delivery order:</strong> foundation, then storefront, then document and renderer, then builder, then templates, then completing the two dashboards.</li>
+</ul>
+<h2>3. Strengths</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storefront (server-rendered) separate from the dashboards (single-page applications)</td>
+<td>The storefront needs indexing and speed, the dashboards do not, so each gets the right tool</td>
+</tr>
+<tr>
+<td>One storefront application for all stores</td>
+<td>Matches the backend exactly: the backend finds the store from its subdomain or verified custom domain</td>
+</tr>
+<tr>
+<td>Page documents keep references, not prices</td>
+<td>Agrees with our rule: the server is the source of truth for prices, stock and orders</td>
+</tr>
+<tr>
+<td>A version number on every section and on the document</td>
+<td>Lets sections evolve without breaking thousands of published pages</td>
+</tr>
+<tr>
+<td>No code or styling from merchants</td>
+<td>Closes the door on cross-store script injection</td>
+</tr>
+<tr>
+<td>An adapter around Puck and a fallback if it fails</td>
+<td>Avoids lock-in to one library</td>
+</tr>
+<tr>
+<td>The builder is never loaded on shopper pages</td>
+<td>Protects storefront speed</td>
+</tr>
+<tr>
+<td>Reserved paths that cannot be used as page slugs</td>
+<td>Prevents merchant pages from clashing with system pages</td>
+</tr>
+<tr>
+<td>Measurable performance targets, admitting the framework alone is not enough</td>
+<td>Realistic thinking</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. The plan checked against the current backend</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>What the plan assumes</th>
+<th>State in the backend</th>
+<th>What is needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Finding the store from the domain</td>
+<td><strong>Exists</strong>: subdomain, verified custom domain, and the <code>X-Store</code> header for the central host</td>
+<td>Nothing; hosting only (section 6.6)</td>
+</tr>
+<tr>
+<td>Products, categories, filters and reviews</td>
+<td><strong>Exists</strong>: the complete storefront endpoints</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>The cart</td>
+<td><strong>Not a service</strong>: the backend prices a basket with <code>POST /storefront/checkout/quote</code>, then creates the order</td>
+<td>A cart in the browser (section 6.5)</td>
+</tr>
+<tr>
+<td>Shopper accounts, orders and loyalty</td>
+<td><strong>Exists</strong>: sign-up, sign-in, verification codes, addresses, orders, points and wallet</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>Pages and their revisions</td>
+<td><strong>Does not exist</strong></td>
+<td>New backend work (section 7)</td>
+</tr>
+<tr>
+<td>Themes, templates and licences</td>
+<td><strong>Does not exist</strong>; a store has only a logo and a primary colour today</td>
+<td>New backend work</td>
+</tr>
+<tr>
+<td>A media library with ids</td>
+<td><strong>Partial</strong>: an image upload endpoint exists, but product images are stored as URLs</td>
+<td>A per-store media library with ids and sizes</td>
+</tr>
+<tr>
+<td>Collections</td>
+<td><strong>Do not exist</strong>; only categories exist</td>
+<td>A decision: use categories, or build manual and smart collections</td>
+</tr>
+<tr>
+<td>Protected preview, publishing and cache refresh</td>
+<td><strong>Does not exist</strong></td>
+<td>New backend work with a notification to the storefront on publish</td>
+</tr>
+<tr>
+<td>A documented API contract</td>
+<td><strong>Exists and complete</strong>: OpenAPI in Arabic and English, Postman, curl examples, a types file and an API client, and a test that keeps it in step with the code</td>
+<td>Use it directly (section 6.2)</td>
+</tr>
+<tr>
+<td>Messages in the user's language</td>
+<td><strong>Exists</strong>: every message in Modern Standard Arabic or English, following <code>Accept-Language</code></td>
+<td>Send the interface language with every request</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td><strong>Exists</strong>: roles and effective permissions returned by <code>/auth/me</code></td>
+<td>Build the interface from the permissions</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Observations and risks</h2>
+<p>Ordered by severity:</p>
+<ol>
+<li><strong>(High) The order of the phases.</strong> The dashboards are phase six, after the builder and templates. A merchant cannot run a store without order management, nor can the platform run without store and billing management. The builder adds value; it is not a precondition for operating.</li>
+<li><strong>(High) Backend work is not accounted for.</strong> Pages, revisions, themes, templates, licences, media, publishing and preview do not exist. The plan rightly calls them &quot;proposed requirements&quot;, but its schedule does not reflect that phases 3 to 5 depend on them.</li>
+<li><strong>(Medium) An outdated reference.</strong> The plan cites business document 1.1; the current one is 1.12, with two waves of owner decisions and the language feature. It also says it will not generate an API client until OpenAPI is verified; that documentation now exists and is tested.</li>
+<li><strong>(Medium) Operational gaps:</strong> the cart, storing the shopper's token, the required headers, hosting with domains and certificates, and refreshing the cache when a price or stock changes.</li>
+<li><strong>(Medium) Language in the page document.</strong> The plan gives each page one language, while the backend stores commerce text as one field holding Arabic and English. One pattern for both avoids duplicate pages.</li>
+<li><strong>(Low) No time estimates or team size.</strong> Progress is hard to track and delays hard to spot early.</li>
+<li><strong>(Low) The paid-template policy is undecided.</strong> The plan admits it; it needs a business decision before phase five.</li>
+</ol>
+<h2>6. Detailed recommendations</h2>
+<h3>6.1 Proposed order of phases</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Deliverable</th>
+<th>Relative size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Foundation</td>
+<td>Repository, strict TypeScript, design tokens, types generated from OpenAPI, the API client, tests and continuous integration</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>2. Core storefront</td>
+<td>Home, product, category, cart, checkout, order tracking and shopper account, with one well-designed fixed template</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>3. Core merchant dashboard</td>
+<td>Sign-in and two-step sign-in, orders with the money record and returns, products and stock, customers, team and permissions, settings, billing</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>4. Core platform dashboard</td>
+<td>Stores and their states, plans, invoices and payments, settings and their history, administrators and roles, the store health report</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>5. Document and renderer</td>
+<td>Section registry, page document, dynamic routes, SEO, first templates</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>6. Builder</td>
+<td>A Puck trial with acceptance criteria, then the builder, preview, publishing and revisions</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>7. Templates</td>
+<td>The catalogue, the store's own copy, and licences under the agreed policy</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table></div>
+<p>The backend builds pages and themes in parallel with phases 3 and 4, so they are ready by phase 5.</p>
+<h3>6.2 The data contract</h3>
+<ul>
+<li><strong>One source for the contract:</strong> <code>docs/api/openapi.en.json</code>, generated from the code and tested to include every endpoint.</li>
+<li><strong>Type generation:</strong> the <code>api-types</code> package is generated from that file (for example with <code>openapi-typescript</code>) on every build, never written by hand.</li>
+<li><strong>What the documentation cannot infer:</strong> about fifty responses whose data shape is not inferred automatically; <code>docs/frontend/types.ts</code> is their reference until the documentation improves.</li>
+<li><strong>Contract tests:</strong> mock data in frontend tests is generated from the same file, so any mismatch fails the build.</li>
+<li><strong>Errors:</strong> show <code>message</code> as it is, since it arrives in the user's language, and base decisions only on <code>code</code> and <code>errors.reason</code>, never on the text.</li>
+<li><strong>Conflicts and ids:</strong> 409 <code>conflict</code> means two saves collided on a unique value (two requests at the same moment); reload the data and let the user try again. 409 <code>theme_version_exists</code> is the same for uploading a theme version. A malformed id in the URL answers 404 <code>not_found</code>, like a missing one, and a number too large for the database answers 422 <code>out_of_range</code>. A plan limit reached by a parallel request answers 402 as usual.</li>
+<li><strong>Archive, not delete:</strong> <code>DELETE</code> on a product, category, coupon or review archives it (the answer is 200 with a message such as <code>product_archived</code> or <code>coupon_archived</code>), and the record can be brought back: <code>POST /admin/products/{id}/restore</code> (back as a draft, 402 when the plan has no room), <code>POST /admin/categories/{id}/restore</code>, <code>POST /admin/media/{id}/archive</code> and <code>/restore</code>, the custom fields' archive and restore, and <code>POST /admin/customers/{id}/unarchive</code> (with a reason). Lists leave archived records out unless asked (<code>?archived=exclude|only|include</code> for coupons and reviews, <code>include_archived=1</code> or <code>status=archived</code> for products, <code>include_archived=1</code> for categories). Product variants are archived, not removed, and an archived category cannot be chosen (422 <code>fields.category_archived</code>). On the platform side, <code>DELETE</code> on a plan or add-on retires it. The interface says &quot;archive&quot; and &quot;restore&quot;, never &quot;delete&quot;.</li>
+<li><strong>New 409 codes</strong> to handle by <code>code</code>: <code>coupon_archived</code>, <code>customer_not_archived</code>, <code>customer_merged</code>, <code>marketing_consent_locked</code>, <code>close_request_open</code>, <code>ownership_transfer_conflict</code>, <code>return_already_restocked</code>, <code>return_nothing_to_restock</code>, <code>rules_violated_by_existing</code> (section 6.10), <code>store_not_operating.closed</code> and <code>store_not_operating.suspended</code>, <code>plan_in_use</code>, <code>addon_in_use</code>, <code>refund_not_allowed</code>, <code>theme_version_last_released</code>, <code>theme_version_in_chain</code>, <code>product_slug_taken</code> (with <code>product_id</code> and <code>status</code>), <code>category_slug_taken</code> (with <code>category_id</code> and <code>status</code>) and <code>product_changed</code>. Each comes with its message in the user's language; show it and reload the record.</li>
+<li><strong>Slugs:</strong> a slug the merchant types is kept as it is or refused with 409 <code>product_slug_taken</code> or <code>category_slug_taken</code> (an archived record keeps its slug, so the answer's <code>status</code> may be <code>archived</code>); show the error on the slug field and let the merchant choose another. Only a slug the server makes from the name gets <code>-2</code>, <code>-3</code>.</li>
+<li><strong>Concurrent edits:</strong> the product form sends the <code>updated_at</code> it loaded as <code>expected_updated_at</code> on <code>PATCH /admin/products/{id}</code>. If someone else changed the product since (sales and stock changes count too; compared to the second), the answer is 409 <code>product_changed</code> with the current <code>updated_at</code>: warn the user, reload the product and let them apply their edit again. Without the field the save goes ahead as before.</li>
+<li><strong>Named states instead of null:</strong> a field is always present with a named value. <code>close_reason</code>, <code>prepaid_method</code> and a review's <code>held_reason</code> now read <code>none</code> (and an old closed order's <code>close_reason</code> may read <code>not_recorded</code>) where they used to be null; neither value can be sent. New state fields such as <code>stock_tracking</code>, <code>price_source</code>, a coupon's <code>status</code>, an invoice's <code>claim_status</code>, a subscription's <code>pending_change_status</code> and <code>renewal_status</code>, and an administrator's <code>status</code> come with a label in the request language. The interface switches on these values and never treats null as a state; only a coupon's <code>starts_at</code>, <code>ends_at</code> and <code>min_subtotal_amount</code> still use null for &quot;no bound&quot;. Store settings that could be switched off by null are now a mode plus a number (for example <code>orders.pending_expiry</code> <code>{mode: after_hours|never, hours}</code>), and forms should send that shape.</li>
+</ul>
+<h3>6.3 Authentication and sessions</h3>
+<ul>
+<li><strong>The dashboards:</strong> the backend uses Bearer tokens. Keep the token in memory with limited fallback storage, and enforce a strict content security policy that blocks any third-party script. The token's lifetime is a platform setting. Two-step sign-in is mandatory for platform administrators; its setup, challenge and recovery-code screens must be supported. When a super administrator sets another administrator's password, that administrator's sign-in answers with <code>password_change_required</code>; until the password is changed only <code>auth/me</code>, <code>auth/logout</code> and <code>auth/change-password</code> work (anything else answers 403 <code>password_change_required</code>), so the platform dashboard opens straight on the change-password screen.</li>
+<li><strong>The storefront:</strong> the shopper's token lives in a secure cookie (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>) managed by the Next.js server, and the backend is called from the server, not the browser, so the token never reaches page JavaScript.</li>
+<li><strong>Allowed origins:</strong> both dashboards' domains must be added to the backend's <code>DASHBOARD_ORIGINS</code> setting.</li>
+<li><strong>No caching of private responses:</strong> the backend sends <code>Cache-Control: no-store</code> on every request with a bearer token, on everything under <code>admin/</code> and <code>auth/</code>, on the platform paths except plans, blueprints, terms and slug availability, and on the shopper's private storefront paths (<code>me</code>, <code>auth</code>, <code>orders</code>, <code>unsubscribe</code>, <code>reviews/reviewable</code>), refusals included. The frontends must not keep these answers in any cache of their own (a service worker, the Next.js data cache, a query cache persisted to disk); in-memory state for the open screen only.</li>
+</ul>
+<h3>6.4 Required headers</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>When</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Accept-Language</code></td>
+<td>Every request</td>
+<td>The current interface language (<code>ar</code> or <code>en</code>); it sets the language of every message</td>
+</tr>
+<tr>
+<td><code>Authorization: Bearer</code></td>
+<td>Protected endpoints</td>
+<td>The merchant's, administrator's or shopper's token</td>
+</tr>
+<tr>
+<td><code>X-Store</code></td>
+<td>Storefront calls through the central host</td>
+<td>The store's short name</td>
+</tr>
+<tr>
+<td><code>X-Device-Id</code></td>
+<td>Every storefront request</td>
+<td>An id created once and kept in a cookie; request limits are counted by it</td>
+</tr>
+<tr>
+<td><code>Idempotency-Key</code></td>
+<td>Creating an order (storefront checkout and <code>POST /admin/orders</code>)</td>
+<td>Prevents a duplicate order when a request is retried</td>
+</tr>
+<tr>
+<td><code>Idempotency-Key</code></td>
+<td>The merchant's money and status actions: <code>POST /admin/orders/{id}/status</code>, <code>/returns</code>, <code>/exchange</code>, <code>/payments</code>, <code>/payments/{paymentId}/reverse</code>, and creating a product <code>POST /admin/products</code></td>
+<td>Prevents doing the action twice on a double click or a retry after a lost answer</td>
+</tr>
+<tr>
+<td><code>Idempotency-Key</code></td>
+<td>Restocking a return later <code>POST /admin/orders/{id}/returns/{returnId}/restock</code>, and restoring a product <code>POST /admin/products/{id}/restore</code></td>
+<td>The same as the row above</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How to use <code>Idempotency-Key</code> on the merchant's actions:</strong> create one new key (a UUID; 8 to 100 letters, digits, <code>_</code>, <code>-</code>, <code>:</code> or <code>.</code>, otherwise 422) when the user presses the button, and send the same key on every retry of that one action; a new action gets a new key. A repeat within the retention period (<code>data.retention.idempotency_hours</code>, 24 hours to start) gets the first answer again with the header <code>Idempotent-Replayed: true</code>, and the action does not run again; treat it as a success. 409 <code>idempotency_key_conflict</code>: the key was used for a different request, a frontend bug, so make a new key. 409 <code>idempotency_key_in_progress</code>: the first request is still running; wait a moment, then reload to see the result. An answer that was not a success is not kept, so after a validation error the same key can be sent again once the input is fixed. Without the header the backend behaves as before.</p>
+<h3>6.5 The storefront: rendering, cache and cart</h3>
+<ul>
+<li><strong>The cart lives in the browser</strong> (cookie or local storage), and the total is recomputed by the server through <code>checkout/quote</code> on every significant change and before payment.</li>
+<li><strong>The cache key:</strong> domain, language, path and the published page's revision number.</li>
+<li><strong>Price and stock</strong> on the product page and product grids are fetched with a very short cache or none, while the page's static content is cached for long.</li>
+<li><strong>On-demand cache refresh:</strong> the backend sends a signed notification to the storefront when a page is published, a theme changes or a product is edited, and only the affected pages are rebuilt. This notification is now built (the themes plan, section 8.4), with narrow tags: <code>store:{id}</code> clears the whole store and comes only on whole-store events (a theme, theme settings, header or footer published, or the branding changed); a product change sends <code>product:{id}</code>, <code>grid:store</code> and <code>grid:category:{id}</code> for its category and every category above it; a category change sends <code>categories:top</code> and the grids of the category and those above it. Tag each cached page with the tags <code>GET /storefront/render</code> returns for it, and clear only by the tags received. The backend calls the storefront's refresh and capabilities addresses only over <code>https</code> to public addresses, without following redirects.</li>
+<li><strong>Batched data:</strong> a backend endpoint returns everything a page references in one request, instead of one request per section.</li>
+</ul>
+<h3>6.6 Hosting and domains</h3>
+<ul>
+<li><strong>What is needed:</strong> a subdomain per store, and merchants' custom domains with automatic certificates.</li>
+<li><strong>The options:</strong>
+<ul>
+<li>Self-hosting Next.js behind Caddy with on-demand certificates; Caddy asks the backend whether a domain is verified for a store before issuing any certificate. Low cost and suited to the Egyptian market.</li>
+<li>Cloudflare for SaaS to manage custom domains, certificates and edge caching.</li>
+<li>A managed Next.js hosting platform; easiest to run, most expensive as the platform grows.</li>
+</ul>
+</li>
+<li><strong>Our recommendation:</strong> start with self-hosting behind Caddy, or Cloudflare; this decision belongs in phase one, not the last phase.</li>
+</ul>
+<h3>6.7 Designing the page document</h3>
+<ul>
+<li><strong>Text in both languages in the same field</strong> (<code>{&quot;ar&quot;: &quot;...&quot;, &quot;en&quot;: &quot;...&quot;}</code>), as for products, with <code>hreflang</code> links derived from it.</li>
+<li><strong>One schema for sections</strong> in the <code>theme-schema</code> package using Zod, exported as JSON Schema that the backend also validates against on save and publish.</li>
+<li><strong>An allowlist of section types</strong> with nothing else accepted, and one list of reserved paths shared by the storefront and the backend.</li>
+<li><strong>Media by id</strong> from the store's library, not free URLs.</li>
+<li><strong>Limits are settings, not fixed numbers:</strong> pages per plan, the maximum sections per page, and how many revisions are kept.</li>
+</ul>
+<h3>6.8 The builder and the Puck trial</h3>
+<p>Puck is licensed under MIT. Acceptance criteria for the trial (with a time limit set in advance):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Passing means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arabic and right-to-left</td>
+<td>The interface and drag-and-drop work correctly in RTL</td>
+</tr>
+<tr>
+<td>Preview</td>
+<td>Mobile and desktop views using the same components the storefront renders</td>
+</tr>
+<tr>
+<td>Save and open</td>
+<td>Lossless conversion between the Puck document and the Souqly document</td>
+</tr>
+<tr>
+<td>Live data</td>
+<td>A product grid bound to real data from the backend</td>
+</tr>
+<tr>
+<td>Undo and redo</td>
+<td>Work without errors</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>The builder's size is acceptable and it never enters storefront bundles</td>
+</tr>
+</tbody>
+</table></div>
+<p>If two criteria or more fail, a custom builder is built on the same document.</p>
+<h3>6.9 Templates and licences</h3>
+<ul>
+<li><strong>Licensing through the existing billing system:</strong> a paid template is a plan add-on or a one-time invoice line.</li>
+<li><strong>The store's own copy</strong> is created on selection, and upgrading to a newer version keeps the merchant's edits and shows the differences before applying.</li>
+<li><strong>The builder itself</strong> could be a feature of higher plans; that is a business decision.</li>
+</ul>
+<h3>6.10 The dashboards: what the backend already provides</h3>
+<ul>
+<li><strong>The merchant dashboard:</strong>
+<ul>
+<li>Orders with the record of money received and refunded, partial returns and exchanges, and cancellation reasons. Notes are two fields: <code>customer_notes</code> (the shopper's, read-only in the dashboard) and <code>internal_notes</code> (the team's, edited with <code>PATCH /admin/orders/{id}</code> and recorded in the order's corrections); the storefront sends and shows only <code>customer_notes</code>, and <code>notes</code> is gone.</li>
+<li>Products, stock and stock changes, customers and merging without deletion, privacy requests, and CSV exports.</li>
+<li>Coupons and loyalty, the team and roles, and two-step sign-in.</li>
+<li>Holidays and the time zone, billing and items above the plan's limits, and the closing request.</li>
+<li>A store settings history screen: <code>GET /admin/store/settings-history?key=&amp;per_page=</code> (settings permission), one row per changed key (<code>settings.timezone</code> for example) with <code>from</code>, <code>to</code>, <code>by</code> and <code>at</code>.</li>
+</ul>
+</li>
+<li><strong>The platform dashboard:</strong>
+<ul>
+<li>Stores with their states and history, ownership transfer and closing.</li>
+<li>Plans and the impact of changing them, invoices and partial payments.</li>
+<li>Settings with preview and history, administrators and roles, and the store health report. Saving a billing or terms setting that really changes needs a reason of 3 to 300 characters (422 <code>fields.settings_reason_required</code> otherwise); other groups, unchanged values and dry runs need none.</li>
+<li>A scheduled jobs screen (permission <code>system.view</code>): <code>GET /platform/system/jobs</code> lists each job with its schedule, last run and status (<code>never_ran</code>, <code>running</code>, <code>succeeded</code>, <code>failed</code>, with <code>status_label</code>), <code>last_error</code>, <code>next_due_at</code> and <code>overdue</code>; <code>GET /platform/system/jobs/{key}/runs</code> lists its runs, newest first.</li>
+</ul>
+</li>
+<li><strong>General rules:</strong>
+<ul>
+<li>The interface is built from the effective permissions returned by <code>/auth/me</code>.</li>
+<li>Amounts are in minor units and formatted for display.</li>
+<li>Dates are in the store's time zone.</li>
+<li>Tables use server-side pagination. Page sizes are platform settings (the <code>pagination</code> group, for example 20 by default and at most 100 in the dashboards), and themes keep their own; do not hard-code a page size or a maximum, read the paging data in each answer.</li>
+<li>The platform settings screen builds its inputs and checks from <code>meta.bounds</code> in <code>GET</code> and <code>PATCH /platform/settings</code> (<code>{type, min, max}</code> or <code>{options}</code> for each key), and shows 422 <code>fields.setting_not_above</code> (a default above its maximum) and <code>fields.suspension_without_warning</code> on the field.</li>
+<li>File downloads handle the response as a file.</li>
+<li><strong>History screens:</strong> every record that changes now keeps an append-only history with who, when and why, and each deserves a history tab: <code>GET /admin/products/{id}/history</code> and <code>/stock-movements</code> (with <code>?variant_id</code>), <code>GET /admin/categories/{id}/history</code>, <code>GET /admin/custom-fields/{id}/history</code>, <code>GET /admin/customers/{id}/history</code>, each referral's <code>history[]</code> in <code>GET /admin/referrals</code>, a review's <code>history[]</code>, an invoice's <code>claims[]</code>, and on the platform <code>GET /platform/admin/plans/{id}/changes</code> and <code>addons/{id}/changes</code>. Show the label that comes with each event; never rebuild it from the code.</li>
+<li><strong>Restoring or tightening a custom field:</strong> making a field required, tightening its rules, changing the categories it is required in, or restoring it may answer 409 <code>rules_violated_by_existing</code> with <code>errors.violations</code> (<code>rules</code>, <code>required_missing</code>). Show the counts and offer &quot;save anyway&quot;, which sends the same request with <code>confirm_existing_violations: true</code>. Link the count of missing values to the product list filtered by <code>missing_field={key}</code>, which lists the products the field applies to that hold no value for it. A required field sent empty on a product update answers 422; leaving it out is allowed.</li>
+<li><strong>The store health report</strong> (<code>GET /platform/reports/stores</code>): filters <code>base</code> (<code>placed</code> or <code>closed</code>), <code>status</code>, <code>plan</code>, <code>currency</code> and <code>search</code>. Days are in the platform's job time zone (<code>meta.timezone</code>); each store is compared with the average of the other operating stores and with <code>median_percent</code>; only rates with <code>flaggable</code> true are marked; <code>exchanged_rate</code> is never flagged. Show <code>computed_at</code> and <code>meta.settled_through</code>, since the last <code>meta.settings.settle_days</code> days may still change.</li>
+</ul>
+</li>
+</ul>
+<h3>6.11 Quality</h3>
+<ul>
+<li><strong>Testing:</strong> Vitest and Testing Library for components, and Playwright for complete flows against a real backend seeded with sample data (the backend has seed data and a ready walkthrough script).</li>
+<li><strong>A performance budget</strong> for JavaScript size per storefront route, checked in continuous integration.</li>
+<li><strong>Accessibility</strong> at WCAG AA level.</li>
+<li><strong>Direction:</strong> logical CSS properties (start and end) instead of left and right.</li>
+<li><strong>Fonts:</strong> one Arabic font with limited weights, subset.</li>
+<li><strong>Monitoring:</strong> Sentry and Web Vitals from real users. The public <code>GET /api/v1/health</code> answers only <code>status</code> and <code>time</code>, with <code>scheduler</code> and <code>problems</code> set to <code>&quot;hidden&quot;</code>; an uptime monitor that needs them sends <code>X-Health-Token</code>, which is never put in a browser bundle.</li>
+</ul>
+<h3>6.12 Security</h3>
+<ul>
+<li>No HTML, JavaScript or CSS from merchants, and rich text cleaned with an allowlist.</li>
+<li>Preview through a short-lived signed link with <code>noindex</code>; drafts are never public.</li>
+<li>Media links only from the platform's storage.</li>
+<li>Store isolation in cache keys and in every call.</li>
+<li>No secret in any browser bundle.</li>
+</ul>
+<h2>7. Backend work needed to support the plan</h2>
+<p>To be built after a detailed plan approved by the project owner, applying the standing rules:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pages and revisions</td>
+<td>Page and revision tables, named states (draft, published, archived), publishing and rollback with a record of who, when and why, and archiving instead of deletion</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>The theme</td>
+<td>Design tokens, header and footer, with a history of changes</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Templates and licences</td>
+<td>Catalogue, versions, the store's own copy, and licensing through billing</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Media library</td>
+<td>Ids, sizes and ownership per store, with product images linked to it</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Collections</td>
+<td>Manual and smart, if building them is approved</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Preview and publishing</td>
+<td>Signed preview links, and a signed notification to the storefront to refresh its cache</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Batched page data</td>
+<td>An endpoint returning everything a page references in one request</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>Limits on pages, sections and revisions per plan</td>
+<td>Small</td>
+</tr>
+<tr>
+<td>Documentation and tests</td>
+<td>Updating every documentation set and the API documentation</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Decisions needed</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Owner</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Order of phases</td>
+<td>Both partners</td>
+<td>The plan's original order or the order proposed in 6.1</td>
+</tr>
+<tr>
+<td>Collections</td>
+<td>Project owner</td>
+<td>Categories only, or build collections</td>
+</tr>
+<tr>
+<td>Hosting</td>
+<td>Both partners</td>
+<td>Self-hosting behind Caddy, Cloudflare, or a managed platform</td>
+</tr>
+<tr>
+<td>Paid-template policy</td>
+<td>Project owner</td>
+<td>Price, one-time or subscription, switching, refunds</td>
+</tr>
+<tr>
+<td>The builder in plans</td>
+<td>Project owner</td>
+<td>Available to all, or to higher plans</td>
+</tr>
+<tr>
+<td>Language of page text</td>
+<td>Both partners</td>
+<td>One field with both languages (recommended) or one page per language</td>
+</tr>
+</tbody>
+</table></div>
+<h2>9. Proposed next steps</h2>
+<ol>
+<li>A short meeting to agree the order of phases and the decisions in section 8.</li>
+<li>The frontend developer starts phase one straight away on the existing API documentation.</li>
+<li>The Puck trial runs with a fixed time limit and the criteria in section 6.8, in parallel with phases 2 and 3.</li>
+<li>The detailed backend plan for section 7 is written and approved before building.</li>
+<li>This document and the frontend plan are updated after the meeting.</li>
+</ol>
+<h2>10. References in the repository</h2>
+<ul>
+<li>API documentation: <code>docs/api/</code> (OpenAPI in Arabic and English, Postman, curl examples) and the interactive page <code>/docs/api</code>.</li>
+<li>The frontend developer guide: <code>docs/frontend/README.md</code> with <code>types.ts</code> and <code>api-client.ts</code>.</li>
+<li>Technical documentation: <code>docs/technical/</code>, the business document: <code>docs/business/</code>, the decision log: <code>docs/decisions.md</code>.</li>
+</ul>
+</section>
+</div>
+</body>
+</html>

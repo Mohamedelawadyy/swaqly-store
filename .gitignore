@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+.turbo/
+coverage/
+.env
+.env.local
+.superpowers/
+playwright-report/
+test-results/
+*.tsbuildinfo
+apps/storefront/public/themes/

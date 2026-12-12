@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوقلي للمنصة — تسجيل الدخول · Platform sign in</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* Auth layer (same block on every auth screen; proposed for souqly.css). Builds on .auth / .panel / .showcase / .otp. */
+html[dir="ltr"] .dir-icon { transform: scaleX(-1); }
+.auth .panel { justify-content: flex-start; padding: 24px clamp(16px, 6vw, 88px) 56px; gap: 0; }
+.auth .showcase { position: sticky; top: 0; height: 100vh; gap: 28px; overflow: hidden; isolation: isolate; }
+.auth .showcase::before { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; inset-inline-end: -180px; bottom: -200px; background: rgba(255,255,255,.06); z-index: -1; }
+.auth .showcase::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; inset-inline-start: -80px; top: 30%; background: rgba(255,255,255,.04); z-index: -1; }
+.auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.auth-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 17px; text-decoration: none !important; }
+.auth-brand .logo { width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
+.auth-main { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; padding-top: clamp(24px, 7vh, 72px); }
+.auth-main.wide { max-width: 560px; }
+.auth-main h1 { font-size: 28px; letter-spacing: -.02em; }
+.auth-sub { color: var(--muted); margin-top: 6px; }
+.auth-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); }
+.auth-icon svg { width: 26px; height: 26px; }
+.auth-icon.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.auth-icon.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.auth-icon.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-form .input, .auth-form .select { min-height: 48px; }
+.auth .field .error { display: flex; align-items: center; gap: 6px; }
+.auth .field .error svg { width: 14px; height: 14px; flex: none; }
+.auth .input.invalid { border-width: 2px; }
+.input-icon { position: relative; }
+.input-icon > svg { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.input-icon .input { padding-inline-start: 42px; }
+.input-icon .reveal { position: absolute; inset-inline-end: 4px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.input-icon .reveal svg { width: 18px; height: 18px; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.label-row a { font-size: 13px; font-weight: 600; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--brand-600); flex: none; }
+.auth-alt { text-align: center; font-size: 14px; color: var(--muted); }
+.auth-alt a { font-weight: 600; }
+.auth-foot { margin-top: auto; padding-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 12px; color: var(--muted); }
+.auth-foot a { color: var(--muted); }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.auth-top a, .auth-alt a, a.small { display: inline-flex; align-items: center; gap: 4px; }
+.auth-top a svg, .auth-alt a svg, a.small svg { width: 16px; height: 16px; flex: none; }
+.auth .input-group .addon { display: flex; align-items: center; gap: 6px; }
+
+/* slug + availability */
+.slug-status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.slug-status svg { width: 14px; height: 14px; }
+.slug-status.ok { color: var(--ok-ink); } .slug-status.bad { color: var(--bad-ink); } .slug-status.wait { color: var(--muted); }
+.slug-suggest { display: flex; gap: 6px; flex-wrap: wrap; }
+.slug-suggest .chip { height: 28px; font-family: var(--font-num); font-size: 12px; }
+
+/* blueprint picker */
+.bp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bp { position: relative; display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: var(--radius); border: 1.5px solid var(--line-strong); background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); }
+.bp input { position: absolute; opacity: 0; }
+.bp .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-sunk); color: var(--ink-2); flex: none; }
+.bp .ic svg { width: 18px; height: 18px; }
+.bp:has(input:checked) { border-color: var(--brand-600); background: var(--brand-50); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 18%, transparent); }
+.bp:has(input:checked) .ic { background: var(--brand-600); color: #fff; }
+.bp:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* password rules */
+.pw-rules { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.pw-rules li { display: inline-flex; align-items: center; gap: 5px; }
+.pw-rules li svg { width: 14px; height: 14px; }
+.pw-rules li.ok { color: var(--ok-ink); }
+.pw-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pw-meter span { height: 4px; border-radius: 2px; background: var(--surface-sunk); }
+.pw-meter span.on { background: var(--brand-500); }
+
+/* steps, countdown, code inputs */
+.steps { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); flex-wrap: wrap; }
+.steps .s { display: inline-flex; align-items: center; gap: 6px; }
+.steps .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-sunk); font: 700 11px var(--font-num); }
+.steps .s.done .n { background: var(--ok-bg); color: var(--ok-ink); }
+.steps .s.now { color: var(--ink); } .steps .s.now .n { background: var(--brand-600); color: #fff; }
+.steps .bar { width: 22px; height: 2px; background: var(--line-strong); border-radius: 1px; }
+.countdown { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface-sunk); color: var(--ink-2); font: 600 12px var(--font-num); }
+.countdown svg { width: 14px; height: 14px; }
+.countdown.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.auth .otp { justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.auth .otp .input { width: 100%; max-width: 52px; min-width: 0; height: 56px; padding: 0; }
+.auth .otp .input.filled { border-color: var(--brand-500); background: var(--brand-50); }
+.auth .otp.invalid .input { border-color: var(--bad-ink); border-width: 2px; }
+.auth .otp .gap { width: 10px; flex: none; }
+.recovery-input .input { font-family: var(--mono); letter-spacing: .08em; text-align: center; direction: ltr; }
+
+/* state sections drawn under the main form */
+.auth-state { display: flex; align-items: center; gap: 10px; margin: 44px 0 16px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.auth-state::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.auth-state .tag { padding: 3px 10px; border-radius: 999px; background: var(--surface-sunk); color: var(--ink-2); }
+.state-grid { display: grid; gap: 14px; }
+.state-card { border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface-2); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.state-card h3 { font-size: 15px; }
+.state-card p { font-size: 14px; color: var(--ink-2); }
+.state-card .code-tag { font: 500 11px var(--mono); color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+.state-head { display: flex; gap: 12px; align-items: flex-start; }
+.state-head .auth-icon { width: 40px; height: 40px; border-radius: 12px; flex: none; }
+.state-head .auth-icon svg { width: 20px; height: 20px; }
+@media (min-width: 1200px) { .state-grid.two { grid-template-columns: 1fr 1fr; } }
+
+/* two-step setup: QR, secret, recovery codes */
+.qr-box { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 16px; border-radius: var(--radius-l); border: 1px solid var(--line); background: var(--surface-2); }
+.qr { width: 148px; height: 148px; padding: 10px; border-radius: 14px; background: #fff; flex: none; box-shadow: var(--shadow-s); }
+.qr svg { width: 100%; height: 100%; display: block; }
+.secret { font: 600 14px var(--mono); letter-spacing: .06em; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px dashed var(--line-strong); direction: ltr; unicode-bidi: isolate; word-break: break-all; }
+.codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px; border-radius: var(--radius); background: var(--surface-sunk); direction: ltr; }
+.codes code { font: 600 14px var(--mono); padding: 8px 10px; border-radius: 8px; background: var(--surface); text-align: center; color: var(--ink); }
+
+/* trial phone card */
+.trial-card { border-radius: var(--radius-xl); padding: 20px; color: #E8F5F2; background: radial-gradient(120% 140% at 100% 0%, #2FA392 0%, #0B5D57 55%, #062F2C 100%); display: flex; flex-direction: column; gap: 10px; }
+.trial-card .big { font: 800 34px/1 var(--font-num); }
+.trial-card p { opacity: .88; font-size: 14px; }
+.trial-card .badge { align-self: flex-start; background: rgba(255,255,255,.16); color: #fff; }
+.ann { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* showcase content */
+.sc-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #fff; }
+.sc-brand .logo { background: rgba(255,255,255,.14); box-shadow: none; }
+.sc-title { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; color: #fff; max-width: 16ch; }
+.sc-lead { color: rgba(232,245,242,.82); max-width: 44ch; margin-top: 12px; }
+.sc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.sc-list li { display: flex; gap: 10px; align-items: center; }
+.sc-list svg { width: 20px; height: 20px; padding: 3px; border-radius: 7px; background: rgba(255,255,255,.12); flex: none; }
+.sc-mock { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 16px; backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+.sc-mock .row { justify-content: space-between; }
+.sc-mock .pill { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 12px; font-weight: 600; }
+.sc-mock .amt { font: 800 26px var(--font-num); color: #fff; }
+.sc-mock .muted2 { font-size: 12px; color: rgba(232,245,242,.7); }
+.sc-bars { display: flex; align-items: flex-end; gap: 6px; height: 54px; }
+.sc-bars span { flex: 1; border-radius: 4px 4px 2px 2px; background: rgba(255,255,255,.22); }
+.sc-bars span.hi { background: var(--accent); }
+.sc-quote { font-size: 14px; color: rgba(232,245,242,.85); display: flex; gap: 12px; align-items: center; }
+.sc-quote .avatar { background: rgba(255,255,255,.14); color: #fff; }
+
+/* platform identity */
+.auth.platform .panel { background: var(--surface); }
+.auth.platform .showcase { background: radial-gradient(110% 120% at 0% 0%, #1F3B36 0%, #0E1F1C 55%, #050B0A 100%); }
+.auth.platform .auth-brand .logo, .auth.platform .sc-brand .logo { background: linear-gradient(135deg, #3F514C, #0E1F1C); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.platform-tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.platform-tag svg { width: 12px; height: 12px; }
+.sc-grid { position: absolute; inset: 0; z-index: -1; opacity: .35; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 32px 32px; }
+.sc-log { font: 500 12px var(--mono); color: rgba(232,245,242,.75); display: flex; flex-direction: column; gap: 6px; direction: ltr; text-align: left; }
+.sc-log b { color: var(--brand-200); font-weight: 600; } .sc-log i { color: var(--accent); font-style: normal; }
+@media (max-width: 899px) { .auth-main { padding-top: 20px; } .auth-main h1 { font-size: 24px; } .dz-bar { inset-block-end: 12px; } }
+@media (max-width: 380px) { .bp-grid { grid-template-columns: 1fr; } }
+</style>
+
+</head>
+<body data-depth="1">
+<div class="auth platform">
+<main class="panel" id="main">
+  <div class="auth-top">
+    <a class="auth-brand" href="platform-login.html"><span class="logo" aria-hidden="true">س</span><span lang="ar">سوقلي</span><span lang="en">Souqly</span> <span class="platform-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg> <span lang="ar">المنصة</span><span lang="en">Platform</span></span></a>
+  </div>
+
+  <div class="auth-main">
+    <div>
+      <h1><span lang="ar">دخول مسؤولي المنصة</span><span lang="en">Platform admin sign in</span></h1>
+      <p class="auth-sub"><span lang="ar">للفريق المسؤول عن تشغيل سوقلي فقط. أصحاب المتاجر يدخلون من <a href="login.html">لوحة المتجر</a>.</span><span lang="en">For the team that runs Souqly only. Store owners sign in from the <a href="login.html">store dashboard</a>.</span></p>
+    </div>
+    <form class="auth-form" novalidate>
+      <div class="field">
+        <label for="email"><span lang="ar">البريد الإلكتروني</span><span lang="en">Email</span></label>
+        <div class="input-icon" dir="ltr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input dir="auto" class="input" id="email" type="email" value="sara@souqly.com" autocomplete="username"></div>
+      </div>
+      <div class="field">
+        <label for="pw"><span lang="ar">كلمة المرور</span><span lang="en">Password</span></label>
+        <div class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input dir="auto" class="input" id="pw" type="password" value="platform-ops-2026" autocomplete="current-password"><button class="reveal" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit"><span lang="ar">متابعة</span><span lang="en">Continue</span> <svg class="dir-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    </form>
+    <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><span lang="ar">التحقق بخطوتين إلزامي لمسؤولي المنصة. الجلسة تستمر 12 ساعة ثم يُطلب الدخول من جديد.</span><span lang="en">Two-step sign-in is required for platform admins. A session lasts 12 hours, then you sign in again.</span></div></div>
+
+    <div class="auth-state"><span class="tag"><span lang="ar">الخطوة 2: رمز التطبيق</span><span lang="en">Step 2: app code</span></span></div>
+    <div class="state-card">
+      <div class="row between"><h3><span lang="ar">أدخل رمز التحقق</span><span lang="en">Enter your code</span></h3><span class="countdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span class="num">4:38</span></span></div>
+      <div class="otp" dir="ltr">
+        <input dir="auto" class="input filled" value="6" aria-label="Digit 1" autocomplete="one-time-code"><input dir="auto" class="input filled" value="1" aria-label="Digit 2"><input dir="auto" class="input filled" value="5" aria-label="Digit 3"><span class="gap" aria-hidden="true"></span><input dir="auto" class="input filled" value="2" aria-label="Digit 4"><input dir="auto" class="input filled" value="0" aria-label="Digit 5"><input dir="auto" class="input filled" value="9" aria-label="Digit 6">
+      </div>
+      <button class="btn btn-primary btn-block" type="button"><span lang="ar">تحقّق وادخل</span><span lang="en">Verify and sign in</span></button>
+      <a class="small" href="#"><span lang="ar">استخدم رمز استرداد</span><span lang="en">Use a recovery code</span></a>
+    </div>
+
+    <div class="auth-state"><span class="tag"><span lang="ar">أول دخول: إعداد الخطوتين (إلزامي)</span><span lang="en">First sign-in: set up two-step (required)</span></span></div>
+    <div class="state-card">
+      <div class="steps"><span class="s done"><span class="n"><svg class="ann" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span lang="ar">كلمة المرور</span><span lang="en">Password</span></span><span class="bar"></span><span class="s now"><span class="n">2</span><span lang="ar">ربط التطبيق</span><span lang="en">Link the app</span></span><span class="bar"></span><span class="s"><span class="n">3</span><span lang="ar">رموز الاسترداد</span><span lang="en">Recovery codes</span></span></div>
+      <p><span lang="ar">حسابك يحتاج التحقق بخطوتين قبل فتح اللوحة. امسح الرمز بتطبيق مثل Google Authenticator أو Microsoft Authenticator.</span><span lang="en">Your account needs two-step sign-in before the panel opens. Scan the code with an app like Google Authenticator or Microsoft Authenticator.</span></p>
+      <div class="qr-box">
+        <div class="qr"><svg viewBox="0 0 25 25" role="img" aria-label="QR code (otpauth_uri)" shape-rendering="crispEdges"><g fill="#0E1F1C"><rect x="9" y="0" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="13" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="17" y="8" width="1" height="1"/><rect x="19" y="8" width="1" height="1"/><rect x="21" y="8" width="1" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="17" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/><rect x="19" y="10" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="17" y="11" width="1" height="1"/><rect x="20" y="11" width="1" height="1"/><rect x="24" y="11" width="1" height="1"/><rect x="2" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="7" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="17" y="12" width="1" height="1"/><rect x="18" y="12" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="0" y="13" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="19" y="13" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="9" y="14" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="4" y="15" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="22" y="15" width="1" height="1"/><rect x="23" y="15" width="1" height="1"/><rect x="0" y="16" width="1" height="1"/><rect x="1" y="16" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="7" y="16" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="14" y="16" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="19" y="16" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="23" y="17" width="1" height="1"/><rect x="24" y="17" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="20" y="18" width="1" height="1"/><rect x="23" y="18" width="1" height="1"/><rect x="24" y="18" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="13" y="19" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="9" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="22" y="20" width="1" height="1"/><rect x="24" y="20" width="1" height="1"/><rect x="8" y="21" width="1" height="1"/><rect x="9" y="21" width="1" height="1"/><rect x="12" y="21" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="18" y="21" width="1" height="1"/><rect x="19" y="21" width="1" height="1"/><rect x="21" y="21" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="14" y="22" width="1" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="16" y="22" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="20" y="22" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="8" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="12" y="23" width="1" height="1"/><rect x="14" y="23" width="1" height="1"/><rect x="19" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="22" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="24" y="23" width="1" height="1"/><rect x="9" y="24" width="1" height="1"/><rect x="10" y="24" width="1" height="1"/><rect x="11" y="24" width="1" height="1"/><rect x="13" y="24" width="1" height="1"/><rect x="14" y="24" width="1" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="18" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="21" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/></g><rect x="0" y="0" width="7" height="7" fill="#0E1F1C"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3" fill="#0E1F1C"/><rect x="18" y="0" width="7" height="7" fill="#0E1F1C"/><rect x="19" y="1" width="5" height="5" fill="#fff"/><rect x="20" y="2" width="3" height="3" fill="#0E1F1C"/><rect x="0" y="18" width="7" height="7" fill="#0E1F1C"/><rect x="1" y="19" width="5" height="5" fill="#fff"/><rect x="2" y="20" width="3" height="3" fill="#0E1F1C"/></svg></div>
+        <div class="stack" style="flex:1;min-width:180px">
+          <span class="small muted"><span lang="ar">لا تستطيع المسح؟ اكتب المفتاح يدويًا:</span><span lang="en">Can't scan? Type the key by hand:</span></span>
+          <div class="secret">JBSW Y3DP EHPK 3PXP</div>
+          <button class="btn btn-secondary btn-sm" type="button" style="align-self:flex-start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> <span lang="ar">نسخ المفتاح</span><span lang="en">Copy key</span></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c1"><span lang="ar">اكتب الرمز الظاهر في التطبيق</span><span lang="en">Type the code shown in the app</span></label>
+        <input class="input recovery-input" id="c1" inputmode="numeric" value="615 209" dir="ltr" style="text-align:center;font:700 20px var(--font-num);letter-spacing:.2em">
+      </div>
+      <button class="btn btn-primary btn-block" type="button"><span lang="ar">تأكيد التفعيل</span><span lang="en">Confirm and turn on</span></button>
+    </div>
+
+    <div class="auth-state"><span class="tag"><span lang="ar">الخطوة 3: رموز الاسترداد (تظهر مرة واحدة)</span><span lang="en">Step 3: recovery codes (shown once)</span></span></div>
+    <div class="state-card">
+      <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title"><span lang="ar">لن تراها مرة أخرى</span><span lang="en">You won't see these again</span></div><span lang="ar">احفظها في مكان آمن. كل رمز يعمل مرة واحدة.</span><span lang="en">Keep them somewhere safe. Each code works once.</span></div></div>
+      <div class="codes">
+        <code>k7mnp-29481</code><code>q2xtd-83150</code><code>m9hzr-40627</code><code>b4wjc-17395</code>
+        <code>t8fgy-62004</code><code>r3vla-58819</code><code>n6pqe-91273</code><code>d1skw-34560</code>
+      </div>
+      <div class="row"><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> <span lang="ar">نسخ</span><span lang="en">Copy</span></button><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> <span lang="ar">تنزيل .txt</span><span lang="en">Download .txt</span></button></div>
+      <label class="check"><input type="checkbox"> <span><span lang="ar">حفظتُ رموز الاسترداد</span><span lang="en">I've saved my recovery codes</span></span></label>
+      <button class="btn btn-primary btn-block" type="button" disabled><span lang="ar">الدخول إلى لوحة المنصة</span><span lang="en">Open the platform panel</span></button>
+      <span class="small muted"><span lang="ar">يتفعّل الزر بعد تأشير المربع.</span><span lang="en">The button turns on once the box is ticked.</span></span>
+    </div>
+
+    <div class="auth-state"><span class="tag"><span lang="ar">أخطاء</span><span lang="en">Errors</span></span></div>
+    <div class="state-grid">
+      <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><div><div class="title"><span lang="ar">البريد الإلكتروني أو كلمة المرور غير صحيحة</span><span lang="en">Wrong email or password</span></div><span class="code-tag">401 · invalid_credentials</span></div></div>
+      <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><div class="title"><span lang="ar">محاولات كثيرة</span><span lang="en">Too many attempts</span></div><span lang="ar">حاول بعد</span><span lang="en">Try again in</span> <span class="num">14:59</span> · <span class="code-tag">429 · too_many_attempts</span></div></div>
+      <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg><div><div class="title"><span lang="ar">الحساب معطَّل</span><span lang="en">Account disabled</span></div><span lang="ar">تواصل مع مسؤول عام للمنصة.</span><span lang="en">Contact a platform super admin.</span> <span class="code-tag">403 · account_disabled</span></div></div>
+      <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><div><div class="title"><span lang="ar">الرمز غير صحيح</span><span lang="en">The code isn't right</span></div><span lang="ar">تأكد من ساعة هاتفك وجرّب أحدث رمز.</span><span lang="en">Check your phone's clock and try the newest code.</span> <span class="code-tag">401/422 · invalid_two_factor_code</span></div></div>
+      <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><div><div class="title"><span lang="ar">أكمل إعداد الخطوتين أولًا</span><span lang="en">Finish two-step setup first</span></div><span lang="ar">هذا الدخول يصل إلى الإعداد فقط.</span><span lang="en">This session reaches the setup only.</span> <span class="code-tag">403 · two_factor_setup_required</span></div></div>
+    </div>
+
+    <div class="api-note" style="margin-top:28px">
+      <strong>API</strong>
+      <ul>
+        <li><code>POST /platform/auth/login</code> → <code>{ token, expires_at, admin }</code> <span lang="ar">(12 ساعة، <code>accounts.sessions.platform_hours</code>، بلا تجديد)، أو <code>challenge</code> لمن فعّل الخطوتين ← <code>POST /platform/auth/2fa/verify</code>.</span><span lang="en">(12 hours, <code>accounts.sessions.platform_hours</code>, no refresh), or a <code>challenge</code> when two-step is on → <code>POST /platform/auth/2fa/verify</code>.</span></li>
+        <li><span lang="ar"><code>two_factor_setup_required: true</code> ← الرمز يصل فقط إلى <code>auth/me</code> و<code>logout</code> و<code>2fa/setup</code> و<code>2fa/confirm</code>: اعرض الإعداد بلا قائمة جانبية، ثم تابع بنفس الرمز.</span><span lang="en"><code>two_factor_setup_required: true</code> → the token reaches only <code>auth/me</code>, <code>logout</code>, <code>2fa/setup</code>, <code>2fa/confirm</code>: show setup without the sidebar, then continue with the same token.</span></li>
+        <li><code>POST /platform/auth/2fa/setup</code> → <code>{ secret, otpauth_uri }</code> <span lang="ar">(ارسم QR من <code>otpauth_uri</code>) ·</span><span lang="en">(draw the QR from <code>otpauth_uri</code>) ·</span> <code>POST /platform/auth/2fa/confirm</code> <code>{ code }</code> → <code>{ recovery_codes }</code> <span lang="ar">مرة واحدة فقط.</span><span lang="en">once only.</span></li>
+        <li><span lang="ar">زر «إيقاف الخطوتين» لا يظهر للمنصة (<code>409 two_factor_required_by_platform</code>).</span><span lang="en">No “turn off” button on the platform (<code>409 two_factor_required_by_platform</code>).</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="auth-foot">
+  <span>© 2026 <span lang="ar">سوقلي</span><span lang="en">Souqly</span></span>
+  <a href="#"><span lang="ar">شروط الاستخدام</span><span lang="en">Terms of use</span></a>
+  <a href="#"><span lang="ar">الخصوصية</span><span lang="en">Privacy</span></a>
+  <a href="#"><span lang="ar">المساعدة</span><span lang="en">Help</span></a>
+</div>
+
+</main>
+<aside class="showcase" aria-label="Souqly Platform">
+  <div class="sc-grid" aria-hidden="true"></div>
+  <div class="sc-brand"><span class="logo" aria-hidden="true">س</span><span lang="ar">سوقلي · المنصة</span><span lang="en">Souqly · Platform</span></div>
+  <div>
+    <h2 class="sc-title"><span lang="ar">لوحة تشغيل المنصة</span><span lang="en">The platform's operations console</span></h2>
+    <p class="sc-lead"><span lang="ar">المتاجر، والباقات، والفواتير، والقوالب، وصحة المتاجر — وكل إجراء يُسجَّل في سجل المنصة بسببه.</span><span lang="en">Stores, plans, invoices, themes and store health — and every action is recorded in the platform log with its reason.</span></p>
+  </div>
+  <div class="sc-mock" aria-hidden="true">
+    <div class="row"><span class="pill">platform_audit_log</span><span class="muted2"><span lang="ar">مباشر</span><span lang="en">Live</span></span></div>
+    <div class="sc-log">
+      <span>09:41 <b>auth.login</b> sara@souqly.com</span>
+      <span>09:38 <i>auth.login_failed</i> 41.234.18.7</span>
+      <span>09:12 <b>invoice.payment_confirmed</b> INV-000042</span>
+      <span>08:57 <b>store.reopened</b> nile-store</span>
+    </div>
+  </div>
+  <ul class="sc-list">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg> <span lang="ar">تحقق بخطوتين إلزامي لكل مسؤول</span><span lang="en">Two-step required for every admin</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span lang="ar">جلسات قصيرة: 12 ساعة</span><span lang="en">Short sessions: 12 hours</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M15 8l2 2"/></svg> <span lang="ar">صلاحيات بالأدوار لكل قسم</span><span lang="en">Role-based permissions per area</span></li>
+  </ul>
+</aside>
+</div>
+</body>
+</html>

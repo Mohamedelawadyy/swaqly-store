@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة الثيمات والقوالب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reference manual in one readable column — cover, contents, then four chapters. Built to print. */
+:root {
+  --bg: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #13211E;
+  --muted: #4E5F5A;
+  --line: #D9E0DD;
+  --accent: #0F766E;
+  --accent-soft: #E1F0EE;
+  --code-bg: #EBF0EE;
+  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1715; --surface: #15211E; --ink: #E7EEEC; --muted: #A3B5B0; --line: #2A3A36;
+    --accent: #4FC3B7; --accent-soft: #17332F; --code-bg: #1C2B28;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1715; --surface: #15211E; --ink: #E7EEEC; --muted: #A3B5B0; --line: #2A3A36;
+  --accent: #4FC3B7; --accent-soft: #17332F; --code-bg: #1C2B28;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.page {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-block: 32px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.cover { padding-block: 24px 28px; border-bottom: 3px solid var(--accent); }
+.cover .brand { margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.cover h1 { margin: 0 0 10px; font-size: 38px; line-height: 1.2; text-wrap: balance; }
+.cover .lead { margin: 0 0 8px; font-size: 18px; color: var(--muted); max-width: 60ch; }
+.cover .stamp { margin: 0; font-size: 14px; color: var(--muted); }
+
+.contents { padding-block: 24px 8px; }
+.contents h2 { margin: 0 0 12px; font-size: 20px; }
+.contents ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; }
+.contents ol > li > a { font-weight: 700; font-size: 17px; }
+.contents ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.contents ul a { font-size: 14.5px; color: var(--muted); }
+.contents a { color: var(--ink); text-decoration: none; }
+.contents a:hover { color: var(--accent); text-decoration: underline; }
+
+.chapter { padding-top: 40px; margin-top: 40px; border-top: 3px solid var(--accent); }
+.chapter h1 { font-size: 30px; line-height: 1.25; margin: 0 0 16px; text-wrap: balance; }
+.chapter h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); text-wrap: balance; }
+.chapter h3 { font-size: 17px; line-height: 1.45; margin: 26px 0 8px; overflow-wrap: anywhere; }
+.chapter p, .chapter ul, .chapter ol { margin: 0 0 14px; }
+.chapter ul, .chapter ol { padding-inline-start: 24px; }
+.chapter li { margin-bottom: 4px; }
+.chapter a { color: var(--accent); text-underline-offset: 3px; }
+.chapter hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+.chapter blockquote { margin: 0 0 14px; padding: 10px 16px; background: var(--accent-soft); border-radius: 8px; }
+.chapter blockquote p:last-child { margin-bottom: 0; }
+.repo-ref { color: var(--muted); }
+
+code, pre { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+code { font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0 0 16px; padding: 14px 16px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; text-align: left; line-height: 1.55; }
+pre code { background: transparent; padding: 0; font-size: 13.5px; overflow-wrap: normal; white-space: pre; }
+
+.scroll { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--accent-soft); }
+tr:last-child td { border-bottom: 0; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .cover h1 { font-size: 29px; }
+  .chapter h1 { font-size: 25px; }
+}
+
+/* Paper: always the light palette, each chapter on a new page, nothing cut in half or clipped. */
+@page { size: A4; margin: 16mm 14mm; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #FFFFFF; --surface: #FFFFFF; --ink: #13211E; --muted: #4E5F5A; --line: #C9D2CF;
+    --accent: #0F766E; --accent-soft: #E1F0EE; --code-bg: #EEF2F0;
+    color-scheme: light;
+  }
+  body { font-size: 10.5pt; line-height: 1.55; }
+  .page { max-width: none; padding: 0; }
+  .cover { padding-top: 60mm; border-bottom-width: 2pt; }
+  .contents { break-before: page; }
+  .contents ol { grid-template-columns: 1fr 1fr; }
+  .chapter { break-before: page; margin-top: 0; padding-top: 0; border-top: 0; }
+  .chapter h1 { font-size: 22pt; }
+  .chapter h2 { font-size: 15pt; margin-top: 22pt; }
+  .chapter h3 { font-size: 12pt; }
+  h1, h2, h3 { break-after: avoid; }
+  tr, pre, blockquote { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .scroll { overflow: visible; }
+  table { font-size: 9pt; }
+  pre { white-space: pre-wrap; overflow: visible; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8.5pt; }
+  .chapter a, .contents a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="cover" id="top"><p class="brand">Souqly</p><h1>خطة الثيمات والقوالب</h1><p class="lead">الخطة التنفيذية المتكاملة للخلفية والواجهات لدورة الثيمات والقوالب والتراخيص — معتمدة · الخلفية مكتملة</p><p class="stamp"><strong>الإصدار 1.5</strong></p><p class="stamp">21 نوفمبر 2026 · معتمدة · الخلفية مكتملة عند الالتزام 9095523</p></header>
+<section class="chapter"><h2>0. عن هذه الوثيقة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>البند</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الحالة</td>
+<td><strong>معتمدة ومنفَّذة كاملةً في الواجهة الخلفية</strong> (اعتُمدت في 20 نوفمبر 2026، ونُفّذت المراحل من (أ) إلى (هـ) حتى 21 نوفمبر 2026)؛ وشاشات الواجهات الأمامية على الشريك</td>
+</tr>
+<tr>
+<td>النطاق</td>
+<td>الخلفية (Laravel) والواجهات (لوحة التاجر ولوحة المنصة والمتجر)</td>
+</tr>
+<tr>
+<td>الأساس</td>
+<td>الخلفية عند الالتزام <code>ab9e69a</code>، ووثيقة «مراجعة خطة تنفيذ الواجهات» 1.0، وخطة الواجهات 3.0</td>
+</tr>
+<tr>
+<td>المرجع التجاري</td>
+<td>نموذج قريب من Shopify: مكتبة ثيمات لكل متجر، ثيم واحد منشور، إصدارات ثابتة، ترخيص دائم</td>
+</tr>
+<tr>
+<td>التقدم</td>
+<td>اكتملت المرحلة (أ) (20 نوفمبر 2026، الالتزام <code>45c1be4</code>): الكتالوج والإصدارات، والمكتبة، وإعدادات الثيم، ومكتبة الوسائط، والقالب الافتراضي، و <code>/storefront/theme</code>. واكتملت المرحلة (ب) (20 نوفمبر 2026، الالتزام <code>eb15d27</code>): قوالب الصفحات والبدائل، والمراجعات والرجوع إليها، ورموز المعاينة، والصفحات الحرة، و <code>/storefront/render</code>، و <code>/storefront/pages/{slug}</code>، وتنبيهات التحديث مع قائمتها وإعادة إرسالها. واكتملت المرحلة (ج) في الواجهة الخلفية (20 نوفمبر 2026، الالتزام <code>ac67787</code>): مرشّحات الكتالوج وترتيبه وتفاصيله مع حالة ترخيص المتجر وإمكان إضافة القالب، ومعاينة إصدار مُطلَق بمحتوى المتجر نفسه قبل إضافته، وعرض رموز المعاينة وإبطالها، وقائمة القوالب في المنصة بعدد الإصدارات والمتاجر التي تستخدم كل قالب وسجله، ومكتبة صور المنصة لصور الكتالوج، ورفض النشر الذي يُفقد قوالب بديلة إلا بتأكيد، والقالب المجاني الثاني <code>souqly-fashion</code>. واكتملت المرحلة (د) في الواجهة الخلفية (21 نوفمبر 2026، الالتزام <code>f095d16</code>): التراخيص وأحداثها غير القابلة للتعديل مع نسخة المنصة منها، والشراء من صاحب المتجر بفاتورة <code>theme_license</code> فورية تُدفع بالمسار القائم (والدفعات الجزئية منه) وتسقط إن لم تُدفع، والتفعيل عند السداد الكامل الذي يحوّل الثيمات التجريبية إلى مرخّصة، والاسترداد خلال مدته مسجَّلًا على الفاتورة، والسحب والمنح والنقل والإلغاء، والتحويل المجدول إلى القالب الافتراضي بـ <code>themes:apply-license-fallbacks</code>، والإشعارات، وقوائم التراخيص في المنصة و <code>GET /platform/reports/themes</code>، ومعها أحجام الصفحات إعداداتٍ، وعرض المنصة لرموز معاينة المتجر وإبطالها، والنص البديل لصور المنصة وأرشفتها واستعادتها. واكتملت المرحلة (هـ) في الواجهة الخلفية (21 نوفمبر 2026، الالتزام <code>9095523</code>): خطوات ترحيل وصفية في الـ manifest تُفحص عند الرفع وعند الإطلاق، ومحرك الترحيل الذي ينقل الإعدادات وكل قالب صفحة (المنشور والمسودة كلٌّ على حدة) مع تقرير ترحيل، و <code>GET /admin/themes/{id}/updates</code>، و <code>POST /admin/themes/{id}/update</code> بمعاينة دون تنفيذ ومسار التقرير، وإشعارات الإطلاق للمتاجر التي تستطيع التحديث، و <code>souqly-basic</code> 1.1.0 بالإعداد <code>logo_source</code>، وثغرات التراخيص التي ظهرت بعد المرحلة (د) (الطلبات المتأخرة المدفوع جزء منها، والاسترداد مع الإلغاء، وصلاحية الفوترة، وأكواد سبب الانتهاء). واكتملت المراحل الخمس كلها: الخطة مكتملة في الواجهة الخلفية. وما يختلف عن هذه الخطة في الأقسام من 27 إلى 31 من سجل القرارات</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>سجل الإصدارات:</strong> 1.0 — 20 نوفمبر 2026 — المسودة الأولى للمراجعة. 1.1 — 20 نوفمبر 2026 — الاعتماد: «طبق ترشيحاتك»؛ الافتراضات صارت قرارات، وأُجيب عن أسئلة القسم 24، وصُحح القسم 19. 1.2 — 21 نوفمبر 2026 — تنفيذ المرحلة (هـ) (الالتزام <code>9095523</code>): نُفّذت المراحل كلها من (أ) إلى (هـ) واكتملت الخطة في الواجهة الخلفية؛ وتبقى شاشات الواجهات الأمامية، ويبنيها الشريك. 1.3 — 22 نوفمبر 2026 — الموجة الأولى من المراجعة (الالتزام <code>cba8e98</code>): إضافة ثيم المتجر وتكراره وتحديثه وكل تغيير في التراخيص صارت تتم واحدًا تلو الآخر لكل متجر، ويُعد حد <code>max_store_themes</code> تحت قفل المتجر (القسمان 7.2 و7.3)؛ والنسخة تعيد حساب حالة ترخيصها ولا ترثها؛ وتسابق رفع الإصدار يُرد بـ 409 <code>theme_version_exists</code> (القسم 8.5)؛ وإعدادات جديدة محدودة لمهلة إعادة المحاولة وشبكات المنتجات وأطوال النصوص (الأقسام 6.3 و8.4 و16). 1.4 — 23 نوفمبر 2026 — الموجة الثانية من المراجعة (الالتزام <code>53d5c9f</code>): إطلاق الإصدار وسحبه يتمان واحدًا تلو الآخر لكل قالب مع إعادة التحقق، ويُرفض السحب إن ترك قالبًا منشورًا أو افتراضيًا بلا إصدار مُطلق (<code>theme_version_last_released</code>) أو قطع طريق تحديث متجر (<code>theme_version_in_chain</code>) (القسمان 7.1 و8.5)؛ وتغيير القالب بين المجاني والمدفوع ينقل ثيمات كل المتاجر، بالحالة الجديدة <code>grandfathered</code> (القرار D-16؛ الأقسام 5.2 و7.2 و7.3)؛ ووسوم كاش ضيقة، و<code>store:{id}</code> لأحداث المتجر كله فقط (القرار D-11؛ القسم 8.4)؛ وعناوين واجهة المتجر تتبع قاعدة العناوين الخارجية ولا يغيّرها إلا المشرف العام بسبب (الأقسام 8.4 و14 و16)؛ وإشعارات الإطلاق تُرسل في مهام كل منها 200 متجر (القسم 18)؛ والمستندات لا تشير إلا إلى وسائط مرفوعة أو منقولة، ولا تُقبل الصور الخارجية (القسمان 5.2 و14)؛ ورموز المعاينة المنتهية تُحذف بعد مدة هي إعداد (القسم 16). 1.5 — 23 نوفمبر 2026 — الموجة الثالثة من المراجعة: لا يُعطَّل قسم مقفل، ويُفحص حجم المستند أولًا (القسم 6.3)؛ والتكرار يحتفظ بـ <code>archived_at</code> لكل قالب بديل، والقالب البديل الجديد يبدأ من المستند المنشور والمسودة في الأصل (القسمان 7.2 و7.4)؛ والنسخ تُرقَّم تحت قفل الثيم، والحفظ والنشر والأرشفة والاستعادة تقفل الثيم ثم القالب وتعيد التحقق (القسم 7.4)؛ والترحيل يُسقط المراجع التي لم تعد صالحة (القسم 7.5)؛ والبحث في القوالب يعامل <code>%</code> و<code>_</code> حرفيًا (القسم 8.2)؛ و<code>brand.logo</code> صار <code>{status, url}</code> (القسم 8.3)؛ وسجل الإشعار الذي تفشل كتابته يُعاد من الطابور ثم يُسجَّل في السجل (القسم 8.4)؛ ولا يرى الفاتورة الكاملة للترخيص إلا المالك أو صاحب صلاحية الإعدادات، وحدث الاسترداد يسجل المبلغ المسترد، والمنحة والنقل يرفضان المتجر غير النشط، والشراء مرفوض أثناء التصفية أو الإيقاف أو الإغلاق (القسمان 7.3 و8.5).</p>
+<h2>1. الهدف والنطاق</h2>
+<p><strong>الهدف:</strong> أن يختار التاجر تصميم متجره من كتالوج قوالب مجانية ومدفوعة، ويجرّبه بمحتواه، ويخصّصه بمحرر بصري دون كتابة كود، وينشره فورًا دون نشر برمجي، ويحدّثه إلى إصدارات أحدث دون فقد تعديلاته؛ مع تسجيل كل خطوة.</p>
+<p><strong>داخل النطاق:</strong></p>
+<ul>
+<li>كتالوج القوالب وإصداراتها وإطلاقها من لوحة المنصة.</li>
+<li>مكتبة الثيمات لكل متجر: إضافة، تجربة، تكرار، إعادة تسمية، نشر، أرشفة، تحديث.</li>
+<li>إعدادات الثيم، وقوالب الصفحات بأنواعها، والقوالب البديلة، والأقسام والكتل.</li>
+<li>المحرر البصري مع المعاينة والمسودات والنسخ والرجوع.</li>
+<li>الصفحات الحرة (من نحن، سياسة الاستبدال...).</li>
+<li>مكتبة الوسائط بالمعرّفات.</li>
+<li>شراء القوالب المدفوعة وتراخيصها واستردادها وإلغاؤها عبر نظام الفوترة القائم.</li>
+<li>عرض المتجر من الخادم مع الكاش وتحديثه عند الطلب.</li>
+</ul>
+<p><strong>خارج النطاق (مراحل لاحقة):</strong></p>
+<ul>
+<li>قوالب يصممها شركاء خارجيون ويبيعونها بنسبة للمنصة.</li>
+<li>تعديل التاجر لكود الثيم أو إضافة CSS أو JavaScript (ممنوع بقرار معماري).</li>
+<li>المجموعات الذكية، إلا إذا اعتُمد القرار 2.4.</li>
+</ul>
+<h2>2. الافتراضات والقرارات المفتوحة</h2>
+<p>اعتُمدت الافتراضات التالية قرارات (20 نوفمبر 2026)، وكل منها يبقى قابلًا للتغيير بقرار لاحق:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>القرار</th>
+<th>الافتراض المعتمد في الخطة</th>
+<th>البديل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1</td>
+<td>نوع بيع القالب المدفوع</td>
+<td>شراء مرة واحدة، ترخيص دائم للمتجر، وتحديثات مجانية لنفس القالب</td>
+<td>اشتراك شهري</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>الاسترداد</td>
+<td>مسموح خلال مدة (إعداد، 14 يومًا) بقرار من المنصة</td>
+<td>غير مسموح</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td>نقل الترخيص</td>
+<td>للمتجر فقط؛ لا ينتقل إلا بإجراء من المنصة بسبب مكتوب</td>
+<td>ينتقل بين متاجر المالك نفسه</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td>المجموعات</td>
+<td>المرحلة الأولى تستخدم الأقسام الحالية؛ المجموعات اليدوية والذكية مرحلة مستقلة</td>
+<td>بناؤها الآن</td>
+</tr>
+<tr>
+<td>2.5</td>
+<td>لغة نصوص الصفحة</td>
+<td>حقل واحد باللغتين <code>{&quot;ar&quot;: &quot;...&quot;, &quot;en&quot;: &quot;...&quot;}</code> كما في المنتجات</td>
+<td>صفحة لكل لغة</td>
+</tr>
+<tr>
+<td>2.6</td>
+<td>القوالب المدفوعة في الباقات</td>
+<td>متاحة لكل الباقات؛ عدد الثيمات في المكتبة والقوالب البديلة حسب الباقة</td>
+<td>المدفوعة للباقات الأعلى فقط</td>
+</tr>
+<tr>
+<td>2.7</td>
+<td>من يشتري</td>
+<td>صاحب المتجر فقط، لأنه دفع مالي</td>
+<td>من يملك صلاحية التصميم</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. المفاهيم</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>المفهوم</th>
+<th>التعريف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>القالب</td>
+<td>تصميم تنشره المنصة في الكتالوج، مجاني أو مدفوع، له مفتاح ثابت مثل <code>aurora</code></td>
+</tr>
+<tr>
+<td>إصدار القالب</td>
+<td>لقطة ثابتة من القالب برقم (1.0.0) لا تتغير بعد إطلاقها</td>
+</tr>
+<tr>
+<td>بيان الإصدار</td>
+<td>ملف JSON يصف الإصدار: مخطط الإعدادات، والأقسام المسموحة، وقوالب الصفحات الافتراضية، والتنسيقات الجاهزة</td>
+</tr>
+<tr>
+<td>مكتبة المتجر</td>
+<td>كل ثيمات المتجر: واحد منشور والباقي غير منشور أو مؤرشف</td>
+</tr>
+<tr>
+<td>ثيم المتجر</td>
+<td>نسخة خاصة بالمتجر من إصدار معيّن، فيها قيم الإعدادات وقوالب الصفحات</td>
+</tr>
+<tr>
+<td>قالب الصفحة</td>
+<td>ترتيب الأقسام والكتل لنوع صفحة: الرئيسية، المنتج، القسم، الصفحة الحرة، السلة، البحث، الحساب، الخطأ 404</td>
+</tr>
+<tr>
+<td>القالب البديل</td>
+<td>قالب ثانٍ لنفس النوع باسم لاحق، مثل <code>product.offer</code>، يُختار لمنتج أو قسم أو صفحة بعينها</td>
+</tr>
+<tr>
+<td>القسم</td>
+<td>وحدة عرض كاملة لها إعدادات، مثل البانر أو شبكة المنتجات</td>
+</tr>
+<tr>
+<td>الكتلة</td>
+<td>عنصر داخل القسم، مثل عنوان أو صورة أو زر، يُضاف ويُرتب داخل حدود القسم</td>
+</tr>
+<tr>
+<td>مجموعة الأقسام</td>
+<td>أقسام مشتركة بين الصفحات: الرأس والتذييل</td>
+</tr>
+<tr>
+<td>النسخة</td>
+<td>لقطة محفوظة من إعدادات الثيم أو من قالب صفحة، للإضافة فقط</td>
+</tr>
+<tr>
+<td>الترخيص</td>
+<td>حق المتجر في استخدام قالب مدفوع ونشره</td>
+</tr>
+<tr>
+<td>التجربة</td>
+<td>ثيم مدفوع في مكتبة المتجر يُعدَّل ويُعايَن ولا يُنشر قبل الشراء</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. المعمارية العامة</h2>
+<pre><code>لوحة المنصة ── تطلق إصدارًا (بيان JSON) ──► الخلفية: الكتالوج والإصدارات
+                                              │
+لوحة التاجر ── تضيف وتعدّل وتنشر ──────────► الخلفية: المكتبة والقوالب والنسخ والتراخيص
+                                              │  إشعار موقّع عند النشر أو التعديل
+                                              ▼
+المتجر (Next.js) ◄── يقرأ الثيم المنشور ومستند الصفحة وبياناتها المجمّعة ── يعرض من الخادم
+</code></pre>
+<p><strong>أين يعيش كل شيء:</strong></p>
+<ul>
+<li><strong>كود الأقسام والكتل</strong> في مستودع الواجهات (حزمة <code>sections</code>)، مشترك بين كل القوالب.</li>
+<li><strong>بيان كل قالب</strong> في حزمة <code>themes/&lt;key&gt;</code> بمستودع الواجهات، ويُصدَّر JSON يُرفع للخلفية عند الإطلاق.</li>
+<li><strong>قيم التاجر</strong> (الإعدادات وقوالب الصفحات والنسخ) في الخلفية فقط.</li>
+<li><strong>المتجر</strong> تطبيق واحد يحتوي كود كل الأقسام، ويعرض أي ثيم حسب بياناته.</li>
+</ul>
+<p><strong>توافق الإصدار مع كود المتجر:</strong> المتجر يعرض مسارًا داخليًا بقائمة الأقسام وإصداراتها المدعومة، وعنوانه إعداد منصة. عند إطلاق إصدار قالب، تتحقق الخلفية أن كل قسم في البيان مدعوم في المتجر المنشور؛ وإلا يُرفض الإطلاق برمز <code>theme_version_unsupported_sections</code>. وما دام العنوان غير مضبوط (قبل وجود المتجر)، لا يُطلق إصدار إلا بتأكيد صريح وسبب مكتوب، ويُسجَّل أنه أُطلق دون فحص.</p>
+<h2>5. نموذج البيانات (الخلفية)</h2>
+<p>كل حقل موجود دائمًا بقيمة صريحة، وكل حالة باسم، وكل تغيير في سجل للإضافة فقط، ولا حذف نهائي.</p>
+<h3>5.1 جداول المنصة (بلا عزل متاجر)</h3>
+<p><strong><code>themes</code></strong> — الكتالوج:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>، <code>key</code></td>
+<td>معرّف ومفتاح ثابت فريد</td>
+</tr>
+<tr>
+<td><code>name</code>، <code>description</code></td>
+<td>باللغتين</td>
+</tr>
+<tr>
+<td><code>pricing_type</code></td>
+<td><code>free</code> أو <code>paid</code></td>
+</tr>
+<tr>
+<td><code>price_amount</code>، <code>currency</code></td>
+<td>0 للمجاني</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>draft</code> أو <code>in_review</code> أو <code>published</code> أو <code>retired</code></td>
+</tr>
+<tr>
+<td><code>is_default</code></td>
+<td>القالب المجاني الافتراضي، واحد فقط على المنصة</td>
+</tr>
+<tr>
+<td><code>preview_images</code></td>
+<td>صور الكتالوج (معرّفات وسائط المنصة)</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>تصنيفات مثل أزياء، إلكترونيات</td>
+</tr>
+<tr>
+<td><code>latest_version_id</code></td>
+<td>آخر إصدار مُطلق</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>theme_versions</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme_id</code>، <code>version</code></td>
+<td>رقم بصيغة 1.0.0، فريد لكل قالب</td>
+</tr>
+<tr>
+<td><code>schema_version</code></td>
+<td>إصدار صيغة البيان</td>
+</tr>
+<tr>
+<td><code>manifest</code></td>
+<td>البيان كاملًا (JSONB)</td>
+</tr>
+<tr>
+<td><code>changelog</code></td>
+<td>باللغتين</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>draft</code> أو <code>released</code> أو <code>withdrawn</code></td>
+</tr>
+<tr>
+<td><code>migrates_from</code></td>
+<td>الإصدارات التي يوجد لها ترحيل إلى هذا الإصدار</td>
+</tr>
+<tr>
+<td><code>released_at</code>، <code>released_by_admin_id</code>، <code>released_by_name</code></td>
+<td>من أطلقه ومتى</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>theme_status_changes</code></strong> (للإضافة فقط): تغيّر حالة القالب أو الإصدار: من، إلى، السبب، المسؤول ومتى.</p>
+<h3>5.2 جداول المتجر (تحت عزل المتاجر)</h3>
+<p><strong><code>theme_licenses</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme_id</code></td>
+<td>القالب</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>free</code> أو <code>purchase</code> أو <code>grant</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>pending_payment</code> أو <code>active</code> أو <code>refunded</code> أو <code>revoked</code></td>
+</tr>
+<tr>
+<td><code>invoice_id</code></td>
+<td>فاتورة الشراء أو لا شيء للمجاني والمنحة</td>
+</tr>
+<tr>
+<td><code>price_amount</code>، <code>currency</code></td>
+<td>ما دُفع فعلًا، 0 للمجاني</td>
+</tr>
+<tr>
+<td><code>activated_at</code>، <code>ended_at</code></td>
+<td>بداية الترخيص ونهايته</td>
+</tr>
+<tr>
+<td><code>fallback_at</code></td>
+<td>موعد التحول للقالب الافتراضي بعد الإلغاء، أو لا شيء</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>theme_license_events</code></strong> (للإضافة فقط): <code>requested</code> و<code>activated</code> و<code>refunded</code> و<code>revoked</code> و<code>transferred</code> و<code>granted</code>، مع المبلغ والسبب ومن فعلها (تاجر أو مسؤول، بالمعرّف والاسم) ومتى.</p>
+<p><strong><code>store_themes</code></strong> — المكتبة:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme_id</code>، <code>theme_version_id</code></td>
+<td>القالب والإصدار الذي بُنيت عليه النسخة</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>اسم يضعه التاجر</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>published</code> أو <code>unpublished</code> أو <code>archived</code></td>
+</tr>
+<tr>
+<td><code>license_status</code></td>
+<td><code>not_required</code> أو <code>trial</code> أو <code>licensed</code> أو <code>grandfathered</code> (باقية من وقت كان القالب مجانيًا؛ القسم 7.3)</td>
+</tr>
+<tr>
+<td><code>origin</code></td>
+<td><code>added</code> أو <code>duplicated</code> أو <code>updated</code> أو <code>migrated</code></td>
+</tr>
+<tr>
+<td><code>parent_store_theme_id</code></td>
+<td>الأصل عند التكرار أو التحديث</td>
+</tr>
+<tr>
+<td><code>settings_data</code></td>
+<td>قيم إعدادات الثيم (JSONB)</td>
+</tr>
+<tr>
+<td><code>settings_revision_id</code></td>
+<td>النسخة المنشورة من الإعدادات</td>
+</tr>
+<tr>
+<td><code>published_at</code>، <code>archived_at</code></td>
+<td>التواريخ</td>
+</tr>
+</tbody>
+</table></div>
+<p>قيد فريد جزئي: ثيم منشور واحد لكل متجر.</p>
+<p><strong><code>store_theme_templates</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>store_theme_id</code></td>
+<td>الثيم</td>
+</tr>
+<tr>
+<td><code>template_type</code></td>
+<td><code>index</code> أو <code>product</code> أو <code>category</code> أو <code>page</code> أو <code>cart</code> أو <code>search</code> أو <code>account</code> أو <code>not_found</code> أو <code>header</code> أو <code>footer</code></td>
+</tr>
+<tr>
+<td><code>suffix</code></td>
+<td><code>default</code> أو اسم القالب البديل</td>
+</tr>
+<tr>
+<td><code>draft_document</code></td>
+<td>المسودة الحالية (JSONB)</td>
+</tr>
+<tr>
+<td><code>published_revision_id</code></td>
+<td>النسخة المنشورة</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code> أو <code>archived</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>store_theme_revisions</code></strong> (للإضافة فقط): <code>target</code> (<code>settings</code> أو قالب صفحة)، والمستند كاملًا، و<code>kind</code> (<code>saved</code> أو <code>published</code> أو <code>restored</code> أو <code>migrated</code>)، والملاحظة، ومن فعلها بالمعرّف والاسم، ومتى. الرجوع لنسخة قديمة ينشئ نسخة جديدة نوعها <code>restored</code> ولا يعدّل القديمة.</p>
+<p><strong><code>store_theme_publications</code></strong> (للإضافة فقط): أي ثيم نُشر، وما الذي كان منشورًا قبله، ومن، ومتى، والسبب (<code>merchant</code> أو <code>license_fallback</code> أو <code>migration</code>).</p>
+<p><strong><code>media_assets</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>image</code></td>
+</tr>
+<tr>
+<td><code>path</code>، <code>url</code></td>
+<td>مكان الملف</td>
+</tr>
+<tr>
+<td><code>width</code>، <code>height</code>، <code>bytes</code>، <code>mime</code></td>
+<td>خصائصه</td>
+</tr>
+<tr>
+<td><code>alt</code></td>
+<td>باللغتين</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>المقاسات المولدة</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code> أو <code>archived</code></td>
+</tr>
+<tr>
+<td><code>uploaded_by_user_id</code>، <code>uploaded_by_name</code></td>
+<td>من رفعه</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>upload</code> (مرفوع إلى المتجر) أو <code>migrated</code> (ملف موجود من قبل في مجلد المتجر نفسه) أو <code>external</code> (عنوان خارجه، بلا ملف محفوظ). مستندات الثيمات والصفحات لا تقبل إلا <code>upload</code> و<code>migrated</code>: الصورة الخارجية لا تُستخدم في ثيم ولا في صفحة</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>pages</code></strong> — الصفحات الحرة:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحقل</th>
+<th>الوصف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slug</code></td>
+<td>فريد في المتجر، وليس من المسارات المحجوزة</td>
+</tr>
+<tr>
+<td><code>title</code>، <code>body</code></td>
+<td>باللغتين؛ النص المنسق بقائمة وسوم مسموحة</td>
+</tr>
+<tr>
+<td><code>template_suffix</code></td>
+<td><code>default</code> أو قالب بديل</td>
+</tr>
+<tr>
+<td><code>seo</code></td>
+<td>العنوان والوصف باللغتين</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>draft</code> أو <code>published</code> أو <code>archived</code></td>
+</tr>
+<tr>
+<td><code>published_at</code></td>
+<td>التاريخ</td>
+</tr>
+</tbody>
+</table></div>
+<p>مع سجل للإضافة فقط بتغييراتها.</p>
+<p><strong>أعمدة مضافة:</strong> <code>products.template_suffix</code> و<code>categories.template_suffix</code> بقيمة <code>default</code>، و<code>products.image_media_ids</code> بجانب الروابط الحالية خلال فترة الانتقال.</p>
+<h3>5.3 المسارات المحجوزة</h3>
+<p><code>products</code> و<code>categories</code> و<code>cart</code> و<code>checkout</code> و<code>account</code> و<code>orders</code> و<code>search</code> و<code>pages</code> و<code>api</code> و<code>preview</code> و<code>unsubscribe</code>، وأي مسار يبدأ بشرطة سفلية. القائمة إعداد منصة ومشتركة مع المتجر.</p>
+<h2>6. مستندات JSON</h2>
+<h3>6.1 بيان الإصدار</h3>
+<pre><code class="language-json">{
+  &quot;schemaVersion&quot;: 1,
+  &quot;theme&quot;: &quot;aurora&quot;,
+  &quot;version&quot;: &quot;1.2.0&quot;,
+  &quot;settings&quot;: [
+    { &quot;group&quot;: &quot;colors&quot;, &quot;label&quot;: { &quot;ar&quot;: &quot;الألوان&quot;, &quot;en&quot;: &quot;Colours&quot; },
+      &quot;fields&quot;: [
+        { &quot;id&quot;: &quot;color_primary&quot;, &quot;type&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#0F766E&quot;,
+          &quot;label&quot;: { &quot;ar&quot;: &quot;اللون الأساسي&quot;, &quot;en&quot;: &quot;Primary colour&quot; } },
+        { &quot;id&quot;: &quot;font_heading&quot;, &quot;type&quot;: &quot;font&quot;, &quot;default&quot;: &quot;ibm-plex-sans-arabic&quot;,
+          &quot;label&quot;: { &quot;ar&quot;: &quot;خط العناوين&quot;, &quot;en&quot;: &quot;Heading font&quot; } }
+      ] }
+  ],
+  &quot;sections&quot;: [
+    { &quot;type&quot;: &quot;hero&quot;, &quot;version&quot;: 2, &quot;maxPerPage&quot;: 3, &quot;templates&quot;: [&quot;index&quot;, &quot;page&quot;, &quot;category&quot;],
+      &quot;blocks&quot;: { &quot;allowed&quot;: [&quot;heading&quot;, &quot;text&quot;, &quot;button&quot;], &quot;max&quot;: 6 } },
+    { &quot;type&quot;: &quot;productGrid&quot;, &quot;version&quot;: 1, &quot;templates&quot;: [&quot;index&quot;, &quot;page&quot;, &quot;category&quot;] }
+  ],
+  &quot;templates&quot;: {
+    &quot;index&quot;: { &quot;sections&quot;: [ { &quot;id&quot;: &quot;hero-1&quot;, &quot;type&quot;: &quot;hero&quot;, &quot;settings&quot;: {}, &quot;blocks&quot;: [] } ] },
+    &quot;product&quot;: { &quot;sections&quot;: [ { &quot;id&quot;: &quot;main&quot;, &quot;type&quot;: &quot;productMain&quot;, &quot;locked&quot;: true } ] }
+  },
+  &quot;presets&quot;: [
+    { &quot;id&quot;: &quot;dark&quot;, &quot;label&quot;: { &quot;ar&quot;: &quot;داكن&quot;, &quot;en&quot;: &quot;Dark&quot; }, &quot;settings&quot;: { &quot;color_primary&quot;: &quot;#111827&quot; } }
+  ]
+}
+</code></pre>
+<p>أنواع الحقول المسموحة: <code>text</code> و<code>richtext</code> و<code>number</code> و<code>range</code> و<code>checkbox</code> و<code>select</code> و<code>color</code> و<code>font</code> و<code>image</code> و<code>product</code> و<code>category</code> و<code>page</code> و<code>link</code>. الحقل النصي يكون باللغتين.</p>
+<h3>6.2 مستند قالب الصفحة</h3>
+<pre><code class="language-json">{
+  &quot;schemaVersion&quot;: 1,
+  &quot;sections&quot;: [
+    { &quot;id&quot;: &quot;hero-1&quot;, &quot;type&quot;: &quot;hero&quot;, &quot;version&quot;: 2, &quot;disabled&quot;: false,
+      &quot;settings&quot;: { &quot;image&quot;: { &quot;mediaId&quot;: &quot;m_9f2&quot; }, &quot;height&quot;: &quot;large&quot; },
+      &quot;blocks&quot;: [
+        { &quot;id&quot;: &quot;b1&quot;, &quot;type&quot;: &quot;heading&quot;, &quot;settings&quot;: { &quot;text&quot;: { &quot;ar&quot;: &quot;عروض الصيف&quot;, &quot;en&quot;: &quot;Summer sale&quot; } } },
+        { &quot;id&quot;: &quot;b2&quot;, &quot;type&quot;: &quot;button&quot;, &quot;settings&quot;: { &quot;label&quot;: { &quot;ar&quot;: &quot;تسوق الآن&quot;, &quot;en&quot;: &quot;Shop now&quot; },
+          &quot;link&quot;: { &quot;type&quot;: &quot;category&quot;, &quot;id&quot;: &quot;c_29&quot; } } }
+      ] },
+    { &quot;id&quot;: &quot;grid-1&quot;, &quot;type&quot;: &quot;productGrid&quot;, &quot;version&quot;: 1,
+      &quot;settings&quot;: { &quot;source&quot;: { &quot;type&quot;: &quot;category&quot;, &quot;id&quot;: &quot;c_29&quot; }, &quot;limit&quot;: 8 } }
+  ]
+}
+</code></pre>
+<h3>6.3 قواعد التحقق</h3>
+<ul>
+<li>التحقق في الخلفية عند كل حفظ ونشر بمخطط JSON Schema يُصدَّر من حزمة <code>theme-schema</code>، وفي الواجهات بالمخطط نفسه عبر Zod.</li>
+<li>لا يُقبل قسم أو كتلة أو حقل غير معرّف في بيان الإصدار.</li>
+<li>المراجع (منتج، قسم، صفحة، وسائط) يجب أن تخص المتجر نفسه؛ والمرجع المؤرشف يُعرض بحالة بديلة آمنة.</li>
+<li>الحدود (عدد الأقسام والكتل وحجم المستند) إعدادات منصة. ويُفحص حجم المستند أولًا، في قوالب الصفحات وإعدادات الثيم على السواء: المستند الذي يتجاوز الحد لا يتلقى إلا خطأ الحجم.</li>
+<li>أطوال الحقول، إن لم يحدد البيان لحقل حدًا خاصًا به، إعدادات منصة كذلك: الحقل النصي حتى <code>themes.text_max_chars</code> (1000) حرف، والنص المنسق حتى <code>themes.richtext_max_chars</code> (20000)، والرابط حتى <code>themes.link_max_chars</code> (2000). وشبكة المنتجات التي لا تحدد إعداداتها عددًا تعرض <code>themes.grid_default_limit</code> (8) منتجات، ولا تتجاوز أبدًا <code>themes.grid_max_limit</code> (48).</li>
+<li>الأقسام المقفلة (<code>locked</code>) مثل محتوى صفحة المنتج الرئيسي لا تُحذف ولا تُكرر ولا تُعطَّل: تعطيل أحدها يُرفض بـ 422 <code>fields.theme_locked_disabled</code> عند <code>sections.N.disabled</code>، والتحديث إلى إصدار جديد يعيد تشغيل القسم المقفل المعطَّل، ويُذكر في تقرير الترحيل بأنه أُعطي قيمته الافتراضية مع سبب ذلك وهو أنه مقفل.</li>
+</ul>
+<h2>7. الحالات وقواعد العمل</h2>
+<h3>7.1 القالب والإصدار</h3>
+<ul>
+<li>القالب: <code>draft</code> ثم <code>in_review</code> ثم <code>published</code>، ويمكن إيقافه <code>retired</code>. الموقوف لا يظهر في الكتالوج، ويبقى يعمل عند من يملكه.</li>
+<li>الإصدار: <code>draft</code> ثم <code>released</code>، ويمكن سحبه <code>withdrawn</code> قبل أن تبدأ متاجر في التحديث إليه. الإصدار المُطلق لا يُعدَّل أبدًا.</li>
+<li>الإطلاق والسحب يعملان تحت قفل على القالب ويعيدان التحقق من حالة الإصدار داخله، فلا يتقاطع اثنان منهما. ويُرفض السحب بـ 409 إن كان لمتجر ثيم على الإصدار (<code>theme_version_in_use</code>)، أو كان آخر إصدار مُطلق لقالب منشور أو افتراضي (<code>theme_version_last_released</code>: لن يجد التجار ما يضيفونه، ولن تحصل المتاجر الجديدة على ثيم، ويتوقف التحول عند انتهاء الترخيص)، أو كانت متاجر على إصدار أقدم لا تصل إلى إصدار أحدث إلا عبره (<code>theme_version_in_chain</code>، والطرق المقطوعة في <code>errors.update_paths</code>).</li>
+</ul>
+<h3>7.2 المكتبة</h3>
+<ul>
+<li><strong>الإضافة:</strong> تنشئ ثيمًا غير منشور من آخر إصدار، بإعدادات البيان الافتراضية وقوالبه، وبحالة <code>not_required</code> للمجاني، و<code>trial</code> للمدفوع دون ترخيص، و<code>licensed</code> لمن يملك الترخيص.</li>
+<li><strong>الحد الأقصى</strong> لعدد الثيمات غير المؤرشفة: حد في الباقة (<code>max_store_themes</code>). يُعد تحت قفل المتجر، في المعاملة نفسها التي يُنشأ فيها الثيم الجديد: من طلبين متوازيين على آخر مكان متاح ينجح واحد ويُرفض الآخر بـ 402.</li>
+<li><strong>تغيير واحد في كل مرة لكل متجر:</strong> الإضافة والتكرار والتحديث تعمل تحت قفل المتجر، فلا يرى طلبان متوازيان مكتبة أو حالة ترخيص قديمة.</li>
+<li><strong>النشر:</strong> لا يُنشر ثيم حالته <code>trial</code> (<code>theme_license_required</code>)؛ أما <code>grandfathered</code> فيُنشر. النشر يجعل السابق غير منشور، ويُسجَّل في سجل النشر، ويرسل إشعار تحديث الكاش.</li>
+<li><strong>الأرشفة:</strong> لا يُؤرشف الثيم المنشور (<code>theme_is_published</code>). الأرشفة قابلة للاسترجاع.</li>
+<li><strong>التكرار:</strong> ينشئ نسخة كاملة غير منشورة بأصلها. وحالة ترخيص النسخة تُعاد حسابها من تراخيص المتجر في تلك اللحظة، تحت القفل، ولا تُورث من الأصل: نسخة ثيم انتهى ترخيصه بعد إنشائه تكون <code>trial</code> لا <code>licensed</code>. والأمر نفسه في النسخة التي ينشئها التحديث (القسم 7.5). وتحتفظ النسخة بـ <code>archived_at</code> لكل قالب بديل، فيبقى البديل المؤرشف مؤرشفًا.</li>
+</ul>
+<h3>7.3 الترخيص</h3>
+<ul>
+<li><strong>الشراء:</strong> صاحب المتجر يطلب الشراء، فيُنشأ ترخيص <code>pending_payment</code> وفاتورة فورية بسطر نوعه <code>theme_license</code>. يُدفع بمسار الدفع القائم (تحويل يدوي يبلّغ عنه التاجر وتسجله المنصة، أو أي وسيلة تضاف لاحقًا). ويُرفض الشراء أثناء تصفية المتجر (409 <code>store_winding_down.theme_license</code>) أو إيقافه أو إغلاقه (409 <code>store_not_active.theme_license</code>). وردود الترخيص لا تعرض الفاتورة كاملة إلا لصاحب المتجر أو لعضو لديه صلاحية الإعدادات؛ ولا يرى غيرهما إلا <code>{id, number, status}</code>.</li>
+<li><strong>التفعيل:</strong> عند سداد الفاتورة بالكامل يصبح الترخيص <code>active</code>، وتتحول ثيمات القالب في المكتبة من <code>trial</code> إلى <code>licensed</code>.</li>
+<li><strong>الاسترداد:</strong> من لوحة المنصة خلال مدة الاسترداد (إعداد)، بسبب مكتوب. يصبح الترخيص <code>refunded</code>، ويُحدد <code>fallback_at</code> بعد مهلة (إعداد). ويسجل حدث الاسترداد <code>refunded_amount</code> بالشكل <code>{from: السابق, to: السابق + المبلغ}</code>.</li>
+<li><strong>الإلغاء:</strong> للاحتيال أو النزاع، بسبب مكتوب، بالأثر نفسه.</li>
+<li><strong>التحول عند انتهاء المهلة:</strong> إن كان الثيم المنشور من قالب فقد ترخيصه، يُنشر القالب الافتراضي المجاني تلقائيًا (بسبب <code>license_fallback</code>)، ويبقى الثيم القديم في المكتبة بحالة <code>trial</code>.</li>
+<li><strong>المنحة:</strong> المنصة تمنح ترخيصًا مجانيًا لمتجر بسبب مكتوب.</li>
+<li><strong>النقل:</strong> من المنصة فقط، بسبب مكتوب، ويُسجَّل حدثا <code>transferred</code> في المتجرين.</li>
+<li><strong>للمتاجر النشطة فقط:</strong> المنحة أو النقل إلى متجر غير نشط يُرفضان بـ 409 <code>store_not_active</code> (مع <code>store_id</code> و<code>store_status</code>).</li>
+<li><strong>واحدًا تلو الآخر لكل متجر:</strong> كل تغيير في الترخيص (الطلب، التفعيل، الاسترداد، الإلغاء، المنحة، النقل، إلغاء الطلب) يعمل تحت قفل المتجر، وهو القفل نفسه الذي تعمل تحته إضافة الثيمات وتكرارها وتحديثها، فلا يتسابق تغيير ترخيص مع إنشاء نسخة.</li>
+<li><strong>التغيير بين المجاني والمدفوع</strong> (القرار D-16): عندما تغيّر المنصة <code>pricing_type</code> لقالب، تنقله مهمة في الطابور إلى كل متجر كان له ثيم على القالب، متجرًا متجرًا، كلٌّ في معاملته تحت قفل المتجر؛ وفشل متجر يُسجَّل وتكمل البقية، وتشغيلها مرة أخرى لا يغيّر ما تغيّر. وكل تغيير حدث <code>license_changed</code> بسبب <code>pricing_changed</code>؛ والتراخيص نفسها تبقى كما هي. من مدفوع إلى مجاني: الثيمات <code>trial</code> و<code>licensed</code> و<code>grandfathered</code> تصبح <code>not_required</code>. ومن مجاني إلى مدفوع: الثيمات <code>not_required</code> تصبح <code>grandfathered</code>، فلا يخسر متجر ثيمًا عنده: يبقى قابلًا للنشر، لكن نسخته تكون <code>trial</code> والتحديث إلى إصدار أحدث يحتاج ترخيصًا.</li>
+</ul>
+<h3>7.4 النسخ والنشر داخل الثيم</h3>
+<ul>
+<li>لكل قالب صفحة مسودة واحدة عاملة، والحفظ يضيف نسخة <code>saved</code>.</li>
+<li><strong>النشر</strong> ينشئ نسخة <code>published</code> ويجعلها المعروضة.</li>
+<li><strong>الرجوع</strong> لنسخة قديمة ينشئ مسودة منها ونسخة <code>restored</code>، ثم تُنشر بالطريقة العادية.</li>
+<li><strong>القالب البديل الجديد:</strong> مستنده المنشور هو المنشور في الأصل، ومسودته مسودة الأصل، ويُتحقق من كليهما (422 <code>theme_document_invalid</code> أو <code>theme_reference_invalid</code>).</li>
+<li><strong>الترقيم والقفل:</strong> تُعطى أرقام النسخ تحت قفل على صف الثيم؛ والحفظ والنشر والأرشفة والاستعادة تقفل الثيم ثم القالب وتعيد التحقق داخل القفل؛ وحفظ الإعدادات يُدمج مع المسودة المقفلة، والنشر يقرأ المسودة داخل القفل، فلا يكتب محرران أحدهما فوق الآخر بصمت ولا تُنشر مسودة قديمة.</li>
+<li>عدد النسخ المحفوظة لكل هدف إعداد، والأقدم من الحد تُجمع في أرشيف ولا تُحذف المنشورة منها.</li>
+</ul>
+<h3>7.5 التحديث إلى إصدار جديد</h3>
+<ol>
+<li>عند إطلاق إصدار يُرسل إشعار للمتاجر التي لديها القالب.</li>
+<li>التاجر يضغط «أضف الإصدار الجديد»، فيُنشأ ثيم جديد غير منشور (<code>origin = updated</code>).</li>
+<li>تُرحَّل الإعدادات وقوالب الصفحات بخطوات ترحيل معرّفة لكل إصدار: إعادة تسمية حقل، قيمة افتراضية لحقل جديد، تحويل قسم إلى إصداره الأحدث. والمرجع الذي لم يعد صالحًا يُسقط، بسبب <code>reference_invalid</code> في التقرير، ويأخذ حقله قيمته الافتراضية معلَّمًا بـ <code>replaced_invalid</code>.</li>
+<li>يُعرض تقرير الترحيل: ما نُقل، وما أُضيف بقيمته الافتراضية، وما لم يعد مدعومًا.</li>
+<li>التاجر يراجع ثم ينشر، ويبقى الثيم القديم في المكتبة.</li>
+</ol>
+<h2>8. واجهات البرمجة</h2>
+<h3>8.1 لوحة المنصة (صلاحية جديدة <code>themes.manage</code>)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الطريقة والمسار</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /platform/themes</code></td>
+<td>الكتالوج بكل الحالات</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes</code></td>
+<td>إنشاء قالب</td>
+</tr>
+<tr>
+<td><code>PATCH /platform/themes/{id}</code></td>
+<td>تعديل البيانات والسعر والحالة، مع سبب لكل تغيير في السعر أو الحالة</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes/{id}/versions</code></td>
+<td>رفع بيان إصدار جديد بحالة مسودة</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes/{id}/versions/{versionId}/release</code></td>
+<td>إطلاق بعد التحقق من التوافق</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes/{id}/versions/{versionId}/withdraw</code></td>
+<td>سحب، بسبب؛ ويُرفض بقواعد القسم 7.1</td>
+</tr>
+<tr>
+<td><code>GET /platform/stores/{id}/theme-licenses</code></td>
+<td>تراخيص متجر</td>
+</tr>
+<tr>
+<td><code>POST /platform/stores/{id}/theme-licenses</code></td>
+<td>منحة، بسبب</td>
+</tr>
+<tr>
+<td><code>POST /platform/theme-licenses/{id}/refund</code></td>
+<td>استرداد، بسبب</td>
+</tr>
+<tr>
+<td><code>POST /platform/theme-licenses/{id}/revoke</code></td>
+<td>إلغاء، بسبب</td>
+</tr>
+<tr>
+<td><code>POST /platform/theme-licenses/{id}/transfer</code></td>
+<td>نقل لمتجر آخر، بسبب</td>
+</tr>
+<tr>
+<td><code>GET /platform/reports/themes</code></td>
+<td>المبيعات والاستخدام لكل قالب</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8.2 لوحة التاجر (صلاحية جديدة للمتجر <code>themes</code>، والشراء لصاحب المتجر فقط)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الطريقة والمسار</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /admin/theme-catalog</code></td>
+<td>القوالب المنشورة مع حالة ترخيص المتجر لكل منها</td>
+</tr>
+<tr>
+<td><code>GET /admin/theme-catalog/{key}</code></td>
+<td>التفاصيل والإصدارات وسجل التغييرات</td>
+</tr>
+<tr>
+<td><code>GET /admin/themes</code></td>
+<td>المكتبة</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes</code></td>
+<td>إضافة قالب للمكتبة</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/duplicate</code></td>
+<td>تكرار</td>
+</tr>
+<tr>
+<td><code>PATCH /admin/themes/{id}</code></td>
+<td>إعادة التسمية</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/publish</code></td>
+<td>نشر</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/archive</code> و<code>/restore</code></td>
+<td>أرشفة واسترجاع</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/update</code></td>
+<td>إنشاء نسخة على أحدث إصدار مع تقرير الترحيل</td>
+</tr>
+<tr>
+<td><code>GET</code> و<code>PUT /admin/themes/{id}/settings</code></td>
+<td>إعدادات الثيم (مسودة)</td>
+</tr>
+<tr>
+<td><code>GET /admin/themes/{id}/templates</code></td>
+<td>قوالب الصفحات والبديلة</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/templates</code></td>
+<td>إنشاء قالب بديل</td>
+</tr>
+<tr>
+<td><code>GET</code> و<code>PUT /admin/themes/{id}/templates/{templateId}</code></td>
+<td>قراءة وحفظ المسودة</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/templates/{templateId}/publish</code></td>
+<td>نشر القالب</td>
+</tr>
+<tr>
+<td><code>GET /admin/themes/{id}/revisions</code></td>
+<td>النسخ بفلتر الهدف</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/revisions/{revisionId}/restore</code></td>
+<td>الرجوع لنسخة</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/preview-token</code></td>
+<td>رمز معاينة قصير العمر</td>
+</tr>
+<tr>
+<td><code>POST /admin/theme-licenses</code></td>
+<td>طلب شراء (صاحب المتجر)، يعيد الفاتورة</td>
+</tr>
+<tr>
+<td><code>GET /admin/theme-licenses</code></td>
+<td>تراخيص المتجر وأحداثها</td>
+</tr>
+<tr>
+<td><code>GET</code>، <code>POST</code>، <code>PATCH /admin/pages</code>، و<code>POST /admin/pages/{id}/publish</code> و<code>/archive</code></td>
+<td>الصفحات الحرة</td>
+</tr>
+<tr>
+<td><code>GET</code>، <code>POST</code>، <code>PATCH /admin/media</code>، و<code>POST /admin/media/{id}/archive</code></td>
+<td>مكتبة الوسائط</td>
+</tr>
+</tbody>
+</table></div>
+<p>البحث في القوالب، في الكتالوج وفي قائمة المنصة، يعامل <code>%</code> و<code>_</code> على أنهما حرفان عاديان لا رمزان للمطابقة.</p>
+<h3>8.3 المتجر</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الطريقة والمسار</th>
+<th>الغرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /storefront/theme</code></td>
+<td>الثيم المنشور: مفتاح القالب والإصدار والإعدادات والرأس والتذييل ورقم النسخة</td>
+</tr>
+<tr>
+<td><code>GET /storefront/render?path=...</code></td>
+<td>يحل المسار إلى نوع الصفحة والقالب، ويعيد مستند القالب المنشور مع كل البيانات المشار إليها مجمّعة في رد واحد</td>
+</tr>
+<tr>
+<td><code>GET /storefront/pages/{slug}</code></td>
+<td>صفحة حرة منشورة</td>
+</tr>
+</tbody>
+</table></div>
+<p>مع رمز معاينة صالح، يعيد المساران الأولان المسودة بدل المنشور، مع ترويسة <code>X-Robots-Tag: noindex</code>.</p>
+<p>في <code>/storefront/theme</code> يكون <code>brand.logo</code> بالشكل <code>{status, url}</code>: قيمة <code>status</code> هي <code>none</code> أو <code>active</code> أو <code>archived</code> أو <code>missing</code>، و<code>url</code> يكون <code>null</code> ما لم تكن الحالة <code>active</code>.</p>
+<h3>8.4 إشعار تحديث الكاش</h3>
+<p>عند نشر ثيم أو قالب أو صفحة، أو تعديل منتج أو قسم أو سعر أو مخزون، ترسل الخلفية من طابور المهام طلبًا موقّعًا (HMAC بسر مشترك) إلى <code>POST /api/revalidate</code> في المتجر، بوسوم مثل <code>store:{id}</code> و<code>theme:{id}</code> و<code>product:{id}</code>. يُعاد المحاولة عند الفشل، ويُسجَّل كل إشعار. والمهلة قبل كل إعادة محاولة <code>themes.revalidate_backoff_base_seconds</code> (10) × 3^(رقم المحاولة − 1) ثانية، ولا تتجاوز <code>themes.revalidate_backoff_max_seconds</code> (900). وإن فشلت كتابة سجل الإشعار يُعاد السجل من الطابور (<code>RecordStorefrontNotification</code>، حتى <code>themes.revalidate_max_attempts</code> محاولة) ثم يُسجَّل خطأً في السجل (<code>storefront_notification_not_recorded</code>).</p>
+<p><strong>وسوم ضيقة</strong> (القرار D-11): <code>store:{id}</code>، الذي يمسح كاش المتجر كله، لا يُرسل إلا مع أحداث المتجر كله: نشر ثيم، ونشر إعدادات الثيم، ونشر قالب الرأس أو التذييل، وتغيير الهوية. وتعديل المنتج يرسل <code>product:{id}</code> و<code>grid:store</code> (شبكات أحدث منتجات المتجر) و<code>grid:category:{id}</code> لقسم المنتج وكل قسم فوقه، لأن شبكة القسم تعرض فرعه كله. وتعديل القسم يرسل <code>categories:top</code> (قوائم الأقسام) وشبكات القسم وكل قسم فوقه. والنقل يرسل أيضًا وسم القسم أو الأب السابق. ويرد <code>GET /storefront/render</code> بالوسوم نفسها لما يعرضه (<code>grid:store</code> لشبكة بلا مصدر، و<code>grid:category:{id}</code> لشبكة قسم، و<code>categories:top</code> لقائمة أقسام)، باستعلام واحد لكل مصدر شبكة.</p>
+<p><strong>عناوين واجهة المتجر</strong> (<code>themes.storefront_revalidate_url</code> و<code>themes.storefront_capabilities_url</code>) عناوين خارجية يتصل بها الخادم: <code>https</code> فقط، بلا اسم مستخدم أو كلمة مرور في العنوان، وبعد تحليل DNS عناوين عامة فقط (ومنها IPv4 داخل IPv6؛ وعناوين بيانات السحابة مرفوضة). ويعيد المرسل فحص العنوان قبل كل اتصال ولا يتبع التحويلات: العنوان المرفوض يترك الإشعار <code>failed</code> مع <code>last_error</code> بقيمة <code>refused_address:&lt;problem&gt;</code>، وفحص قدرات الواجهة يرد بـ 502 <code>storefront_capabilities_unavailable</code> مع <code>errors.refused</code>. ولا يغيّر أيًا من العنوانين إلا المشرف العام (403 <code>forbidden.outbound_url_super_only</code>)، بسبب من 3 إلى 300 حرف يُحفظ في سجل إعدادات المنصة.</p>
+<h3>8.5 رموز الأخطاء الجديدة</h3>
+<p><code>theme_license_required</code>، <code>theme_is_published</code>، <code>theme_library_full</code>، <code>theme_not_available</code>، <code>theme_version_unsupported_sections</code>، <code>theme_document_invalid</code>، <code>theme_reference_invalid</code>، <code>template_suffix_taken</code>، <code>page_slug_reserved</code>، <code>page_slug_taken</code>، <code>license_already_active</code>، <code>license_not_refundable</code>، <code>refund_window_passed</code>، <code>preview_token_invalid</code>، و<code>theme_version_exists</code> (409: رفعان لرقم الإصدار نفسه في اللحظة نفسها؛ يُرفض الثاني ويبقى الأول)، و<code>theme_version_last_released</code> و<code>theme_version_in_chain</code> (409: سحب مرفوض، القسم 7.1)، و<code>store_not_active</code> و<code>store_winding_down.theme_license</code> (409: تغيير ترخيص ترفضه حالة المتجر، القسم 7.3)، و<code>fields.theme_locked_disabled</code> (422: تعطيل قسم مقفل، القسم 6.3)، و<code>storefront_capabilities_unavailable</code> (502: تعذّرت قراءة قائمة الأقسام التي تدعمها واجهة المتجر)؛ وكلها بالعربية والإنجليزية في ملفات الترجمة.</p>
+<h2>9. الفوترة</h2>
+<ul>
+<li><strong>نوع سطر جديد</strong> في الفواتير: <code>theme_license</code>، وصفه من ملفات الترجمة باللغتين.</li>
+<li><strong>فاتورة فورية</strong> تُنشأ عند الطلب بالطريقة المتبعة في فواتير الترقية، وتُدفع بالمسار القائم بما فيه الدفع الجزئي وتسجيل المدفوعات.</li>
+<li><strong>التفعيل</strong> عند السداد الكامل فقط.</li>
+<li><strong>الاسترداد</strong> يُسجَّل حركة عكسية على الفاتورة بالمبلغ والسبب ومن نفّذه، ولا تتحرك أموال آليًا.</li>
+<li><strong>لا عمولة</strong> على شراء القوالب.</li>
+</ul>
+<h2>10. المتجر (Next.js)</h2>
+<ul>
+<li><strong>الحل:</strong> المضيف ← المتجر ← <code>GET /storefront/theme</code> (كاش طويل بوسم الثيم) ← <code>GET /storefront/render</code> للمسار (كاش بوسوم الصفحة والمراجع).</li>
+<li><strong>سجل الأقسام:</strong> كل نوع قسم وإصداره مربوط بمكوّن خادم؛ والنوع أو الإصدار غير المدعوم يُتجاهل بأمان ويُسجَّل خطأ مراقب.</li>
+<li><strong>الإعدادات</strong> تتحول إلى متغيرات CSS على الجذر، فلا يحتاج تغيير الألوان أو الخطوط أي بناء.</li>
+<li><strong>السعر والمخزون</strong> يُجلبان بكاش قصير جدًا، ومحتوى القالب بكاش طويل يُفرغ بالإشعار.</li>
+<li><strong>المعاينة:</strong> رمز المعاينة يُخزن في كوكي خاص بالمعاينة، ويعرض المسودة دون أي كاش، مع <code>noindex</code>.</li>
+<li><strong>الاتصال بالمحرر:</strong> في وضع المعاينة داخل إطار المحرر، يستقبل المتجر الرسائل من لوحة التاجر (<code>postMessage</code> من أصل موثوق فقط) ليعيد العرض فورًا، ويرسل أي قسم نُقر عليه ليُفتح في المحرر.</li>
+<li><strong>اللغة والاتجاه:</strong> النصوص من حقل اللغتين حسب لغة الزائر، والاتجاه من اللغة، وروابط <code>hreflang</code> بين اللغتين.</li>
+<li><strong>السيو:</strong> العناوين والوصف من الصفحة أو الإعدادات، وخريطة موقع لكل دومين، وبيانات منظمة للمنتجات.</li>
+</ul>
+<h2>11. لوحة التاجر</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الشاشة</th>
+<th>المحتوى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>التصميم ← المكتبة</td>
+<td>الثيم المنشور في الأعلى، ثم غير المنشورة بحالتها (تجربة، مرخّص، مجاني)، وأزرار: تخصيص، معاينة، نشر، تكرار، إعادة تسمية، أرشفة، تحديث متاح</td>
+</tr>
+<tr>
+<td>التصميم ← الكتالوج</td>
+<td>بطاقات القوالب بالصور والسعر والتصنيف، وفلتر مجاني أو مدفوع، وصفحة تفاصيل بسجل التغييرات وزر «جرّب» و«اشترِ»</td>
+</tr>
+<tr>
+<td>المعاينة قبل الإضافة</td>
+<td>المتجر بمنتجات التاجر نفسه، على الجوال وسطح المكتب</td>
+</tr>
+<tr>
+<td>الشراء</td>
+<td>ملخص السعر، ثم الفاتورة وتعليمات الدفع، ثم حالة الترخيص</td>
+</tr>
+<tr>
+<td>المحرر</td>
+<td>ثلاثة أجزاء: شجرة الأقسام والكتل مع السحب والإفلات والإخفاء، ومعاينة حية في إطار، ونموذج إعدادات العنصر المحدد؛ ومبدّل القالب (الرئيسية، المنتج...)؛ ومبدّل اللغة للنصوص؛ وأزرار حفظ ونشر والنسخ</td>
+</tr>
+<tr>
+<td>إعدادات الثيم</td>
+<td>المجموعات من البيان (الألوان، الخطوط، الشعار...) مع التنسيقات الجاهزة</td>
+</tr>
+<tr>
+<td>القوالب البديلة</td>
+<td>إنشاء قالب بديل واختياره من صفحة المنتج أو القسم أو الصفحة الحرة</td>
+</tr>
+<tr>
+<td>الصفحات الحرة</td>
+<td>قائمة وتحرير ونشر وأرشفة</td>
+</tr>
+<tr>
+<td>الوسائط</td>
+<td>رفع، ونص بديل باللغتين، وبحث، وأرشفة</td>
+</tr>
+<tr>
+<td>النسخ</td>
+<td>قائمة بالتاريخ والكاتب والنوع، ومعاينة ورجوع</td>
+</tr>
+<tr>
+<td>التحديثات</td>
+<td>الإصدارات المتاحة وسجل تغييراتها وتقرير الترحيل</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>المحرر:</strong> Puck داخل طبقة تحويل بين مستنده ومستند Souqly، بعد نجاح التجربة بمعايير وثيقة المراجعة؛ وإلا محرر مخصص فوق المستند نفسه. المحرر لا يدخل حزم المتجر أبدًا.</p>
+<h2>12. لوحة المنصة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الشاشة</th>
+<th>المحتوى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>القوالب</td>
+<td>قائمة بالحالات، وإنشاء وتعديل، والسعر، وصور الكتالوج</td>
+</tr>
+<tr>
+<td>الإصدارات</td>
+<td>رفع البيان، ونتيجة التحقق والتوافق، والإطلاق، والسحب، وسجل التغييرات</td>
+</tr>
+<tr>
+<td>التراخيص</td>
+<td>بحث بمتجر أو قالب، ومنحة واسترداد وإلغاء ونقل، كلها بسبب</td>
+</tr>
+<tr>
+<td>التقارير</td>
+<td>المبيعات والاستردادات وعدد المتاجر لكل قالب وإصدار</td>
+</tr>
+<tr>
+<td>تفاصيل المتجر</td>
+<td>تبويب للثيمات والتراخيص وسجل النشر</td>
+</tr>
+</tbody>
+</table></div>
+<h2>13. حزم الواجهات المشتركة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحزمة</th>
+<th>المحتوى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme-schema</code></td>
+<td>مخطط البيان ومستند القالب بـ Zod، وتصدير JSON Schema للخلفية، وخطوات الترحيل بين الإصدارات</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td>مكوّنات الأقسام والكتل للعرض، وتعريف إعداداتها للمحرر</td>
+</tr>
+<tr>
+<td><code>themes/&lt;key&gt;</code></td>
+<td>بيان كل قالب وصوره وتنسيقاته</td>
+</tr>
+<tr>
+<td><code>api-types</code></td>
+<td>مولَّدة آليًا من ملف OpenAPI</td>
+</tr>
+<tr>
+<td><code>ui-admin</code></td>
+<td>مكوّنات اللوحتين</td>
+</tr>
+</tbody>
+</table></div>
+<p>أمر في مستودع الواجهات يبني بيان القالب ويرفعه إلى المنصة، ومرة أخرى يتحقق أن كل قسم في البيان موجود في <code>sections</code>.</p>
+<h2>14. الأمان</h2>
+<ul>
+<li>لا كود ولا CSS من التاجر؛ النص المنسق بقائمة وسوم مسموحة في الخلفية.</li>
+<li>رموز المعاينة موقّعة، قصيرة العمر (إعداد)، مرتبطة بالمتجر والثيم، و<code>noindex</code>.</li>
+<li>إشعار تحديث الكاش موقّع، وطلب أي مسار تحديث بلا توقيع يُرفض.</li>
+<li>الرسائل بين المحرر والمعاينة تُقبل من أصل لوحة التاجر فقط.</li>
+<li>كل مرجع في المستند يُتحقق أنه يخص المتجر، ومرجع الوسائط يجب أن يكون ملفًا مرفوعًا أو منقولًا (<code>source</code> بقيمة <code>upload</code> أو <code>migrated</code>): الصور الخارجية مرفوضة.</li>
+<li>العناوين التي يتصل بها الخادم نفسه (عناوين واجهة المتجر) تتبع قاعدة العناوين الخارجية في القسم 8.4، ولا يغيّرها إلا المشرف العام بسبب.</li>
+<li>الشراء والاسترداد يسجلان من فعل ولماذا.</li>
+</ul>
+<h2>15. الأداء والكاش</h2>
+<ul>
+<li>مفتاح الكاش: الدومين واللغة والمسار ورقم النسخة المنشورة.</li>
+<li>البيانات المجمعة في <code>render</code> تمنع طلبًا لكل قسم.</li>
+<li>الصور بمقاسات مولدة، وأبعاد ثابتة، وتحميل كسول تحت الطي.</li>
+<li>ميزانية JavaScript لكل مسار في المتجر تفحص في التكامل المستمر.</li>
+<li>أهداف القياس: LCP حتى 2.5 ثانية، وINP حتى 200 ملي ثانية، وCLS حتى 0.1 عند المئين 75.</li>
+</ul>
+<h2>16. الإعدادات الجديدة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الإعداد</th>
+<th>البداية</th>
+<th>الحدود</th>
+<th>من يغيّره</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>themes.refund_window_days</code></td>
+<td>14</td>
+<td>0 إلى 90</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.license_fallback_days</code></td>
+<td>7</td>
+<td>0 إلى 60</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.revisions_kept</code></td>
+<td>50</td>
+<td>10 إلى 500</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.max_sections_per_template</code></td>
+<td>25</td>
+<td>5 إلى 100</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.max_blocks_per_section</code></td>
+<td>50</td>
+<td>5 إلى 200</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.max_document_kb</code></td>
+<td>256</td>
+<td>32 إلى 2048</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.preview_token_minutes</code></td>
+<td>60</td>
+<td>5 إلى 1440</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.revalidate_backoff_base_seconds</code></td>
+<td>10</td>
+<td>1 إلى 600</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.revalidate_backoff_max_seconds</code></td>
+<td>900</td>
+<td>10 إلى 86400</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.grid_default_limit</code></td>
+<td>8</td>
+<td>1 إلى 200، ولا يتجاوز الحد الأقصى</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.grid_max_limit</code></td>
+<td>48</td>
+<td>4 إلى 200</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.text_max_chars</code></td>
+<td>1000</td>
+<td>100 إلى 10000</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.richtext_max_chars</code></td>
+<td>20000</td>
+<td>1000 إلى 200000</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.link_max_chars</code></td>
+<td>2000</td>
+<td>200 إلى 8000</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.reserved_paths</code></td>
+<td>القائمة في 5.3</td>
+<td>قائمة</td>
+<td>المنصة</td>
+</tr>
+<tr>
+<td><code>themes.storefront_revalidate_url</code></td>
+<td>من البيئة، أو لا شيء</td>
+<td>عنوان خارجي (القسم 8.4)</td>
+<td>المشرف العام، بسبب</td>
+</tr>
+<tr>
+<td><code>themes.storefront_capabilities_url</code></td>
+<td>من البيئة، أو لا شيء</td>
+<td>عنوان خارجي (القسم 8.4)</td>
+<td>المشرف العام، بسبب</td>
+</tr>
+<tr>
+<td><code>data.retention.preview_token_days</code></td>
+<td>90</td>
+<td>7 إلى 3650</td>
+<td>المنصة (<code>maintenance:prune</code> يحذف رموز المعاينة المنتهية منذ أكثر من ذلك)</td>
+</tr>
+<tr>
+<td><code>media.max_upload_kb</code></td>
+<td>حسب الإعداد الحالي للصور</td>
+<td></td>
+<td>المنصة</td>
+</tr>
+</tbody>
+</table></div>
+<h2>17. الصلاحيات والباقات</h2>
+<ul>
+<li><strong>صلاحية متجر جديدة</strong> <code>themes</code> (التصميم والقوالب): المكتبة والمحرر والصفحات الحرة والوسائط. الشراء لصاحب المتجر فقط.</li>
+<li><strong>صلاحية منصة جديدة</strong> <code>themes.manage</code>.</li>
+<li><strong>حدود الباقة الجديدة:</strong>
+<ul>
+<li><code>max_store_themes</code>: عدد الثيمات غير المؤرشفة في المكتبة.</li>
+<li><code>alternate_templates</code>: ميزة القوالب البديلة.</li>
+<li><code>max_pages</code>: عدد الصفحات الحرة.</li>
+</ul>
+</li>
+<li><strong>عند خفض الباقة:</strong> يُطبق نظام «ما فوق حدود الباقة» القائم بمهلته.</li>
+</ul>
+<h2>18. الإشعارات</h2>
+<ul>
+<li>للتاجر:
+<ul>
+<li>تفعيل الترخيص.</li>
+<li>إصدار جديد متاح. الإطلاق يحدد أولًا المتاجر التي تُبلَّغ، ثم يضع في الطابور مهمة لكل 200 متجر، كل منها قصيرة وتُعاد وحدها عند الفشل.</li>
+<li>استرداد أو إلغاء مع موعد التحول.</li>
+<li>التحول للقالب الافتراضي.</li>
+</ul>
+</li>
+<li>للمنصة: طلب شراء جديد.</li>
+<li>كلها بلغة المستلم.</li>
+</ul>
+<h2>19. ترحيل المتاجر الحالية</h2>
+<ul>
+<li>يُنشأ القالب الافتراضي المجاني وإصداره الأول.</li>
+<li>لكل متجر حالي: ثيم منشور منه (<code>origin = migrated</code>)، بإعدادات مأخوذة من الشعار واللون الأساسي الحاليين، وحالة ترخيص <code>not_required</code> (القالب المجاني لا يحتاج سجل ترخيص)، وسجل نشر بسبب <code>migration</code>.</li>
+<li>صور المنتجات الحالية تُسجل في مكتبة الوسائط تدريجيًا بمهمة في الطابور، مع إبقاء الروابط حتى اكتمال الانتقال.</li>
+</ul>
+<h2>20. الاختبارات</h2>
+<ul>
+<li><strong>الخلفية:</strong>
+<ul>
+<li>كل انتقال حالة مسموح وممنوع.</li>
+<li>ثيم منشور واحد.</li>
+<li>منع نشر التجربة.</li>
+<li>دورة الشراء والسداد الجزئي والتفعيل والاسترداد والتحول.</li>
+<li>الترحيل بين الإصدارات.</li>
+<li>التحقق من المستندات والمراجع والحدود.</li>
+<li>عزل المتاجر.</li>
+<li>توقيع الإشعارات ورموز المعاينة.</li>
+<li>اكتمال الترجمة وتوثيق المسارات.</li>
+<li>على SQLite وPostgreSQL.</li>
+</ul>
+</li>
+<li><strong>الواجهات:</strong>
+<ul>
+<li>اختبارات مكوّنات لكل قسم بإعداداته الحدية.</li>
+<li>اختبار تحويل المحرر ذهابًا وإيابًا دون فقد.</li>
+<li>اختبار الترحيل في <code>theme-schema</code>.</li>
+<li>لقطات بصرية للأقسام بالعربية والإنجليزية.</li>
+</ul>
+</li>
+<li><strong>من البداية للنهاية</strong> (Playwright على خلفية مزروعة):
+<ol>
+<li>إضافة قالب مجاني، والتخصيص، والنشر، ثم الظهور على الدومين.</li>
+<li>تجربة قالب مدفوع، وتعذّر النشر، ثم الشراء، والسداد، والنشر.</li>
+<li>الاسترداد ثم التحول.</li>
+<li>التحديث إلى إصدار جديد.</li>
+</ol>
+</li>
+</ul>
+<h2>21. التوثيق</h2>
+<p>كل تغيير يدخل في كل مجموعات التوثيق بالعربية والإنجليزية: التوثيق التقني، ووثيقة البيزنس، ودليل الواجهات، ودليل التاجر، وسجل القرارات، والملخص، وتوثيق المسارات المولد؛ مع رفع أرقام الإصدارات وإعادة بناء ملفات PDF.</p>
+<h2>22. مراحل التنفيذ</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>المرحلة</th>
+<th>الخلفية</th>
+<th>الواجهات</th>
+<th>معيار القبول</th>
+<th>الحجم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>أ. الأساس</td>
+<td>الكتالوج والإصدارات والمكتبة والإعدادات والنشر والأرشفة والتكرار، ومكتبة الوسائط، وترحيل المتاجر للقالب الافتراضي، و<code>/storefront/theme</code></td>
+<td>حزمتا <code>theme-schema</code> و<code>sections</code> الأولى، والقالب الافتراضي، وعرض الثيم في المتجر، وشاشة المكتبة ونموذج إعدادات الثيم</td>
+<td>يغيّر التاجر ألوان متجره وشعاره وينشر، فيظهر التغيير فورًا دون نشر برمجي</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td>ب. القوالب والمحرر</td>
+<td>قوالب الصفحات والبديلة والنسخ والرجوع ورموز المعاينة و<code>/storefront/render</code> والإشعار والصفحات الحرة</td>
+<td>تجربة Puck ثم المحرر بالأجزاء الثلاثة والمعاينة الحية والصفحات الحرة</td>
+<td>يبني التاجر صفحة رئيسية وصفحة حرة بأقسام وكتل، ويعاينها، وينشرها، ويرجع لنسخة سابقة</td>
+<td>كبير</td>
+</tr>
+<tr>
+<td>ج. الكتالوج</td>
+<td>لوحة المنصة للقوالب والإصدارات والإطلاق والتحقق من التوافق</td>
+<td>شاشات الكتالوج والتفاصيل والمعاينة بمحتوى التاجر، وشاشات المنصة</td>
+<td>تطلق المنصة قالبًا مجانيًا ثانيًا، فيضيفه التاجر ويجرّبه وينشره</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td>د. المدفوع والتراخيص</td>
+<td>التراخيص وأحداثها والفاتورة الفورية والتفعيل والاسترداد والإلغاء والمنحة والنقل والتحول والتقرير</td>
+<td>التجربة وزر الشراء والفاتورة وحالة الترخيص، وشاشات المنصة للتراخيص</td>
+<td>دورة الشراء الكاملة من التجربة حتى النشر، والاسترداد حتى التحول التلقائي</td>
+<td>متوسط</td>
+</tr>
+<tr>
+<td>هـ. الإصدارات</td>
+<td>خطوات الترحيل والتحديث وتقرير الترحيل والإشعار</td>
+<td>شاشة التحديثات وتقرير الترحيل</td>
+<td>تحديث ثيم معدَّل إلى إصدار جديد دون فقد تعديلات التاجر</td>
+<td>متوسط</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>الاعتماديات:</strong> (ب) تعتمد على (أ)؛ و(د) على (ج)؛ و(هـ) على (ب) و(ج). يمكن تنفيذ (ج) بالتوازي مع (ب).</p>
+<h2>23. المخاطر</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الخطر</th>
+<th>التخفيف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>تعقيد المحرر وتأخره</td>
+<td>المرحلة (أ) تعطي قيمة مستقلة بنموذج إعدادات، وتجربة Puck محددة المدة بمعايير قبول</td>
+</tr>
+<tr>
+<td>كسر صفحات قائمة عند تطوير قسم</td>
+<td>رقم إصدار لكل قسم، ودعم الإصدارات السابقة، وخطوات ترحيل مختبرة</td>
+</tr>
+<tr>
+<td>إطلاق إصدار لا يدعمه المتجر المنشور</td>
+<td>التحقق الآلي من التوافق قبل الإطلاق</td>
+</tr>
+<tr>
+<td>كاش قديم يعرض سعرًا خاطئًا</td>
+<td>السعر والمخزون بكاش قصير، والإشعار عند كل تغيير، والإجمالي النهائي من الخادم عند الطلب</td>
+</tr>
+<tr>
+<td>نزاعات الدفع والاسترداد</td>
+<td>سياسة مكتوبة، وسجل للإضافة فقط بكل حدث وسببه</td>
+</tr>
+<tr>
+<td>تضخم مستندات الصفحات</td>
+<td>حدود حجم وعدد قابلة للتغيير</td>
+</tr>
+</tbody>
+</table></div>
+<h2>24. أسئلة للمراجعة</h2>
+<ol>
+<li>هل نعتمد الافتراضات في القسم 2 كما هي؟ <strong>نعم، اعتُمدت كما هي.</strong></li>
+<li>هل ترتيب المراحل (أ إلى هـ) مناسب، وهل نبدأ بالمرحلة (أ) بالتوازي مع لوحة التاجر الأساسية؟ <strong>نعم؛ الخلفية تنفذ المراحل بالترتيب، والواجهات تبني عليها بالترتيب نفسه.</strong></li>
+<li>ما القوالب الأولى في الكتالوج، وأي نوع نشاط تستهدف؟ <strong>قالب مجاني عام <code>souqly-basic</code> يناسب كل الأنشطة، ثم قالب مجانٍ للأزياء في المرحلة (ج)، ثم المدفوعة.</strong></li>
+<li>هل أسعار القوالب ثابتة بالجنيه، أم بعملة المنصة لكل سوق؟ <strong>بطريقة أسعار الباقات نفسها: سعر واحد وعملة واحدة لكل قالب.</strong></li>
+<li>هل تُعرض القوالب المدفوعة في لوحة التاجر لمن لا تسمح باقته بها، مع دعوة للترقية؟ <strong>القوالب المدفوعة متاحة لكل الباقات (القرار 2.6)، فتظهر للجميع.</strong></li>
+</ol>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر النيل — الرئيسية · Storefront home</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* Storefront layer (same block on every storefront screen; proposed for souqly.css).
+   The store's colour comes from the theme: brand.color_primary.value → --shop-accent. Everything else is the shared tokens. */
+.shop { --shop-accent: var(--brand-600); --shop-accent-ink: #fff;
+  --shop-accent-soft: color-mix(in srgb, var(--shop-accent) 10%, var(--surface));
+  --shop-accent-line: color-mix(in srgb, var(--shop-accent) 30%, var(--line));
+  --shop-accent-deep: color-mix(in srgb, var(--shop-accent) 55%, #000);
+  min-height: 100vh; padding-bottom: 72px; }
+html[dir="ltr"] .dir-icon { transform: scaleX(-1); }
+.sf-wrap { max-width: var(--shop-max); margin: 0 auto; padding: 0 16px; }
+.btn-shop { background: var(--shop-accent); color: var(--shop-accent-ink); box-shadow: 0 6px 18px color-mix(in srgb, var(--shop-accent) 30%, transparent); }
+.btn-shop:hover { background: color-mix(in srgb, var(--shop-accent) 86%, #000); }
+.btn-shop-soft { background: var(--shop-accent-soft); color: var(--shop-accent); border-color: var(--shop-accent-line); }
+.sf-link { color: var(--shop-accent); font-weight: 600; }
+.shop .money { white-space: nowrap; }
+.shop .price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+.shop .price .was { margin: 0; }
+.shop .money bdi { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.stars-off { color: var(--line-strong); }
+.shop .badge.sale { background: var(--bad-ink); color: #fff; }
+.shop .badge.sale::before, .shop .badge.new::before { display: none; }
+.shop .badge.new { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-s); }
+
+/* announcement + header */
+.shop .shop-announce { background: var(--shop-accent-deep); display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.shop .shop-announce span.sep { opacity: .45; }
+@media (max-width: 599px) { .shop .shop-announce span.sep, .shop .shop-announce span.sep + span { display: none; } }
+.shop-header .inner { gap: 10px; min-height: 60px; padding: 0 12px; }
+.sf-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none !important; flex: none; }
+.sf-mark { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--shop-accent-ink); font-weight: 700; font-size: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--shop-accent) 60%, #fff), var(--shop-accent)); }
+.sf-brand strong { font-size: 17px; letter-spacing: -.01em; }
+.sf-brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.sf-nav { display: none; gap: 2px; }
+.sf-nav a { padding: 8px 12px; border-radius: 10px; color: var(--ink-2); font-weight: 500; font-size: 14px; }
+.sf-nav a:hover { background: var(--surface-sunk); text-decoration: none; }
+.sf-nav a[aria-current] { color: var(--shop-accent); background: var(--shop-accent-soft); font-weight: 600; }
+.sf-search { position: relative; flex: 1; min-width: 0; display: none; }
+.sf-search svg { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--muted); }
+.sf-search .input { border-radius: 999px; padding-inline-start: 42px; background: var(--surface-2); min-height: 44px; }
+.sf-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.sf-icon { position: relative; width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; color: var(--ink-2); background: none; border: 0; cursor: pointer; }
+.sf-icon:hover { background: var(--surface-sunk); }
+.sf-icon svg { width: 22px; height: 22px; }
+.sf-icon .dot { position: absolute; top: 4px; inset-inline-end: 2px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--shop-accent); color: var(--shop-accent-ink); font: 700 11px/19px var(--font-num); text-align: center; border: 2px solid var(--surface); }
+.sf-icon.hide-m { display: none; }
+.sf-msearch { padding: 0 12px 12px; }
+.sf-msearch .sf-search { display: block; }
+.sf-lang { font: 600 13px var(--font); }
+
+/* mobile tab bar */
+.sf-tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.sf-tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; min-height: 48px; font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none; position: relative; }
+.sf-tabbar a svg { width: 22px; height: 22px; }
+.sf-tabbar a[aria-current] { color: var(--shop-accent); }
+.sf-tabbar .dot { position: absolute; top: 0; inset-inline-start: 54%; min-width: 18px; height: 18px; border-radius: 9px; background: var(--shop-accent); color: var(--shop-accent-ink); font: 700 10px/18px var(--font-num); text-align: center; }
+@media (max-width: 899px) { .dz-bar { inset-block-end: 84px; } }
+
+@media (min-width: 900px) {
+  .shop { padding-bottom: 0; }
+  .sf-wrap { padding: 0 24px; }
+  .shop-header .inner { min-height: 72px; gap: 18px; padding: 0 24px; }
+  .sf-nav { display: flex; }
+  .sf-search { display: block; max-width: 340px; }
+  .sf-msearch, .sf-tabbar, .sf-only-m { display: none !important; }
+  .sf-icon.hide-m { display: inline-grid; }
+}
+
+/* sections */
+.sf-section { padding: 22px 0; }
+.sf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sf-head h2 { font-size: 20px; }
+.sf-head p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.sf-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--shop-accent); }
+.sf-crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--muted); padding: 14px 0 6px; }
+.sf-crumbs a { color: var(--muted); }
+@media (min-width: 900px) { .sf-section { padding: 32px 0; } .sf-head h2 { font-size: 24px; } }
+
+/* product cards */
+.shop .p-card { border-radius: var(--radius-l); }
+.shop .p-card .img { aspect-ratio: 4 / 5; }
+.shop .p-card .img .ph { font-size: 0; }
+.ph-ico { width: 36%; height: 36%; opacity: .55; stroke-width: 1.4; }
+.p-card .img .tags { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.p-card .img .tags .badge { position: static; }
+.p-card .img .quick { position: absolute; bottom: 10px; inset-inline-end: 10px; width: 40px; height: 40px; border-radius: 12px; border: 0; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
+.p-card .img .quick svg { width: 18px; height: 18px; }
+.p-card .cat { font-size: 12px; color: var(--muted); }
+.p-card .rate { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.p-card .rate .stars { font-size: 12px; }
+.p-card.soldout .img .ph { filter: grayscale(.7) opacity(.6); }
+.p-card a.cover { color: inherit; text-decoration: none; }
+
+/* chips, option pickers, qty */
+.sf-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.sf-chips .chip { flex: none; }
+.shop .chip[aria-pressed="true"] { background: var(--shop-accent); border-color: var(--shop-accent); color: var(--shop-accent-ink); }
+.opt { min-width: 52px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 600 14px var(--font-num); cursor: pointer; }
+.opt[aria-pressed="true"] { border-color: var(--shop-accent); background: var(--shop-accent-soft); color: var(--shop-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-accent) 15%, transparent); }
+.opt[disabled] { color: var(--muted); background: var(--surface-sunk); text-decoration: line-through; cursor: not-allowed; border-style: dashed; }
+.swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line-strong); cursor: pointer; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--shop-accent); }
+.qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.qty button { width: 40px; height: 40px; border: 0; background: none; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.qty button svg { width: 16px; height: 16px; }
+.qty output { min-width: 32px; text-align: center; font: 700 15px var(--font-num); }
+.qty.sm button { width: 34px; height: 34px; }
+
+/* order summary */
+.sum { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.sum .line { display: flex; justify-content: space-between; gap: 12px; }
+.sum .line .k { color: var(--ink-2); }
+.sum .line.disc .v { color: var(--ok-ink); }
+.sum .total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-weight: 700; font-size: 16px; }
+.due { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--shop-accent-soft); border: 1px solid var(--shop-accent-line); }
+.due .k { font-weight: 600; color: var(--ink-2); font-size: 14px; }
+.due .v { font: 800 22px var(--font-num); color: var(--ink); }
+.ship-meter { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); font-size: 13px; }
+.ship-meter .progress > span { background: var(--shop-accent); }
+
+/* small line item */
+.li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.li .pic { width: 64px; height: 76px; position: relative; }
+.li .pic .ph { border-radius: 12px; }
+.li .pic .ph { font-size: 0; }
+.li .pic .n { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--ink); color: var(--surface); font: 700 11px/22px var(--font-num); text-align: center; }
+.li .nm { font-weight: 600; font-size: 14px; }
+.li .op { font-size: 12px; color: var(--muted); }
+
+/* banners for store states */
+.sf-banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; font-size: 14px; }
+.sf-banner svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.sf-banner.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.sf-banner.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.sf-banner.info { background: var(--info-bg); color: var(--info-ink); }
+
+/* design-only marker for a second state of the same screen */
+.sf-state { display: flex; align-items: center; gap: 10px; margin: 36px 0 14px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.sf-state::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.sf-state span.tag { padding: 3px 10px; border-radius: 999px; background: var(--surface-sunk); color: var(--ink-2); letter-spacing: 0; text-transform: none; }
+
+/* phone frame helpers */
+.shop .mobile-frame { position: relative; }
+.mf-status { display: flex; justify-content: space-between; padding: 10px 22px 6px; font: 600 12px var(--font-num); color: var(--ink); background: var(--surface); direction: ltr; }
+.mf-screen { height: 760px; overflow-y: auto; position: relative; background: var(--bg); scrollbar-width: none; }
+.mf-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.mf-bar strong { flex: 1; text-align: center; font-size: 15px; }
+.mf-sticky { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: color-mix(in srgb, var(--surface) 96%, transparent); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.06); }
+.frames { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+.frames figure { margin: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.frames figcaption { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* bottom sheet (mobile) */
+.sf-sheet { position: absolute; inset-inline: 0; bottom: 0; z-index: 5; background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: var(--shadow-l); padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.sf-sheet::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); align-self: center; }
+.sf-scrim { position: absolute; inset: 0; z-index: 4; background: rgba(8, 17, 15, .45); }
+
+/* footer */
+.shop .shop-footer { margin-top: 40px; padding: 36px 0 28px; }
+.sf-foot { display: grid; gap: 24px; grid-template-columns: 1fr; }
+.sf-foot h4 { color: #fff; font-size: 14px; margin-bottom: 10px; }
+.sf-foot a { color: var(--side-muted); display: block; padding: 4px 0; font-size: 14px; }
+.sf-foot p { color: var(--side-muted); font-size: 14px; }
+.sf-foot .pay { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sf-foot .pay span { padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); font-size: 12px; color: var(--side-ink); display: inline-flex; gap: 6px; align-items: center; }
+.sf-foot .pay svg { width: 14px; height: 14px; }
+.sf-legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; color: var(--side-muted); }
+.sf-powered { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.06); color: var(--side-ink); }
+@media (min-width: 720px) { .sf-foot { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; } }
+.sf-wa { position: fixed; inset-inline-start: 16px; bottom: 86px; z-index: 19; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-ink); color: var(--surface); box-shadow: var(--shadow-l); }
+.sf-wa svg { width: 24px; height: 24px; }
+@media (min-width: 900px) { .sf-wa { bottom: 24px; } }
+.p-card .img > a.cover { display: block; height: 100%; }
+.shop .shop-hero { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--shop-accent) 55%, #fff) 0%, var(--shop-accent) 42%, var(--shop-accent-deep) 100%); }
+.sf-hscroll { display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.sf-hscroll > * { scroll-snap-align: start; }
+@media (min-width: 900px) { .sf-hscroll { grid-auto-columns: calc((100% - 54px) / 4); gap: 18px; } }
+.sf-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 40px 20px; }
+.sf-empty .art { width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; background: var(--shop-accent-soft); color: var(--shop-accent); }
+.sf-empty .art svg { width: 38px; height: 38px; }
+.sf-empty p { color: var(--muted); max-width: 360px; }
+.shop .grid > *, .shop main .stack > *, .ok-grid > *, .cart > *, .co > *, .pd > *, .rv > *, .layout > *, .acc > *, .trk > * { min-width: 0; }
+.shop .btn.wrap { white-space: normal; text-align: center; line-height: 1.3; padding-block: 8px; }
+.api-wrap { padding: 28px 0 8px; }
+</style>
+
+<style>
+.hero-grid { display: grid; gap: 12px; padding-top: 14px; }
+.shop-hero { min-height: 340px; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 14px; isolation: isolate; }
+.shop-hero::before, .shop-hero::after { content: ""; position: absolute; border-radius: 50%; z-index: -1; background: rgba(255,255,255,.08); }
+.shop-hero::before { width: 340px; height: 340px; inset-inline-end: -90px; top: -120px; }
+.shop-hero::after { width: 180px; height: 180px; inset-inline-end: 120px; bottom: -70px; background: rgba(255,255,255,.06); }
+.shop-hero h1 { font-size: 30px; line-height: 1.15; max-width: 14ch; }
+.shop-hero p { opacity: .88; max-width: 40ch; }
+.hero-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 12px; font-weight: 600; backdrop-filter: blur(6px); }
+.hero-art { position: absolute; inset-inline-end: 24px; top: 28px; width: 150px; height: 190px; border-radius: 22px; overflow: hidden; transform: rotate(-6deg); box-shadow: 0 24px 48px rgba(0,0,0,.25); z-index: -1; opacity: .95; }
+.hero-art.two { inset-inline-end: 130px; top: 70px; width: 120px; height: 150px; transform: rotate(5deg); }
+.btn-hero { background: #fff; color: var(--shop-accent-deep); }
+.promo-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.promo { position: relative; overflow: hidden; border-radius: var(--radius-l); padding: 16px; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; color: #fff; text-decoration: none !important; }
+.promo .ph { position: absolute; inset: 0; z-index: 0; }
+.promo > :not(.ph) { position: relative; }
+.promo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.45), transparent 60%); }
+.promo strong, .promo span { z-index: 1; }
+.promo strong { font-size: 16px; }
+.promo .ph-ico { opacity: .3; translate: 0 -18px; }
+.promo span { font-size: 12px; opacity: .9; }
+.cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cat-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none !important; }
+.cat-tile .circ { width: 100%; aspect-ratio: 1; border-radius: 22px; overflow: hidden; position: relative; transition: transform .2s; }
+.cat-tile:hover .circ { transform: translateY(-2px); }
+.cat-tile .count { font-size: 11px; color: var(--muted); font-weight: 500; }
+.trust { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.trust div { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.trust svg { width: 22px; height: 22px; color: var(--shop-accent); flex: none; }
+.trust strong { display: block; font-size: 14px; } .trust span { font-size: 12px; color: var(--muted); }
+.reward-band { border-radius: var(--radius-xl); padding: 22px; display: grid; gap: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), var(--surface)); border: 1px solid var(--line); }
+.reward-band .r { display: flex; gap: 14px; align-items: flex-start; }
+.reward-band .r .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); flex: none; }
+.reward-band .r .ic svg { width: 22px; height: 22px; }
+.reward-band h3 { font-size: 17px; }
+.reward-band p { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.theme-demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); font-size: 13px; color: var(--muted); }
+.theme-demo button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line-strong); cursor: pointer; }
+.theme-demo button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.sk-card { border-radius: var(--radius-l); border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.sk-card .skeleton.img { aspect-ratio: 4/5; border-radius: 0; }
+.sk-card .pad { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding-top: 24px; gap: 18px; }
+  .shop-hero { min-height: 440px; padding: 44px; }
+  .shop-hero h1 { font-size: 46px; }
+  .hero-art { width: 220px; height: 280px; inset-inline-end: 48px; top: 56px; }
+  .hero-art.two { width: 170px; height: 215px; inset-inline-end: 200px; top: 190px; }
+  .promo-side { grid-template-columns: 1fr; }
+  .promo { min-height: 0; }
+  .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .cat-tile .circ { aspect-ratio: 16 / 10; }
+  .shop-hero h1, .shop-hero p { max-width: 50%; }
+  .cat-tile { font-size: 15px; }
+  .trust { grid-template-columns: repeat(3, 1fr); }
+  .reward-band { grid-template-columns: 1fr 1fr auto; align-items: center; padding: 28px 32px; }
+}
+@media (max-width: 899px) { .hero-art.two { display: none; } .hero-art { width: 110px; height: 140px; } }
+</style>
+</head>
+<body data-depth="1">
+<div class="shop" id="shop">
+<a class="sr-only" href="#main"><span lang="ar">تخطَّ إلى المحتوى</span><span lang="en">Skip to content</span></a>
+<div class="shop-announce" role="note">
+  <span><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg> <span lang="ar">شحن مجاني للطلبات فوق 1,500 ج.م</span><span lang="en">Free shipping on orders over EGP 1,500</span></span>
+  <span class="sep" aria-hidden="true">•</span>
+  <span><span lang="ar">الدفع عند الاستلام في كل المحافظات</span><span lang="en">Cash on delivery across Egypt</span></span>
+</div>
+<header class="shop-header">
+  <div class="inner">
+    <button class="sf-icon sf-only-m" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="sf-brand" href="home.html"><span class="sf-mark" aria-hidden="true">ن</span><span><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></strong></span></a>
+    <nav class="sf-nav" aria-label="Categories">
+      <a href="home.html" aria-current="page"><span lang="ar">الرئيسية</span><span lang="en">Home</span></a>
+      <a href="catalog.html"><span lang="ar">رجالي</span><span lang="en">Men</span></a>
+      <a href="catalog.html"><span lang="ar">حريمي</span><span lang="en">Women</span></a>
+      <a href="catalog.html"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></a>
+      <a href="catalog.html"><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span></a>
+    </nav>
+    <form class="sf-search" role="search"><label class="sr-only" for="q"><span lang="ar">ابحث في المتجر</span><span lang="en">Search the store</span></label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="q" type="search" placeholder="ابحث عن منتج" data-l10n="placeholder" data-l10n-ar="ابحث عن منتج" data-l10n-en="Search products"></form>
+    <div class="sf-actions">
+      <a class="sf-icon hide-m" href="track.html" title="Track order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="sr-only"><span lang="ar">تتبع طلبك</span><span lang="en">Track your order</span></span></a>
+      <a class="sf-icon hide-m" href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="sr-only"><span lang="ar">حسابي</span><span lang="en">My account</span></span></a>
+      <a class="sf-icon" href="cart.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="dot">3</span><span class="sr-only"><span lang="ar">السلة، 3 قطع</span><span lang="en">Cart, 3 items</span></span></a>
+    </div>
+  </div>
+  <div class="sf-msearch"><form class="sf-search" role="search"><label class="sr-only" for="qm"><span lang="ar">ابحث في المتجر</span><span lang="en">Search the store</span></label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input class="input" id="qm" type="search" placeholder="ابحث في المتجر" data-l10n="placeholder" data-l10n-ar="ابحث في المتجر" data-l10n-en="Search the store"></form></div>
+</header>
+<style>.ann-ico { width: 15px; height: 15px; vertical-align: -3px; }</style>
+
+
+<main id="main">
+  <div class="sf-wrap">
+    <section class="hero-grid" aria-label="Featured">
+      <div class="shop-hero">
+        <div class="hero-art"><div class="ph ph-2"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></div>
+        <div class="hero-art two"><div class="ph ph-1"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div></div>
+        <span class="hero-pill"><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg> <span lang="ar">تشكيلة الشتاء 2026</span><span lang="en">Winter 2026 collection</span></span>
+        <h1><span lang="ar">قطن مصري يدفّيك طول الشتاء</span><span lang="en">Egyptian cotton for a warm winter</span></h1>
+        <p><span lang="ar">قمصان وشيلان ومفروشات بخامات طبيعية، تُصنع في المحلة وتصل خلال 2–4 أيام.</span><span lang="en">Shirts, shawls and bedding in natural fibres, made in Mahalla and delivered in 2–4 days.</span></p>
+        <div class="row">
+          <a class="btn btn-lg btn-hero" href="catalog.html"><span lang="ar">تسوّق الآن</span><span lang="en">Shop now</span> <svg class="dir-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+          <a class="btn btn-lg btn-ghost" style="color:#fff" href="catalog.html"><span lang="ar">العروض</span><span lang="en">See offers</span></a>
+        </div>
+      </div>
+      <div class="promo-side">
+        <a class="promo" href="catalog.html"><div class="ph ph-4"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg></div><strong><span lang="ar">شيلان مطرّزة يدويًا</span><span lang="en">Hand-embroidered shawls</span></strong><span><span lang="ar">وصل حديثًا · من 480 ج.م</span><span lang="en">New in · from EGP 480</span></span></a>
+        <a class="promo" href="catalog.html"><div class="ph ph-6"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 11h18v7"/><path d="M3 15h18"/><path d="M7 11V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div><strong><span lang="ar">خصم حتى 25% على المفروشات</span><span lang="en">Up to 25% off bedding</span></strong><span><span lang="ar">حتى 30 نوفمبر</span><span lang="en">Until 30 November</span></span></a>
+      </div>
+    </section>
+
+    <section class="sf-section" aria-labelledby="cats-h">
+      <div class="sf-head"><div><h2 id="cats-h"><span lang="ar">تسوّق حسب القسم</span><span lang="en">Shop by category</span></h2></div><a class="sf-link" href="catalog.html"><span lang="ar">كل الأقسام</span><span lang="en">All categories</span></a></div>
+      <div class="cats">
+        <a class="cat-tile" href="catalog.html"><span class="circ"><div class="ph ph-2"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></span><span lang="ar">رجالي</span><span lang="en">Men</span><span class="count num"><span lang="ar">24 منتجًا</span><span lang="en">24 products</span></span></a>
+        <a class="cat-tile" href="catalog.html"><span class="circ"><div class="ph ph-4"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg></div></span><span lang="ar">حريمي</span><span lang="en">Women</span><span class="count"><span lang="ar">31 منتجًا</span><span lang="en">31 products</span></span></a>
+        <a class="cat-tile" href="catalog.html"><span class="circ"><div class="ph ph-6"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 11h18v7"/><path d="M3 15h18"/><path d="M7 11V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div></span><span lang="ar">المنزل</span><span lang="en">Home</span><span class="count"><span lang="ar">18 منتجًا</span><span lang="en">18 products</span></span></a>
+        <a class="cat-tile" href="catalog.html"><span class="circ"><div class="ph ph-1"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m9 6.5.6-4h4.8l.6 4M9 17.5l.6 4h4.8l.6-4"/></svg></div></span><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span><span class="count"><span lang="ar">12 منتجًا</span><span lang="en">12 products</span></span></a>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="Why shop with us">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><p><strong><span lang="ar">ادفع عند الاستلام</span><span lang="en">Pay on delivery</span></strong><span><span lang="ar">افحص طلبك قبل الدفع</span><span lang="en">Check your order before you pay</span></span></p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><p><strong><span lang="ar">شحن مجاني فوق 1,500 ج.م</span><span lang="en">Free shipping over EGP 1,500</span></strong><span><span lang="ar">وإلا 60 ج.م لأي محافظة</span><span lang="en">Otherwise EGP 60 anywhere</span></span></p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg><p><strong><span lang="ar">تتبّع طلبك لحظة بلحظة</span><span lang="en">Track every step</span></strong><span><span lang="ar">رابط تتبع يصلك فور الطلب</span><span lang="en">A tracking link right after you order</span></span></p></div>
+    </section>
+
+    <section class="sf-section" aria-labelledby="new-h">
+      <div class="sf-head"><div><span class="sf-eyebrow"><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg> <span lang="ar">وصل حديثًا</span><span lang="en">New in</span></span><h2 id="new-h"><span lang="ar">أحدث المنتجات</span><span lang="en">Latest arrivals</span></h2></div><a class="sf-link" href="catalog.html"><span lang="ar">عرض الكل</span><span lang="en">View all</span></a></div>
+      <div class="product-grid">
+        <article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-2"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></a><div class="tags"><span class="badge sale"><bdi>-24%</bdi></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">رجالي</span><span lang="en">Men</span></span>
+    <a class="name" href="product.html"><span lang="ar">قميص كتان رجالي</span><span lang="en">Men's linen shirt</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.6 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.6</span> <span class="num">(38)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>650.00</bdi> ج.م</span><span lang="en">EGP 650.00</span></span><span class="was"><span class="money"><span lang="ar"><bdi>850.00</bdi> ج.م</span><span lang="en">EGP 850.00</span></span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-5"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></a><div class="tags"><span class="badge new"><span lang="ar">الأكثر مبيعًا</span><span lang="en">Best seller</span></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">رجالي</span><span lang="en">Men</span></span>
+    <a class="name" href="product.html"><span lang="ar">تيشيرت قطن مصري</span><span lang="en">Egyptian cotton tee</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.8 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.8</span> <span class="num">(112)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>320.00</bdi> ج.م</span><span lang="en">EGP 320.00</span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-4"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg></div></a><div class="tags"><span class="badge new"><span lang="ar">جديد</span><span lang="en">New</span></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">حريمي</span><span lang="en">Women</span></span>
+    <a class="name" href="product.html"><span lang="ar">شال صوف مطرّز</span><span lang="en">Embroidered wool shawl</span></a>
+    <div class="rate"><span lang="ar">لا توجد تقييمات بعد</span><span lang="en">No reviews yet</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>480.00</bdi> ج.م</span><span lang="en">EGP 480.00</span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-6"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 11h18v7"/><path d="M3 15h18"/><path d="M7 11V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div></a>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></span>
+    <a class="name" href="product.html"><span lang="ar">طقم ملاءات قطن 200 فتلة</span><span lang="en">Cotton sheet set, 200 TC</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.4 / 5">★★★★<span class="stars-off">★</span></span> <span class="num">4.4</span> <span class="num">(21)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>1,250.00</bdi> ج.م</span><span lang="en">EGP 1,250.00</span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-1"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div></a><div class="tags"><span class="badge sale"><bdi>-15%</bdi></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span></span>
+    <a class="name" href="product.html"><span lang="ar">حقيبة جلد طبيعي</span><span lang="en">Leather tote bag</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.9 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.9</span> <span class="num">(9)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>1,450.00</bdi> ج.م</span><span lang="en">EGP 1,450.00</span></span><span class="was"><span class="money"><span lang="ar"><bdi>1,700.00</bdi> ج.م</span><span lang="en">EGP 1,700.00</span></span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-3"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></a>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">حريمي</span><span lang="en">Women</span></span>
+    <a class="name" href="product.html"><span lang="ar">عباية كتان</span><span lang="en">Linen abaya</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.2 / 5">★★★★<span class="stars-off">★</span></span> <span class="num">4.2</span> <span class="num">(15)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>990.00</bdi> ج.م</span><span lang="en">EGP 990.00</span></span></div>
+  </div>
+</article>
+<article class="p-card soldout">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-5"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 11h18v7"/><path d="M3 15h18"/><path d="M7 11V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div></a><div class="tags"><span class="badge b-mute plain"><span lang="ar">نفدت الكمية</span><span lang="en">Sold out</span></span></div></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></span>
+    <a class="name" href="product.html"><span lang="ar">طقم فوط حمّام</span><span lang="en">Bath towel set</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.7 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.7</span> <span class="num">(44)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>540.00</bdi> ج.م</span><span lang="en">EGP 540.00</span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-1"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m9 6.5.6-4h4.8l.6 4M9 17.5l.6 4h4.8l.6-4"/></svg></div></a>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span></span>
+    <a class="name" href="product.html"><span lang="ar">ساعة كلاسيك جلد</span><span lang="en">Classic leather watch</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.5 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.5</span> <span class="num">(27)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>1,890.00</bdi> ج.م</span><span lang="en">EGP 1,890.00</span></span></div>
+  </div>
+</article>
+
+      </div>
+    </section>
+
+    <section class="reward-band" aria-label="Rewards">
+      <div class="r"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><div><h3><span lang="ar">اكسب نقطة على كل 10 ج.م</span><span lang="en">Earn 1 point for every EGP 10</span></h3><p><span lang="ar">كل 100 نقطة = 10 ج.م رصيد في المتجر، تُضاف بعد استلام طلبك.</span><span lang="en">Every 100 points = EGP 10 store credit, added once your order is delivered.</span></p></div></div>
+      <div class="r"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><div><h3><span lang="ar">ادعُ صديقًا: 50 ج.م لكل منكما</span><span lang="en">Invite a friend: EGP 50 each</span></h3><p><span lang="ar">خصم 50 ج.م على أول طلب لصديقك، و50 ج.م رصيد لك عند تسليمه.</span><span lang="en">EGP 50 off your friend's first order, EGP 50 credit for you once it's delivered.</span></p></div></div>
+      <a class="btn btn-shop btn-lg" href="account.html#rewards"><span lang="ar">ابدأ الآن</span><span lang="en">Get started</span></a>
+    </section>
+
+    <section class="sf-section" aria-labelledby="top-h">
+      <div class="sf-head"><div><span class="sf-eyebrow"><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg> <span lang="ar">الأعلى تقييمًا</span><span lang="en">Highest rated</span></span><h2 id="top-h"><span lang="ar">اختيارات عملائنا</span><span lang="en">Our customers' favourites</span></h2></div><a class="sf-link" href="catalog.html"><span lang="ar">عرض الكل</span><span lang="en">View all</span></a></div>
+      <div class="sf-hscroll"><article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-1"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div></a><div class="tags"><span class="badge sale"><bdi>-15%</bdi></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span></span>
+    <a class="name" href="product.html"><span lang="ar">حقيبة جلد طبيعي</span><span lang="en">Leather tote bag</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.9 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.9</span> <span class="num">(9)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>1,450.00</bdi> ج.م</span><span lang="en">EGP 1,450.00</span></span><span class="was"><span class="money"><span lang="ar"><bdi>1,700.00</bdi> ج.م</span><span lang="en">EGP 1,700.00</span></span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-5"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></a><div class="tags"><span class="badge new"><span lang="ar">الأكثر مبيعًا</span><span lang="en">Best seller</span></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">رجالي</span><span lang="en">Men</span></span>
+    <a class="name" href="product.html"><span lang="ar">تيشيرت قطن مصري</span><span lang="en">Egyptian cotton tee</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.8 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.8</span> <span class="num">(112)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>320.00</bdi> ج.م</span><span lang="en">EGP 320.00</span></span></div>
+  </div>
+</article>
+<article class="p-card soldout">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-5"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 11h18v7"/><path d="M3 15h18"/><path d="M7 11V9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div></a><div class="tags"><span class="badge b-mute plain"><span lang="ar">نفدت الكمية</span><span lang="en">Sold out</span></span></div></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></span>
+    <a class="name" href="product.html"><span lang="ar">طقم فوط حمّام</span><span lang="en">Bath towel set</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.7 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.7</span> <span class="num">(44)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>540.00</bdi> ج.م</span><span lang="en">EGP 540.00</span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-2"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.5 1.2l1 3a1 1 0 0 0 1.1.6L7 11v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l1.8.4a1 1 0 0 0 1.1-.6l1-3a1 1 0 0 0-.5-1.2Z"/></svg></div></a><div class="tags"><span class="badge sale"><bdi>-24%</bdi></span></div>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">رجالي</span><span lang="en">Men</span></span>
+    <a class="name" href="product.html"><span lang="ar">قميص كتان رجالي</span><span lang="en">Men's linen shirt</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.6 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.6</span> <span class="num">(38)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>650.00</bdi> ج.م</span><span lang="en">EGP 650.00</span></span><span class="was"><span class="money"><span lang="ar"><bdi>850.00</bdi> ج.م</span><span lang="en">EGP 850.00</span></span></span></div>
+  </div>
+</article>
+<article class="p-card">
+  <div class="img"><a class="cover" href="product.html" tabindex="-1" aria-hidden="true"><div class="ph ph-1"><svg class="ph-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m9 6.5.6-4h4.8l.6 4M9 17.5l.6 4h4.8l.6-4"/></svg></div></a>
+    <button class="quick" type="button" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="body">
+    <span class="cat"><span lang="ar">إكسسوارات</span><span lang="en">Accessories</span></span>
+    <a class="name" href="product.html"><span lang="ar">ساعة كلاسيك جلد</span><span lang="en">Classic leather watch</span></a>
+    <div class="rate"><span class="stars" role="img" aria-label="4.5 / 5">★★★★★<span class="stars-off"></span></span> <span class="num">4.5</span> <span class="num">(27)</span></div>
+    <div class="price"><span class="money"><span lang="ar"><bdi>1,890.00</bdi> ج.م</span><span lang="en">EGP 1,890.00</span></span></div>
+  </div>
+</article>
+</div>
+    </section>
+
+    <div class="sf-state"><span class="tag"><span lang="ar">حالة: جارٍ التحميل</span><span lang="en">State: loading</span></span></div>
+    <div class="product-grid" aria-busy="true" aria-label="Loading">
+      <div class="sk-card"><div class="skeleton img"></div><div class="pad"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:50%;height:18px"></div></div></div>
+      <div class="sk-card"><div class="skeleton img"></div><div class="pad"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:50%;height:18px"></div></div></div>
+      <div class="sk-card"><div class="skeleton img"></div><div class="pad"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:50%;height:18px"></div></div></div>
+      <div class="sk-card"><div class="skeleton img"></div><div class="pad"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:50%;height:18px"></div></div></div>
+    </div>
+
+    <div class="sf-state"><span class="tag"><span lang="ar">معاينة: لون المتجر من القالب</span><span lang="en">Preview: store colour from the theme</span></span></div>
+    <div class="theme-demo" role="group" aria-label="Theme colour">
+      <span><span lang="ar">لون المتجر يأتي من القالب (brand.color_primary). جرّب:</span><span lang="en">The store colour comes from the theme (brand.color_primary). Try:</span></span>
+      <button type="button" aria-pressed="true" style="background:var(--brand-600)" data-c="" aria-label="Nile teal"></button>
+      <button type="button" aria-pressed="false" style="background:#B4532A" data-c="#B4532A" aria-label="Terracotta"></button>
+      <button type="button" aria-pressed="false" style="background:#6D4AC9" data-c="#6D4AC9" aria-label="Violet"></button>
+      <button type="button" aria-pressed="false" style="background:#1F5FAF" data-c="#1F5FAF" aria-label="Blue"></button>
+      <button type="button" aria-pressed="false" style="background:#B83260" data-c="#B83260" aria-label="Rose"></button>
+    </div>
+
+    <div class="api-wrap">
+      <div class="api-note">
+        <strong>API</strong>
+        <ul>
+          <li><code>GET /storefront/store</code> <span lang="ar">أول استدعاء: الاسم، العملة، الشحن (شريط الشحن المجاني)، <code>loyalty</code> (شريط المكافآت، يختفي إن كان <code>null</code>)، <code>reviews.enabled</code> (النجوم)، <code>branding.powered_by</code>، <code>contact.whatsapp</code>، <code>holiday</code> و<code>accepting_orders</code> (انظر store-closed.html).</span><span lang="en">First call: name, currency, shipping (free-shipping bar), <code>loyalty</code> (rewards band, hidden when <code>null</code>), <code>reviews.enabled</code> (stars), <code>branding.powered_by</code>, <code>contact.whatsapp</code>, <code>holiday</code> and <code>accepting_orders</code> (see store-closed.html).</span></li>
+          <li><code>GET /storefront/theme</code> · <code>GET /storefront/render?type=index</code> <span lang="ar">— الأقسام ولون المتجر <code>brand.color_primary.value</code> ← <code>--shop-accent</code>، والشعار <code>brand.logo.url</code>.</span><span lang="en">— sections and the store colour <code>brand.color_primary.value</code> → <code>--shop-accent</code>, logo <code>brand.logo.url</code>.</span></li>
+          <li><code>GET /storefront/categories</code> (<code>products_count</code>) · <code>GET /storefront/products?sort=newest</code> · <code>?sort=top_rated</code> <span lang="ar">(يُخفى إن كانت التقييمات مغلقة).</span><span lang="en">(hidden when reviews are off).</span></li>
+          <li><span lang="ar">الترويسات: <code>X-Store</code>، <code>X-Device-Id</code> (يُولَّد مرة ويُحفظ)، <code>Accept-Language</code>. التقييم <code>count: 0</code> = «لا توجد تقييمات بعد»؛ <code>rating: null</code> = لا نجوم إطلاقًا.</span><span lang="en">Headers: <code>X-Store</code>, <code>X-Device-Id</code> (generated once, kept), <code>Accept-Language</code>. <code>count: 0</code> = “No reviews yet”; <code>rating: null</code> = draw no stars at all.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="shop-footer">
+  <div class="sf-wrap">
+    <div class="sf-foot">
+      <div>
+        <a class="sf-brand" href="home.html" style="color:#fff"><span class="sf-mark" aria-hidden="true">ن</span><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></strong></a>
+        <p style="margin-top:12px"><span lang="ar">ملابس ومفروشات قطن مصري، مصنوعة في مصر ومُسلَّمة لباب بيتك.</span><span lang="en">Egyptian-cotton clothing and home textiles, made in Egypt and delivered to your door.</span></p>
+        <div class="pay"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg> <span lang="ar">الدفع عند الاستلام</span><span lang="en">Cash on delivery</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg> <span lang="ar">رصيد المتجر</span><span lang="en">Store credit</span></span></div>
+      </div>
+      <div>
+        <h4><span lang="ar">تسوّق</span><span lang="en">Shop</span></h4>
+        <a href="catalog.html"><span lang="ar">رجالي</span><span lang="en">Men</span></a><a href="catalog.html"><span lang="ar">حريمي</span><span lang="en">Women</span></a><a href="catalog.html"><span lang="ar">المنزل</span><span lang="en">Home &amp; living</span></a><a href="catalog.html"><span lang="ar">وصل حديثًا</span><span lang="en">New in</span></a>
+      </div>
+      <div>
+        <h4><span lang="ar">طلبك</span><span lang="en">Your order</span></h4>
+        <a href="track.html"><span lang="ar">تتبع طلبك</span><span lang="en">Track your order</span></a><a href="account.html"><span lang="ar">حسابي وطلباتي</span><span lang="en">My account &amp; orders</span></a><a href="account.html#rewards"><span lang="ar">نقاطي ورصيدي</span><span lang="en">My points &amp; credit</span></a><a href="#"><span lang="ar">سياسة الاسترجاع</span><span lang="en">Returns policy</span></a>
+      </div>
+      <div>
+        <h4><span lang="ar">تواصل معنا</span><span lang="en">Contact us</span></h4>
+        <p><bdi dir="ltr">+20 100 555 0142</bdi></p>
+        <p><span lang="ar">واتساب من 10 ص إلى 10 م</span><span lang="en">WhatsApp 10 am – 10 pm</span></p>
+        <p><span lang="ar">القاهرة، مصر</span><span lang="en">Cairo, Egypt</span></p>
+      </div>
+    </div>
+    <div class="sf-legal">
+      <span>© 2026 <span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></span>
+      <span class="sf-powered"><svg class="ann-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></svg> <span lang="ar">مدعوم من سوقلي</span><span lang="en">Powered by Souqly</span></span>
+    </div>
+  </div>
+</footer>
+
+<nav class="sf-tabbar" aria-label="Shop">
+  <a href="home.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><span lang="ar">الرئيسية</span><span lang="en">Home</span></a>
+  <a href="catalog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span lang="ar">الأقسام</span><span lang="en">Shop</span></a>
+  <a href="cart.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="dot">3</span><span lang="ar">السلة</span><span lang="en">Cart</span></a>
+  <a href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span lang="ar">حسابي</span><span lang="en">Account</span></a>
+</nav>
+<a class="sf-wa" href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12Z"/></svg></a>
+
+</div>
+<script>
+document.querySelectorAll('.theme-demo button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var shop = document.getElementById('shop');
+    if (b.dataset.c) shop.style.setProperty('--shop-accent', b.dataset.c); else shop.style.removeProperty('--shop-accent');
+    document.querySelectorAll('.theme-demo button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+  });
+});
+</script>
+</body>
+</html>

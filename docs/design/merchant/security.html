@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأمان · Souqly — Security</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<script>/* localised attributes: data-l10n names the attribute, data-l10n-ar / -en hold its two values */
+(function(){function f(){var l=document.documentElement.lang==='en'?'en':'ar';var n=document.querySelectorAll('[data-l10n]');for(var i=0;i<n.length;i++){n[i].setAttribute(n[i].getAttribute('data-l10n'),n[i].getAttribute('data-l10n-'+l));}}
+document.addEventListener('DOMContentLoaded',function(){f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});})();</script>
+<style>
+/* merchant shell extras (proposed for souqly.css) */
+:where(.content, .topbar) svg:where(:not(.chart)) { width: 18px; height: 18px; flex: none; }
+.kpi .label svg { width: 16px; height: 16px; }
+.thumb.ph { width: 44px; height: 44px; }
+.topbar .search { flex: 3; }
+.topbar .search .input { background: var(--surface); }
+.topbar .search .addon { background: var(--surface); }
+.topbar .search .addon svg { width: 16px; height: 16px; }
+.tb-user { display: flex; align-items: center; gap: 10px; color: var(--ink); padding: 4px 8px 4px 4px; border-radius: 12px; text-decoration: none !important; }
+.tb-user:hover { background: var(--surface-sunk); }
+.tb-who { display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
+.tb-who small { color: var(--muted); font-size: 12px; }
+.icon-btn { position: relative; }
+.icon-btn .dot { position: absolute; top: 8px; inset-inline-end: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad-ink); box-shadow: 0 0 0 2px var(--surface); }
+.check { accent-color: var(--brand-600); width: 18px; height: 18px; flex: none; margin: 0; }
+.state-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.state-tag::before { content: ""; width: 14px; height: 2px; background: var(--line-strong); border-radius: 2px; }
+.section-title { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.section-title h2 { font-size: 17px; }
+.section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.toolbar .input-group { flex: 1; min-width: 200px; max-width: 360px; }
+.radio-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.radio-card .dotr { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; margin-top: 2px; }
+.radio-card.on { border-color: var(--brand-600); background: var(--brand-50); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 16%, transparent); }
+.radio-card.on .dotr { border: 5px solid var(--brand-600); background: var(--surface); }
+.radio-card.locked { opacity: .65; cursor: not-allowed; }
+.mock-stage { position: relative; border-radius: var(--radius-xl); background: color-mix(in srgb, var(--side-bg) 62%, transparent); padding: 40px 16px; display: grid; place-items: center; overflow: hidden; }
+.mock-stage .modal { position: relative; }
+.lock-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); padding: 2px 10px; border-radius: 999px; }
+.lock-note svg { width: 13px; height: 13px; }
+:root[data-theme="dark"] .lock-note { color: var(--accent); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--surface-sunk); color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.cell-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cell-main .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.cell-main .t small { color: var(--muted); font-size: 12px; }
+.thumb.ph { font-size: 14px; border-radius: 10px; color: rgba(255,255,255,.9); }
+.mini-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.mini-stat .v { font: 700 20px/1.2 var(--font-num); }
+.mini-stat .l { font-size: 12px; color: var(--muted); }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.icon-btn.sm { width: 32px; height: 32px; border-radius: 8px; }
+.icon-btn.sm svg { width: 16px; height: 16px; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.stepper button { width: 34px; height: 34px; border: 0; background: var(--surface-sunk); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.stepper button svg { width: 14px; height: 14px; }
+.stepper output { min-width: 40px; text-align: center; font: 600 14px var(--font-num); }
+.callout-big { font: 700 30px/1.1 var(--font-num); letter-spacing: -.02em; }
+.hint-row { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.hint-row svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.banner-slim { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-radius: var(--radius); font-size: 14px; }
+.banner-slim svg { width: 18px; height: 18px; flex: none; }
+.banner-slim .spacer { flex: 1; }
+.dropzone { border: 2px dashed var(--line-strong); border-radius: var(--radius-l); padding: 28px 16px; text-align: center; color: var(--muted); background: var(--surface-2); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dropzone .art { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-600); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+.setting-row { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.setting-row:last-child { border-bottom: 0; }
+.setting-row .txt { display: flex; flex-direction: column; gap: 2px; max-width: 560px; }
+.setting-row .txt small { color: var(--muted); font-size: 13px; }
+.bilingual-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lang-pill { font: 700 10px var(--font-num); letter-spacing: .05em; padding: 2px 6px; border-radius: 5px; background: var(--surface-sunk); color: var(--muted); }
+.money-neg { color: var(--bad-ink); } .money-pos { color: var(--ok-ink); }
+.strike { text-decoration: line-through; color: var(--muted); }
+@media (max-width: 860px) { .form-grid, .bilingual-pair { grid-template-columns: 1fr; } .side > nav.stack { flex-direction: row; gap: 8px !important; } .side .brand { padding: 0 4px; } }
+.split > *, .grid > * { min-width: 0; }
+.api-note code { display: inline; overflow-wrap: anywhere; }
+.api-note li { overflow-wrap: anywhere; }
+.money, .content time { white-space: nowrap; }
+span.num, strong.num, .side .num { direction: ltr; unicode-bidi: isolate; }
+.sel-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: start; cursor: pointer; }
+.sel-btn svg { width: 16px !important; height: 16px !important; color: var(--muted); }
+div.textarea { min-height: 80px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .tb-who, .tb-kbd, .tb-hide { display: none !important; }
+  .topbar { gap: 8px; }
+  .tb-user { padding: 0; }
+  .page-head > .row { width: 100%; }
+  .card-head { flex-wrap: wrap; }
+  .setting-row { flex-direction: column; }
+  .kpi .value { font-size: 24px; }
+}
+
+.plan-hero { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 0; overflow: hidden; }
+.plan-hero .a { padding: 22px 24px; color: #E8F5F2; background: radial-gradient(120% 140% at 100% 0%, #2FA392 0%, #0B5D57 48%, #062F2C 100%); }
+.plan-hero .a h2 { color: #fff; font-size: 24px; }
+.plan-hero .a .muted-on { color: #BFE3DC; font-size: 13px; }
+.plan-hero .b { padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+.use-row { display: grid; grid-template-columns: 170px minmax(0,1fr) 90px; gap: 14px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.use-row:last-child { border-bottom: 0; }
+.use-row .num { text-align: end; }
+.pay-box { padding: 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px dashed var(--line-strong); }
+.keep-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 860px) { .plan-hero { grid-template-columns: 1fr; } .use-row { grid-template-columns: 1fr 70px; } .use-row .progress { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+</head>
+<body data-depth="1">
+<div class="app">
+<aside class="side" aria-label="القائمة الرئيسية" data-l10n="aria-label" data-l10n-ar="القائمة الرئيسية" data-l10n-en="Main menu">
+<a class="brand" href="dashboard.html" style="text-decoration:none"><span class="logo" aria-hidden="true">ن</span><span class="store"><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></strong><span dir="ltr">nile.souqly.app</span></span></a>
+<nav class="stack" style="gap:6px" aria-label="أقسام اللوحة" data-l10n="aria-label" data-l10n-ar="أقسام اللوحة" data-l10n-en="Dashboard sections">
+<div class="nav-group"><div class="nav-label"><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></div>
+<a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span><span lang="ar">الرئيسية</span><span lang="en">Home</span></span></a>
+<a class="nav-item" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span><span lang="ar">التقارير</span><span lang="en">Reports</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">المبيعات</span><span lang="en">Sales</span></div>
+<a class="nav-item" href="orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1 14H6L5 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span><span lang="ar">الطلبات</span><span lang="en">Orders</span></span><span class="count">12</span></a>
+<a class="nav-item" href="returns.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span><span lang="ar">المرتجعات والاستبدال</span><span lang="en">Returns & exchanges</span></span></a>
+<a class="nav-item" href="customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span><span lang="ar">العملاء</span><span lang="en">Customers</span></span></a>
+<a class="nav-item" href="privacy-requests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><span lang="ar">طلبات الخصوصية</span><span lang="en">Privacy requests</span></span><span class="count">2</span></a>
+<a class="nav-item" href="reviews.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span><span lang="ar">التقييمات</span><span lang="en">Reviews</span></span><span class="count">4</span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">التسويق</span><span lang="en">Marketing</span></div>
+<a class="nav-item" href="coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3v2Z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><span><span lang="ar">الكوبونات</span><span lang="en">Coupons</span></span></a>
+<a class="nav-item" href="loyalty.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8S10.5 3.5 8 4.5 9 8 12 8Zm0 0s1.5-4.5 4-3.5S15 8 12 8Z"/></svg><span><span lang="ar">النقاط والرصيد</span><span lang="en">Points & credit</span></span></a>
+<a class="nav-item" href="referrals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span><span lang="ar">ادعُ صديقًا</span><span lang="en">Referrals</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">الكتالوج</span><span lang="en">Catalog</span></div>
+<a class="nav-item" href="products.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg><span><span lang="ar">المنتجات</span><span lang="en">Products</span></span></a>
+<a class="nav-item" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg><span><span lang="ar">الأقسام</span><span lang="en">Categories</span></span></a>
+<a class="nav-item" href="custom-fields.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><span lang="ar">الحقول المخصصة</span><span lang="en">Custom fields</span></span></a>
+<a class="nav-item" href="media.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span><span lang="ar">مكتبة الوسائط</span><span lang="en">Media library</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">المتجر الإلكتروني</span><span lang="en">Online store</span></div>
+<a class="nav-item" href="themes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.6-9-7.6Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span><span lang="ar">الثيمات</span><span lang="en">Themes</span></span></a>
+<a class="nav-item" href="theme-editor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5 19.5 9.5 11 18l-5-5 8.5-8.5Z"/><path d="M6 13c-2 0-3 1.5-3 3.5S2 20 2 20s3.5 0 5.5-1 2.5-2 2.5-3"/></svg><span><span lang="ar">محرر الثيم</span><span lang="en">Theme editor</span></span></a>
+<a class="nav-item" href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span><span lang="ar">الصفحات</span><span lang="en">Pages</span></span></a>
+<a class="nav-item" href="page-templates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><span><span lang="ar">قوالب الصفحات</span><span lang="en">Page templates</span></span></a>
+<a class="nav-item" href="preview-links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span><span lang="ar">روابط المعاينة</span><span lang="en">Preview links</span></span></a>
+<a class="nav-item" href="storefront-notifications.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span><span lang="ar">تحديث الواجهة</span><span lang="en">Storefront refresh</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">الإدارة</span><span lang="en">Manage</span></div>
+<a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span><span lang="ar">الإعدادات</span><span lang="en">Settings</span></span></a>
+<a class="nav-item" href="staff.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20a5 5 0 0 1 10 0M1.5 19a3.5 3.5 0 0 1 4-3.4M22.5 19a3.5 3.5 0 0 0-4-3.4"/></svg><span><span lang="ar">الفريق والأدوار</span><span lang="en">Team & roles</span></span></a>
+<a class="nav-item" href="billing.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span><span lang="ar">الباقة والفواتير</span><span lang="en">Plan & billing</span></span></a>
+<a class="nav-item" href="activity.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span><span lang="ar">سجل العمليات</span><span lang="en">Activity log</span></span></a>
+<a class="nav-item" href="security.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg><span><span lang="ar">الأمان</span><span lang="en">Security</span></span></a>
+</div>
+</nav>
+<div class="plan-card"><div class="row between"><strong><span lang="ar">باقة النمو</span><span lang="en">Growth plan</span></strong><span class="badge b-ok plain" style="height:20px"><span lang="ar">تجربة</span><span lang="en">Trial</span></span></div><div style="margin:8px 0 6px"><span lang="ar">الطلبات في الدورة</span><span lang="en">Orders this cycle</span> <span class="num" style="color:#fff">312 / 500</span></div><div class="progress" style="background:rgba(255,255,255,.1)"><span style="width:62%"></span></div><div style="margin-top:8px"><span lang="ar">تنتهي التجربة</span><span lang="en">Trial ends</span> <time datetime="2026-12-01"><span lang="ar">1 ديسمبر 2026</span><span lang="en">1 Dec 2026</span></time> · <a href="billing.html" style="color:var(--brand-200)"><span lang="ar">رقِّ باقتك</span><span lang="en">Upgrade</span></a></div></div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div class="search"><label class="sr-only" for="q"><span lang="ar">بحث</span><span lang="en">Search</span></label>
+<div class="input-group"><span class="addon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input class="input" id="q" type="search" placeholder="ابحث عن طلب أو عميل أو منتج…" data-l10n="placeholder" data-l10n-ar="ابحث عن طلب أو عميل أو منتج…" data-l10n-en="Search orders, customers, products…"><span class="addon tb-kbd"><span class="kbd" dir="ltr">Ctrl K</span></span></div></div>
+<span class="spacer"></span>
+<a class="btn btn-ghost btn-sm tb-hide" href="../storefront/home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg><span lang="ar">عرض المتجر</span><span lang="en">View store</span></a>
+<button class="btn btn-secondary btn-sm" type="button" onclick="var b=document.getElementById('dz-lang');if(b)b.click()" aria-label="تغيير اللغة" data-l10n="aria-label" data-l10n-ar="تغيير اللغة" data-l10n-en="Change language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="tb-hide"><span lang="ar">English</span><span lang="en">العربية</span></span></button>
+<button class="icon-btn" type="button" aria-label="الإشعارات (3 جديدة)" data-l10n="aria-label" data-l10n-ar="الإشعارات (3 جديدة)" data-l10n-en="Notifications (3 new)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+<a class="tb-user" href="security.html"><span class="avatar"><span lang="ar">م</span><span lang="en">M</span></span><span class="tb-who"><strong><span lang="ar">محمد عادل</span><span lang="en">Mohamed Adel</span></strong><small><span lang="ar">صاحب المتجر</span><span lang="en">Store owner</span></small></span></a>
+</header>
+<main class="content" id="main">
+<div class="page-head"><div><h1><span lang="ar">الأمان</span><span lang="en">Security</span></h1><p class="sub"><span lang="ar">حسابك: كلمة المرور والدخول بخطوتين والجلسات.</span><span lang="en">Your account: password, two-step sign-in and sessions.</span></p></div><div class="row"></div></div>
+<div class="grid cols-2">
+<section class="card"><div class="card-head"><h3><span lang="ar">حسابي</span><span lang="en">My account</span></h3></div><div class="card-pad stack l">
+ <div class="form-grid"><label class="field"><span class="label"><span lang="ar">الاسم</span><span lang="en">Name</span></span><input class="input" value="محمد عادل" data-l10n="value" data-l10n-ar="محمد عادل" data-l10n-en="Mohamed Adel"></label><label class="field"><span class="label"><span lang="ar">الهاتف</span><span lang="en">Phone</span></span><input class="input" dir="ltr" value="+20 100 123 4567"></label>
+ <label class="field"><span class="label"><span lang="ar">البريد الإلكتروني</span><span lang="en">Email</span></span><input class="input" dir="ltr" value="mohamed@nile.store" disabled><span class="hint" style="color:var(--ok-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <span lang="ar">مؤكَّد</span><span lang="en">Verified</span></span></label><div class="field"><span class="label"><span lang="ar">لغة الحساب</span><span lang="en">Account language</span></span><div class="seg"><button aria-pressed="true">العربية</button><button aria-pressed="false">English</button></div><span class="hint"><span lang="ar">لرسائلك ورسائل البريد</span><span lang="en">For your messages and emails</span></span></div></div>
+ <button class="btn btn-primary" style="align-self:flex-start"><span lang="ar">حفظ</span><span lang="en">Save</span></button></div></section>
+<section class="card"><div class="card-head"><h3><span lang="ar">تغيير كلمة المرور</span><span lang="en">Change password</span></h3></div><div class="card-pad stack l">
+ <label class="field"><span class="label"><span lang="ar">كلمة المرور الحالية</span><span lang="en">Current password</span></span><input class="input" type="password" value="xxxxxxxx"></label>
+ <label class="field"><span class="label"><span lang="ar">كلمة المرور الجديدة</span><span lang="en">New password</span></span><input class="input invalid" type="password" value="xxxxx" aria-describedby="pw"><span class="error" id="pw"><span lang="ar">8 أحرف على الأقل، تجمع بين الحروف والأرقام.</span><span lang="en">At least 8 characters, with letters and numbers.</span></span></label>
+ <div class="hint-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></svg><span lang="ar">يسجّل خروجك من الأجهزة الأخرى.</span><span lang="en">Signs you out of your other devices.</span></div><button class="btn btn-primary" style="align-self:flex-start"><span lang="ar">تغيير كلمة المرور</span><span lang="en">Change password</span></button></div></section>
+</div>
+
+<section class="card"><div class="card-head"><div><h3><span lang="ar">الدخول بخطوتين</span><span lang="en">Two-step sign-in</span></h3><p class="small muted"><span lang="ar">رمز من 6 أرقام من تطبيق المصادقة بعد كلمة المرور.</span><span lang="en">A 6-digit code from an authenticator app after your password.</span></p></div><span class="badge b-ok" title="active"><span lang="ar">مفعّل</span><span lang="en">On</span></span></div>
+ <div class="setting-row"><div class="txt"><strong><span lang="ar">مفعّل منذ <time datetime="2026-09-14"><span lang="ar">14 سبتمبر 2026</span><span lang="en">14 Sep 2026</span></time></span><span lang="en">On since <time datetime="2026-09-14"><span lang="ar">14 سبتمبر 2026</span><span lang="en">14 Sep 2026</span></time></span></strong><small class="row" style="gap:6px"><span class="badge b-warn plain"><span lang="ar">متبقٍ 2 من رموز الاسترداد</span><span lang="en">2 recovery codes left</span></span><span lang="ar">أنشئ رموزًا جديدة قريبًا.</span><span lang="en">Make new ones soon.</span></small></div><div class="row"><button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg><span lang="ar">رموز استرداد جديدة</span><span lang="en">New recovery codes</span></button><button class="btn btn-danger"><span lang="ar">إيقاف الدخول بخطوتين</span><span lang="en">Turn off two-step</span></button></div></div></section>
+
+<div class="grid cols-2">
+ <div><div class="state-tag"><span lang="ar">التفعيل: امسح الرمز</span><span lang="en">Setup: scan the code</span></div><section class="card card-pad stack l"><div class="row" style="gap:18px;align-items:flex-start"><div style="width:140px;height:140px;border-radius:14px;background:repeating-conic-gradient(var(--ink) 0 25%, var(--surface) 0 50%) 0 0/14px 14px;border:8px solid var(--surface);box-shadow:0 0 0 1px var(--line)" role="img" aria-label="رمز QR" data-l10n="aria-label" data-l10n-ar="رمز QR" data-l10n-en="QR code"></div>
+ <div class="stack" style="flex:1;min-width:180px"><p class="small"><span lang="ar">امسح الرمز بتطبيق Google Authenticator أو ما يماثله، أو اكتب المفتاح يدويًا:</span><span lang="en">Scan with Google Authenticator or similar, or type the key by hand:</span></p><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk)">JBSW Y3DP EHPK 3PXP</code></div></div>
+ <div class="field"><span class="label"><span lang="ar">اكتب الرمز الظاهر في التطبيق</span><span lang="en">Type the code shown in the app</span></span><div class="otp" style="direction:ltr"><input class="input" value="4" maxlength="1" aria-label="digit"><input class="input" value="8" maxlength="1" aria-label="digit"><input class="input" value="2" maxlength="1" aria-label="digit"><input class="input" maxlength="1" aria-label="digit"><input class="input" maxlength="1" aria-label="digit"><input class="input" maxlength="1" aria-label="digit"></div></div>
+ <button class="btn btn-primary" style="align-self:flex-start"><span lang="ar">تفعيل</span><span lang="en">Turn on</span></button></section></div>
+ <div><div class="state-tag"><span lang="ar">رموز الاسترداد — تُعرض مرة واحدة</span><span lang="en">Recovery codes — shown once</span></div><section class="card card-pad stack l"><div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h0"/></svg><div><span lang="ar">لن تراها مرة أخرى. كل رمز يعمل مرة واحدة.</span><span lang="en">You won't see them again. Each code works once.</span></div></div>
+ <div class="grid cols-2" style="gap:8px"><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">k7d2a-91fxq</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">p3m8z-27wbe</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">r6t4n-55cuy</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">x9h1c-08dlk</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">b2v7q-63snj</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">f5w0e-14gma</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">j8u3r-79tpx</code><code class="mono" dir="ltr" style="padding:8px;border-radius:8px;background:var(--surface-sunk);text-align:center">n1y6k-42hzo</code></div>
+ <div class="row"><button class="btn btn-secondary btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span lang="ar">نسخ</span><span lang="en">Copy</span></button><button class="btn btn-secondary btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span lang="ar">تنزيل</span><span lang="en">Download</span></button></div>
+ <label class="row"><input class="check" type="checkbox"><span lang="ar">حفظتها في مكان آمن</span><span lang="en">I've saved them</span></label><button class="btn btn-primary" disabled><span lang="ar">تم</span><span lang="en">Done</span></button></section></div>
+</div>
+
+<div class="section-title"><h2><span lang="ar">إعداد الدخول بخطوتين خطوة بخطوة</span><span lang="en">Two-step setup, step by step</span></h2></div>
+<div class="row small muted" style="gap:8px"><span class="badge b-brand plain">1</span><span lang="ar">«فعّل» ← رمز QR والمفتاح</span><span lang="en">"Turn on" → QR and key</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> <span class="badge b-brand plain">2</span><span lang="ar">اكتب الرمز للتأكيد</span><span lang="en">Type a code to confirm</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> <span class="badge b-brand plain">3</span><span lang="ar">احفظ رموز الاسترداد (مرة واحدة)</span><span lang="en">Save recovery codes (once)</span></div>
+<div class="grid cols-2">
+ <div><div class="state-tag"><span lang="ar">إنشاء رموز استرداد جديدة</span><span lang="en">New recovery codes</span></div><div class="mock-stage" style="padding:24px 12px"><div class="modal" role="dialog" aria-modal="true" aria-label="رموز استرداد جديدة" data-l10n="aria-label" data-l10n-ar="رموز استرداد جديدة" data-l10n-en="New recovery codes"><div class="card-head"><h3><span lang="ar">رموز استرداد جديدة</span><span lang="en">New recovery codes</span></h3></div><div class="card-pad stack l">
+  <p class="small muted"><span lang="ar">ستتوقف الرموز القديمة فور إنشاء الجديدة.</span><span lang="en">The old codes stop working as soon as new ones are made.</span></p>
+  <label class="field"><span class="label"><span lang="ar">كلمة المرور</span><span lang="en">Password</span></span><input class="input" type="password" value="xxxxxxxx"></label>
+  <label class="field"><span class="label"><span lang="ar">رمز من التطبيق أو رمز استرداد</span><span lang="en">Code from the app, or a recovery code</span></span><input class="input mono" dir="ltr" value="507 913"></label></div>
+  <div class="card-foot"><button class="btn btn-ghost"><span lang="ar">إلغاء</span><span lang="en">Cancel</span></button><button class="btn btn-primary"><span lang="ar">إنشاء رموز جديدة</span><span lang="en">Make new codes</span></button></div></div></div></div>
+ <div><div class="state-tag"><span lang="ar">إيقاف الدخول بخطوتين</span><span lang="en">Turn off two-step</span></div><div class="mock-stage" style="padding:24px 12px"><div class="modal" role="dialog" aria-modal="true" aria-label="إيقاف الدخول بخطوتين" data-l10n="aria-label" data-l10n-ar="إيقاف الدخول بخطوتين" data-l10n-en="Turn off two-step"><div class="card-head"><h3><span lang="ar">إيقاف الدخول بخطوتين</span><span lang="en">Turn off two-step sign-in</span></h3></div><div class="card-pad stack l">
+  <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h0"/></svg><div><span lang="ar">سيصبح حسابك محميًا بكلمة المرور وحدها.</span><span lang="en">Your account will be protected by the password alone.</span></div></div>
+  <label class="field"><span class="label"><span lang="ar">كلمة المرور</span><span lang="en">Password</span></span><input class="input invalid" type="password" value="xxxxxx" aria-describedby="offpw"><span class="error" id="offpw"><span lang="ar">كلمة المرور غير صحيحة.</span><span lang="en">Incorrect password.</span></span></label>
+  <label class="field"><span class="label"><span lang="ar">رمز من التطبيق</span><span lang="en">Code from the app</span></span><input class="input mono" dir="ltr" value="128 446"><a class="small" href="#"><span lang="ar">استخدم رمز استرداد بدلًا منه</span><span lang="en">Use a recovery code instead</span></a></label></div>
+  <div class="card-foot"><button class="btn btn-ghost"><span lang="ar">إلغاء</span><span lang="en">Cancel</span></button><button class="btn btn-danger"><span lang="ar">إيقاف</span><span lang="en">Turn off</span></button></div></div></div></div>
+</div>
+<section class="card"><div class="card-head"><div><h3><span lang="ar">الجلسات</span><span lang="en">Sessions</span></h3><p class="small muted"><span lang="ar">مدة الجلسة 30 يومًا. يُجدَّد الرمز تلقائيًا قبل انتهائه.</span><span lang="en">Sessions last 30 days and refresh before they expire.</span></p></div><button class="btn btn-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span lang="ar">تسجيل الخروج من كل الأجهزة</span><span lang="en">Sign out everywhere</span></button></div>
+ <div class="setting-row"><div class="row"><span style="color:var(--brand-600)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div class="txt"><strong><span lang="ar">هذا الجهاز</span><span lang="en">This device</span></strong><small><span lang="ar">ينتهي <time datetime="2026-12-23"><span lang="ar">23 ديسمبر 2026</span><span lang="en">23 Dec 2026</span></time></span><span lang="en">Expires <time datetime="2026-12-23"><span lang="ar">23 ديسمبر 2026</span><span lang="en">23 Dec 2026</span></time></span></small></div></div><span class="badge b-ok"><span lang="ar">الحالية</span><span lang="en">Current</span></span></div>
+ <div class="card-pad"><p class="small muted"><span lang="ar">لا توجد قائمة بالجلسات الأخرى في الواجهة البرمجية؛ المتاح: تسجيل الخروج من هذا الجهاز أو من الكل.</span><span lang="en">The API has no list of other sessions; available: sign out here or everywhere.</span></p></div></section>
+
+<div class="section-title"><h2><span lang="ar">الحالات الخاصة</span><span lang="en">Edge states</span></h2></div>
+<div class="grid cols-3">
+ <div><div class="state-tag"><span lang="ar">422 — رمز خاطئ</span><span lang="en">422 — wrong code</span></div><div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h0"/></svg><div><span lang="ar">الرمز غير صحيح. تأكد من ضبط ساعة هاتفك وجرّب أحدث رمز.</span><span lang="en">The code isn't right. Check your phone's clock and try the newest code.</span></div></div></div>
+ <div><div class="state-tag"><span lang="ar">422 — كلمة مرور خاطئة</span><span lang="en">422 — wrong password</span></div><label class="field"><span class="label"><span lang="ar">كلمة المرور</span><span lang="en">Password</span></span><input class="input invalid" type="password" value="xxxxxx" aria-describedby="wp"><span class="error" id="wp"><span lang="ar">كلمة المرور غير صحيحة.</span><span lang="en">Incorrect password.</span></span></label></div>
+ <div><div class="state-tag"><span lang="ar">409 — الإعداد غير مبدوء</span><span lang="en">409 — two_factor_not_pending</span></div><div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><div><span lang="ar">ابدأ الإعداد من جديد: لا يوجد إعداد بانتظار التأكيد.</span><span lang="en">Start setup again: nothing is waiting for confirmation.</span></div></div></div>
+ <div><div class="state-tag"><span lang="ar">الخطوتان غير مفعّلتين</span><span lang="en">Two-step off</span></div><div class="card card-pad row between"><span class="badge b-mute" title="disabled"><span lang="ar">غير مفعّل</span><span lang="en">Off</span></span><button class="btn btn-primary btn-sm"><span lang="ar">فعّل الدخول بخطوتين</span><span lang="en">Turn on two-step</span></button></div></div>
+</div>
+<aside class="api-note"><strong>API</strong><ul><li><code>GET · PATCH /auth/me</code> <span lang="ar">(name، phone، locale؛ two_factor)</span><span lang="en">(name, phone, locale; two_factor)</span> · <code>POST /auth/change-password</code></li><li><code>POST /auth/2fa/setup</code> → <code>confirm {code}</code> → recovery_codes · <code>POST /auth/2fa/disable</code> · <code>/auth/2fa/recovery-codes {password, code}</code></li><li><code>POST /auth/logout</code> · <code>/auth/logout-all</code> · <code>/auth/refresh</code> — <span lang="ar">لا يوجد مسار لقائمة الجلسات</span><span lang="en">no endpoint lists sessions</span></li></ul></aside>
+</main>
+</div>
+</div>
+</body>
+</html>

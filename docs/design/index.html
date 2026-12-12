@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوقلي — تصميم الواجهات · Souqly — Interface design</title>
+<link rel="stylesheet" href="assets/souqly.css">
+<script src="assets/souqly.js"></script>
+<style>
+.idx-hero{border-radius:var(--radius-xl);padding:40px;color:#E8F5F2;background:radial-gradient(120% 120% at 100% 0%,#2FA392 0%,#0B5D57 45%,#062F2C 100%);display:flex;flex-direction:column;gap:12px}
+.idx-hero h1{font-size:32px;color:#fff}
+.idx-hero p{max-width:720px;color:#CFE9E4}
+.idx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.idx{padding:14px 16px;display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none!important;transition:box-shadow .15s,transform .15s}
+.idx:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.idx .t{font-weight:600}
+.idx code{color:var(--muted);font-size:12px;direction:ltr;text-align:start}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:32px}
+</style>
+</head>
+<body data-depth="0">
+<main class="wrap">
+<header class="idx-hero">
+<div class="row"><div class="logo">س</div><span class="badge plain" style="background:rgba(255,255,255,.14);color:#fff"><span lang="ar">نظام التصميم</span><span lang="en">Design system</span></span></div>
+<h1><span lang="ar">تصميم واجهات سوقلي</span><span lang="en">Souqly interface design</span></h1>
+<p><span lang="ar">69 شاشة لكل ميزة في الواجهة الخلفية، بالعربية والإنجليزية، فاتحة وداكنة، وكل شاشة تذكر الـ API الذي يغذيها والحالات الخاصة. استعمل الزر في الركن لتبديل اللغة والوضع.</span><span lang="en">69 screens covering every backend feature, in Arabic and English, light and dark; each screen names the API that feeds it and its edge states. Use the corner button to switch language and theme.</span></p>
+<p class="small"><span lang="ar">الملفات المشتركة: assets/souqly.css و assets/souqly.js · آخر تحديث 23 نوفمبر 2026</span><span lang="en">Shared files: assets/souqly.css and assets/souqly.js · last updated 23 November 2026</span></p>
+</header>
+<section class="stack l"><div class="row between"><div><h2><span lang="ar">لوحة التاجر</span><span lang="en">Merchant dashboard</span></h2><p class="muted"><span lang="ar">كل ما يديره التاجر: الطلبات والكتالوج والعملاء والتسويق والثيمات والفوترة والأمان.</span><span lang="en">Everything a merchant runs: orders, catalogue, customers, marketing, themes, billing and security.</span></p></div><span class="badge b-brand plain num">31</span></div><div class="idx-grid">
+<a class="card idx" href="merchant/activity.html"><span class="t"><span lang="ar">سجل العمليات</span><span lang="en">Activity log</span></span><code>merchant/activity.html</code></a>
+<a class="card idx" href="merchant/billing.html"><span class="t"><span lang="ar">الباقة والفواتير</span><span lang="en">Plan &amp; billing</span></span><code>merchant/billing.html</code></a>
+<a class="card idx" href="merchant/categories.html"><span class="t"><span lang="ar">الأقسام</span><span lang="en">Categories</span></span><code>merchant/categories.html</code></a>
+<a class="card idx" href="merchant/close-store.html"><span class="t"><span lang="ar">إغلاق المتجر</span><span lang="en">Close store</span></span><code>merchant/close-store.html</code></a>
+<a class="card idx" href="merchant/coupons.html"><span class="t"><span lang="ar">الكوبونات</span><span lang="en">Coupons</span></span><code>merchant/coupons.html</code></a>
+<a class="card idx" href="merchant/custom-fields.html"><span class="t"><span lang="ar">الحقول المخصصة</span><span lang="en">Custom fields</span></span><code>merchant/custom-fields.html</code></a>
+<a class="card idx" href="merchant/customer.html"><span class="t"><span lang="ar">ملف العميل</span><span lang="en">Customer profile</span></span><code>merchant/customer.html</code></a>
+<a class="card idx" href="merchant/customers.html"><span class="t"><span lang="ar">العملاء</span><span lang="en">Customers</span></span><code>merchant/customers.html</code></a>
+<a class="card idx" href="merchant/dashboard.html"><span class="t"><span lang="ar">الرئيسية</span><span lang="en">Home</span></span><code>merchant/dashboard.html</code></a>
+<a class="card idx" href="merchant/invoice.html"><span class="t"><span lang="ar">فاتورة INV-000058</span><span lang="en">Invoice INV-000058</span></span><code>merchant/invoice.html</code></a>
+<a class="card idx" href="merchant/loyalty.html"><span class="t"><span lang="ar">النقاط والرصيد</span><span lang="en">Points &amp; credit</span></span><code>merchant/loyalty.html</code></a>
+<a class="card idx" href="merchant/media.html"><span class="t"><span lang="ar">مكتبة الوسائط</span><span lang="en">Media library</span></span><code>merchant/media.html</code></a>
+<a class="card idx" href="merchant/order-new.html"><span class="t"><span lang="ar">طلب جديد</span><span lang="en">New order</span></span><code>merchant/order-new.html</code></a>
+<a class="card idx" href="merchant/order.html"><span class="t"><span lang="ar">الطلب #10475</span><span lang="en">Order #10475</span></span><code>merchant/order.html</code></a>
+<a class="card idx" href="merchant/orders.html"><span class="t"><span lang="ar">الطلبات</span><span lang="en">Orders</span></span><code>merchant/orders.html</code></a>
+<a class="card idx" href="merchant/page-templates.html"><span class="t"><span lang="ar">قوالب الصفحات</span><span lang="en">Page templates</span></span><code>merchant/page-templates.html</code></a>
+<a class="card idx" href="merchant/pages.html"><span class="t"><span lang="ar">الصفحات</span><span lang="en">Pages</span></span><code>merchant/pages.html</code></a>
+<a class="card idx" href="merchant/preview-links.html"><span class="t"><span lang="ar">روابط المعاينة</span><span lang="en">Preview links</span></span><code>merchant/preview-links.html</code></a>
+<a class="card idx" href="merchant/privacy-requests.html"><span class="t"><span lang="ar">طلبات الخصوصية</span><span lang="en">Privacy requests</span></span><code>merchant/privacy-requests.html</code></a>
+<a class="card idx" href="merchant/product.html"><span class="t"><span lang="ar">تعديل منتج</span><span lang="en">Edit product</span></span><code>merchant/product.html</code></a>
+<a class="card idx" href="merchant/products.html"><span class="t"><span lang="ar">المنتجات</span><span lang="en">Products</span></span><code>merchant/products.html</code></a>
+<a class="card idx" href="merchant/referrals.html"><span class="t"><span lang="ar">ادعُ صديقًا</span><span lang="en">Referrals</span></span><code>merchant/referrals.html</code></a>
+<a class="card idx" href="merchant/reports.html"><span class="t"><span lang="ar">التقارير</span><span lang="en">Reports</span></span><code>merchant/reports.html</code></a>
+<a class="card idx" href="merchant/returns.html"><span class="t"><span lang="ar">المرتجعات والاستبدال</span><span lang="en">Returns &amp; exchanges</span></span><code>merchant/returns.html</code></a>
+<a class="card idx" href="merchant/reviews.html"><span class="t"><span lang="ar">التقييمات</span><span lang="en">Reviews</span></span><code>merchant/reviews.html</code></a>
+<a class="card idx" href="merchant/security.html"><span class="t"><span lang="ar">الأمان</span><span lang="en">Security</span></span><code>merchant/security.html</code></a>
+<a class="card idx" href="merchant/settings.html"><span class="t"><span lang="ar">الإعدادات</span><span lang="en">Settings</span></span><code>merchant/settings.html</code></a>
+<a class="card idx" href="merchant/staff.html"><span class="t"><span lang="ar">الفريق والأدوار</span><span lang="en">Team &amp; roles</span></span><code>merchant/staff.html</code></a>
+<a class="card idx" href="merchant/storefront-notifications.html"><span class="t"><span lang="ar">تحديث الواجهة</span><span lang="en">Storefront refresh</span></span><code>merchant/storefront-notifications.html</code></a>
+<a class="card idx" href="merchant/theme-editor.html"><span class="t"><span lang="ar">محرر الثيم</span><span lang="en">Theme editor</span></span><code>merchant/theme-editor.html</code></a>
+<a class="card idx" href="merchant/themes.html"><span class="t"><span lang="ar">الثيمات</span><span lang="en">Themes</span></span><code>merchant/themes.html</code></a>
+</div></section>
+<section class="stack l"><div class="row between"><div><h2><span lang="ar">واجهة المتجر</span><span lang="en">Storefront</span></h2><p class="muted"><span lang="ar">ما يراه المتسوّق، مصمَّم للموبايل أولًا ويتلوّن بلون المتجر.</span><span lang="en">What shoppers see, mobile first, coloured by the store&#039;s theme.</span></p></div><span class="badge b-brand plain num">12</span></div><div class="idx-grid">
+<a class="card idx" href="storefront/account.html"><span class="t"><span lang="ar">حسابي</span><span lang="en">My account</span></span><code>storefront/account.html</code></a>
+<a class="card idx" href="storefront/cart.html"><span class="t"><span lang="ar">السلة</span><span lang="en">Cart</span></span><code>storefront/cart.html</code></a>
+<a class="card idx" href="storefront/catalog.html"><span class="t"><span lang="ar">المنتجات</span><span lang="en">Catalogue</span></span><code>storefront/catalog.html</code></a>
+<a class="card idx" href="storefront/checkout.html"><span class="t"><span lang="ar">إتمام الطلب</span><span lang="en">Checkout</span></span><code>storefront/checkout.html</code></a>
+<a class="card idx" href="storefront/home.html"><span class="t"><span lang="ar">الرئيسية</span><span lang="en">Storefront home</span></span><code>storefront/home.html</code></a>
+<a class="card idx" href="storefront/order-confirmed.html"><span class="t"><span lang="ar">تم استلام طلبك</span><span lang="en">Order confirmed</span></span><code>storefront/order-confirmed.html</code></a>
+<a class="card idx" href="storefront/page.html"><span class="t"><span lang="ar">من نحن</span><span lang="en">About us</span></span><code>storefront/page.html</code></a>
+<a class="card idx" href="storefront/product.html"><span class="t"><span lang="ar">قميص كتان رجالي</span><span lang="en">Product</span></span><code>storefront/product.html</code></a>
+<a class="card idx" href="storefront/review.html"><span class="t"><span lang="ar">اكتب تقييمًا</span><span lang="en">Write a review</span></span><code>storefront/review.html</code></a>
+<a class="card idx" href="storefront/store-closed.html"><span class="t"><span lang="ar">حالات المتجر</span><span lang="en">Store states</span></span><code>storefront/store-closed.html</code></a>
+<a class="card idx" href="storefront/track.html"><span class="t"><span lang="ar">تتبع الطلب</span><span lang="en">Track order</span></span><code>storefront/track.html</code></a>
+<a class="card idx" href="storefront/unsubscribe.html"><span class="t"><span lang="ar">إيقاف الرسائل التسويقية</span><span lang="en">Unsubscribe</span></span><code>storefront/unsubscribe.html</code></a>
+</div></section>
+<section class="stack l"><div class="row between"><div><h2><span lang="ar">الدخول والتسجيل</span><span lang="en">Sign-in and sign-up</span></h2><p class="muted"><span lang="ar">إنشاء المتجر والدخول والتحقق والشروط والأسعار.</span><span lang="en">Store creation, sign-in, verification, terms and pricing.</span></p></div><span class="badge b-brand plain num">10</span></div><div class="idx-grid">
+<a class="card idx" href="auth/accept-terms.html"><span class="t"><span lang="ar">شروط المنصة المحدَّثة</span><span lang="en">Updated platform terms</span></span><code>auth/accept-terms.html</code></a>
+<a class="card idx" href="auth/forgot-password.html"><span class="t"><span lang="ar">نسيت كلمة المرور</span><span lang="en">Forgot password</span></span><code>auth/forgot-password.html</code></a>
+<a class="card idx" href="auth/login.html"><span class="t"><span lang="ar">تسجيل الدخول</span><span lang="en">Sign in</span></span><code>auth/login.html</code></a>
+<a class="card idx" href="auth/platform-login.html"><span class="t"><span lang="ar">دخول المنصة</span><span lang="en">Platform sign in</span></span><code>auth/platform-login.html</code></a>
+<a class="card idx" href="auth/pricing.html"><span class="t"><span lang="ar">الباقات والأسعار</span><span lang="en">Pricing</span></span><code>auth/pricing.html</code></a>
+<a class="card idx" href="auth/register.html"><span class="t"><span lang="ar">إنشاء متجر</span><span lang="en">Create your store</span></span><code>auth/register.html</code></a>
+<a class="card idx" href="auth/reset-password.html"><span class="t"><span lang="ar">كلمة مرور جديدة</span><span lang="en">Reset password</span></span><code>auth/reset-password.html</code></a>
+<a class="card idx" href="auth/two-factor.html"><span class="t"><span lang="ar">التحقق بخطوتين</span><span lang="en">Two-step sign-in</span></span><code>auth/two-factor.html</code></a>
+<a class="card idx" href="auth/verify-email.html"><span class="t"><span lang="ar">تأكيد البريد الإلكتروني</span><span lang="en">Verify email</span></span><code>auth/verify-email.html</code></a>
+<a class="card idx" href="auth/verify-phone.html"><span class="t"><span lang="ar">تأكيد رقم الموبايل</span><span lang="en">Confirm your phone</span></span><code>auth/verify-phone.html</code></a>
+</div></section>
+<section class="stack l"><div class="row between"><div><h2><span lang="ar">لوحة المنصة</span><span lang="en">Platform console</span></h2><p class="muted"><span lang="ar">إدارة المتاجر والخطط والفواتير والثيمات والإعدادات لصاحب المنصة.</span><span lang="en">Stores, plans, invoices, themes and settings for the platform owner.</span></p></div><span class="badge b-brand plain num">16</span></div><div class="idx-grid">
+<a class="card idx" href="platform/account.html"><span class="t"><span lang="ar">حسابي</span><span lang="en">My account</span></span><code>platform/account.html</code></a>
+<a class="card idx" href="platform/admins.html"><span class="t"><span lang="ar">المسؤولون والأدوار</span><span lang="en">Admins &amp; roles</span></span><code>platform/admins.html</code></a>
+<a class="card idx" href="platform/audit.html"><span class="t"><span lang="ar">سجل التدقيق</span><span lang="en">Audit log</span></span><code>platform/audit.html</code></a>
+<a class="card idx" href="platform/dashboard.html"><span class="t"><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></span><code>platform/dashboard.html</code></a>
+<a class="card idx" href="platform/health.html"><span class="t"><span lang="ar">صحة المتاجر</span><span lang="en">Store health</span></span><code>platform/health.html</code></a>
+<a class="card idx" href="platform/invoices.html"><span class="t"><span lang="ar">الفواتير والبلاغات</span><span lang="en">Invoices &amp; claims</span></span><code>platform/invoices.html</code></a>
+<a class="card idx" href="platform/media.html"><span class="t"><span lang="ar">صور المنصة</span><span lang="en">Platform images</span></span><code>platform/media.html</code></a>
+<a class="card idx" href="platform/plans.html"><span class="t"><span lang="ar">الباقات والإضافات</span><span lang="en">Plans &amp; add-ons</span></span><code>platform/plans.html</code></a>
+<a class="card idx" href="platform/roles.html"><span class="t"><span lang="ar">الأدوار</span><span lang="en">Roles</span></span><code>platform/roles.html</code></a>
+<a class="card idx" href="platform/settings.html"><span class="t"><span lang="ar">إعدادات المنصة</span><span lang="en">Platform settings</span></span><code>platform/settings.html</code></a>
+<a class="card idx" href="platform/store-themes.html"><span class="t"><span lang="ar">تصميم متجر النيل وإشعاراته</span><span lang="en">Nile Store design &amp; notifications</span></span><code>platform/store-themes.html</code></a>
+<a class="card idx" href="platform/store.html"><span class="t"><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></span><code>platform/store.html</code></a>
+<a class="card idx" href="platform/stores.html"><span class="t"><span lang="ar">المتاجر</span><span lang="en">Stores</span></span><code>platform/stores.html</code></a>
+<a class="card idx" href="platform/theme-licenses.html"><span class="t"><span lang="ar">تراخيص القوالب</span><span lang="en">Template licences</span></span><code>platform/theme-licenses.html</code></a>
+<a class="card idx" href="platform/themes-report.html"><span class="t"><span lang="ar">تقرير القوالب</span><span lang="en">Templates report</span></span><code>platform/themes-report.html</code></a>
+<a class="card idx" href="platform/themes.html"><span class="t"><span lang="ar">القوالب</span><span lang="en">Templates</span></span><code>platform/themes.html</code></a>
+</div></section>
+
+</main>
+</body>
+</html>

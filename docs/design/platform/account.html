@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account · Souqly Platform</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* ===== Platform console identity + helpers (candidates for souqly.css) ===== */
+.side.pf-side { background: radial-gradient(140% 34% at 50% 0%, rgba(124,104,214,.30), transparent 72%), var(--side-bg); }
+.pf-brand { color: #fff; text-decoration: none !important; }
+.pf-side .logo { background: linear-gradient(135deg, #8B7BE0 0%, #13897A 100%); box-shadow: 0 6px 18px rgba(107,85,201,.35); }
+.pf-side .logo svg { width: 20px; height: 20px; }
+.pf-name { display: flex; flex-direction: column; line-height: 1.3; }
+.pf-name strong { color: #fff; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.pf-name small { color: var(--side-muted); font-size: 12px; }
+.pf-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 6px; font: 700 10px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: #E9E4FF; background: rgba(139,123,224,.22); border: 1px solid rgba(139,123,224,.45); }
+.pf-side .nav-item[aria-current="page"] { background: linear-gradient(90deg, var(--side-active), #5A49B8); box-shadow: 0 6px 16px rgba(19,137,122,.25); }
+[dir="rtl"] .pf-side .nav-item[aria-current="page"] { background: linear-gradient(270deg, var(--side-active), #5A49B8); }
+.pf-me { display: flex; flex-direction: column; gap: 10px; }
+.pf-me strong { color: #fff; font-size: 13.5px; }
+.pf-me-meta { display: flex; flex-direction: column; gap: 4px; }
+.pf-me-meta > span, .pf-signout { display: flex; align-items: center; gap: 6px; }
+.pf-me-meta svg, .pf-signout svg { width: 14px; height: 14px; flex: none; }
+.pf-signout { color: var(--side-ink); }
+.pf-av { background: linear-gradient(135deg, #8B7BE0, #13897A); color: #fff; }
+.pf-env { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--violet-bg); color: var(--violet-ink); }
+.pf-env::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pf-bell { position: relative; }
+.pf-dot { position: absolute; top: 8px; inset-inline-end: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.pf-user { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none !important; padding: 4px 6px; border-radius: 12px; }
+.pf-user:hover { background: var(--surface-sunk); }
+.pf-user .who { display: flex; flex-direction: column; line-height: 1.25; }
+.input-group .addon { white-space: nowrap; }
+.topbar .search .addon svg { width: 16px; height: 16px; }
+.topbar .search .input { min-width: 0; }
+[dir="rtl"] .flip { transform: scaleX(-1); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-600); width: 16px; height: 16px; margin: 0; flex: none; }
+.icon-sm { width: 16px; height: 16px; flex: none; }
+.bound { display: inline-flex; align-items: center; gap: 4px; font: 500 11.5px var(--font-num); color: var(--muted); background: var(--surface-sunk); border-radius: 6px; padding: 1px 7px; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.code-block { margin: 0; background: var(--surface-sunk); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 12px/1.65 var(--mono); color: var(--ink-2); direction: ltr; text-align: left; overflow-x: auto; white-space: pre; }
+.variant-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 12px; }
+.variant-head::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.dialog-stage { border-radius: var(--radius-l); padding: 28px 16px; background: rgba(8,17,15,.42); }
+.dialog-stage .modal { margin: 0 auto; }
+.modal .body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.cell-sub { display: block; font-size: 12px; color: var(--muted); }
+.ident { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ident strong { display: block; font-size: 14px; }
+.sq { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.seg-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--surface); }
+.seg-bar > span { display: block; height: 100%; }
+.kpi .icon-chip { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); }
+.kpi .icon-chip svg { width: 16px; height: 16px; }
+.kpi .foot { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.locked { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--line) 45%, transparent) 10px 11px); border-radius: var(--radius-l); border: 1px dashed var(--line-strong); }
+.locked svg { width: 18px; height: 18px; }
+.mono-pill { font: 500 12px var(--mono); background: var(--surface-sunk); border-radius: 6px; padding: 2px 7px; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.split > *, .grid > * { min-width: 0; }
+.table-wrap { position: relative; } /* keeps .sr-only cells inside the scroll box */
+.api-note code { white-space: normal; overflow-wrap: anywhere; }
+.mono-pill { overflow-wrap: anywhere; }
+.list-rows > * + * { border-top: 1px solid var(--line); }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+.list-row .grow { flex: 1; min-width: 0; }
+/* fix: souqly.css only lightens .api-note text for data-theme="dark", not for the system dark theme */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .api-note { color: var(--brand-700); } }
+@media (max-width: 860px) {
+  .pf-name small, .pf-tag { display: none; }
+  .side .brand { padding: 0 6px 0 0; }
+}
+@media (max-width: 640px) {
+  .pf-env, .pf-user .who, .pf-kbd, .topbar .icon-btn:not(.pf-bell) { display: none; }
+  .topbar { gap: 8px; }
+  .content { padding-top: 18px; }
+  .page-head h1 { font-size: 22px; }
+  .card-head { flex-wrap: wrap; }
+}
+
+/* ----- this page ----- */
+.qr { width: 168px; height: 168px; border-radius: 14px; background: #fff; padding: 10px; border: 1px solid var(--line); flex: none; }
+.qr svg { width: 100%; height: 100%; }
+.codes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; font: 600 14px var(--mono); direction: ltr; }
+.codes span { background: var(--surface-sunk); border-radius: 8px; padding: 8px 10px; text-align: center; }
+.otp { gap: 6px; flex-wrap: wrap; }
+.otp .input { width: 42px; height: 50px; font-size: 19px; padding: 0; }
+.steps { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+</style>
+</head>
+<body data-depth="1">
+<div class="app">
+<aside class="side pf-side" aria-label="القائمة الرئيسية — Main menu">
+  <a class="brand pf-brand" href="dashboard.html">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z"/></svg></span>
+    <span class="pf-name"><strong><span lang="ar">سوقلي</span><span lang="en">Souqly</span> <span class="pf-tag"><span lang="ar">المنصة</span><span lang="en">Platform</span></span></strong><small><span lang="ar">لوحة تشغيل المنصة</span><span lang="en">Platform console</span></small></span>
+  </a>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">عام</span><span lang="en">Overview</span></div>
+    <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></a>
+    <a class="nav-item" href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span lang="ar">صحة المتاجر</span><span lang="en">Store health</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">المتاجر</span><span lang="en">Stores</span></div>
+    <a class="nav-item" href="stores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg><span lang="ar">المتاجر</span><span lang="en">Stores</span></a>
+    <a class="nav-item" href="invoices.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span lang="ar">الفواتير والتحويلات</span><span lang="en">Invoices & claims</span><span class="count" aria-label="3">3</span></a>
+    <a class="nav-item" href="theme-licenses.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/></svg><span lang="ar">تراخيص القوالب</span><span lang="en">Template licences</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">الكتالوج</span><span lang="en">Catalogue</span></div>
+    <a class="nav-item" href="plans.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span lang="ar">الباقات والإضافات</span><span lang="en">Plans & add-ons</span></a>
+    <a class="nav-item" href="themes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span lang="ar">القوالب</span><span lang="en">Templates</span></a>
+    <a class="nav-item" href="themes-report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg><span lang="ar">تقرير القوالب</span><span lang="en">Templates report</span></a>
+    <a class="nav-item" href="media.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span lang="ar">صور المنصة</span><span lang="en">Platform images</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">الإدارة</span><span lang="en">Administration</span></div>
+    <a class="nav-item" href="admins.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a4 4 0 0 1 7 0"/></svg><span lang="ar">المسؤولون</span><span lang="en">Administrators</span></a>
+    <a class="nav-item" href="roles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1 21a8 8 0 0 1 16 0"/><path d="M17 4a4 4 0 0 1 0 8M23 21a8 8 0 0 0-5-7.4"/></svg><span lang="ar">الأدوار</span><span lang="en">Roles</span></a>
+    <a class="nav-item" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span lang="ar">سجل العمليات</span><span lang="en">Audit log</span></a>
+    <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span lang="ar">إعدادات المنصة</span><span lang="en">Platform settings</span></a>
+  </nav>
+  <div class="plan-card pf-me">
+    <div class="row" style="gap:10px;flex-wrap:nowrap">
+      <span class="avatar pf-av"><span lang="ar">سم</span><span lang="en">SM</span></span>
+      <div style="min-width:0;line-height:1.35">
+        <a href="account.html" style="color:#fff"><strong><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></strong></a>
+        <div class="tiny"><span lang="ar">مسؤول عام</span><span lang="en">Super administrator</span></div>
+      </div>
+    </div>
+    <div class="pf-me-meta tiny">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span lang="ar">الدخول بخطوتين مفعّل</span><span lang="en">Two-step sign-in on</span></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar">تنتهي الجلسة 21:40</span><span lang="en">Session ends 21:40</span></span>
+    </div>
+    <a class="pf-signout tiny" href="../auth/platform-login.html"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span lang="ar">تسجيل الخروج</span><span lang="en">Sign out</span></a>
+  </div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="search input-group">
+      <span class="addon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+      <input class="input" lang="ar" type="search" aria-label="بحث" placeholder="ابحث عن متجر بالاسم أو الرابط أو بريد المالك">
+      <input class="input" lang="en" type="search" aria-label="Search" placeholder="Search stores by name, slug or owner email">
+      <span class="addon pf-kbd"><span class="kbd">/</span></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pf-env" title="APP_ENV"><span lang="ar">بيئة التشغيل</span><span lang="en">Production</span></span>
+    <button class="icon-btn" type="button" aria-label="اللغة — Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+    <button class="icon-btn pf-bell" type="button" aria-label="الإشعارات — Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="pf-dot"></span></button>
+    <a class="pf-user" href="account.html">
+      <span class="avatar pf-av"><span lang="ar">سم</span><span lang="en">SM</span></span>
+      <span class="who"><strong class="small"><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></strong><span class="tiny muted">sara@souqly.com</span></span>
+    </a>
+  </header>
+  <main class="content" id="main">
+    <div class="page-head">
+      <div>
+        <div class="crumbs"><a href="dashboard.html"><span lang="ar">المنصة</span><span lang="en">Platform</span></a><span>/</span><span><span lang="ar">حسابي</span><span lang="en">My account</span></span></div>
+        <h1><span lang="ar">حسابي</span><span lang="en">My account</span></h1>
+        <p class="sub">sara@souqly.com · <span class="badge b-violet plain" title="is_super"><span lang="ar">مسؤول عام</span><span lang="en">Super administrator</span></span> · <span lang="ar">آخر دخول <time datetime="2026-11-23T09:40"><span lang="ar">23 نوفمبر 2026، 09:40</span><span lang="en">23 Nov 2026, 09:40</span></time></span><span lang="en">Last sign-in <time datetime="2026-11-23T09:40"><span lang="ar">23 نوفمبر 2026، 09:40</span><span lang="en">23 Nov 2026, 09:40</span></time></span></p>
+      </div>
+      <a class="btn btn-ghost" href="../auth/platform-login.html"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span lang="ar">تسجيل الخروج</span><span lang="en">Sign out</span></a>
+    </div>
+
+    <div class="grid cols-2">
+      <section class="card" id="password">
+        <div class="card-head"><h3><span lang="ar">تغيير كلمة المرور</span><span lang="en">Change password</span></h3></div>
+        <div class="card-pad stack l">
+          <div class="field"><label for="cp"><span lang="ar">كلمة المرور الحالية</span><span lang="en">Current password</span></label><input id="cp" class="input invalid" type="password" value="xxxxxxxxxxxx" aria-describedby="cp-e"><span id="cp-e" class="error"><span lang="ar">كلمة المرور الحالية غير صحيحة (422 invalid_credentials).</span><span lang="en">The current password is wrong (422 invalid_credentials).</span></span></div>
+          <div class="field"><label for="np"><span lang="ar">كلمة المرور الجديدة</span><span lang="en">New password</span></label><input id="np" class="input" type="password"><span class="hint"><span lang="ar">12 حرفًا على الأقل، ومختلفة عن الحالية.</span><span lang="en">At least 12 characters, different from the current one.</span></span></div>
+          <div class="field"><label for="np2"><span lang="ar">تأكيد كلمة المرور الجديدة</span><span lang="en">Confirm new password</span></label><input id="np2" class="input" type="password"></div>
+          <div class="alert ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><div><span lang="ar">تغيّرت كلمة المرور، وخرجتَ من بقية الأجهزة. تبقى هذه الجلسة.</span><span lang="en">Password changed; you were signed out of your other devices. This session stays.</span></div></div>
+        </div>
+        <div class="card-foot"><button class="btn btn-primary" type="button"><span lang="ar">تغيير كلمة المرور</span><span lang="en">Change password</span></button></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3><span lang="ar">اللغة</span><span lang="en">Language</span></h3></div>
+        <div class="card-pad stack l">
+          <p class="small muted"><span lang="ar">لغة رسائلك البريدية، ولغة رسائل الواجهة البرمجية حين لا تُرسل اللوحة لغة.</span><span lang="en">The language of your emails, and of API messages when the panel sends none.</span></p>
+          <div class="seg" role="radiogroup" aria-label="اللغة — Language"><button type="button" role="radio" aria-pressed="true">العربية</button><button type="button" role="radio" aria-pressed="false">English</button></div>
+          <div class="alert ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><div><span lang="ar">حُفظت إعداداتك.</span><span lang="en">Your settings are saved.</span></div></div>
+        </div>
+        <div class="card-head" style="border-top:1px solid var(--line)"><h3><span lang="ar">الجلسة</span><span lang="en">Session</span></h3></div>
+        <div class="card-pad"><dl class="dl small"><dt><span lang="ar">تنتهي</span><span lang="en">Ends</span></dt><dd><time datetime="2026-11-23T21:40"><span lang="ar">23 نوفمبر 2026، 21:40</span><span lang="en">23 Nov 2026, 21:40</span></time></dd><dt><span lang="ar">المدة</span><span lang="en">Length</span></dt><dd><span lang="ar">12 ساعة دون تجديد (accounts.sessions.platform_hours)</span><span lang="en">12 hours, no refresh (accounts.sessions.platform_hours)</span></dd></dl></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><div><h3><span lang="ar">الدخول بخطوتين</span><span lang="en">Two-step sign-in</span></h3><p class="small muted"><span lang="ar">إلزامي لمسؤولي المنصة (accounts.platform_two_factor_required).</span><span lang="en">Required for platform administrators (accounts.platform_two_factor_required).</span></p></div><span class="badge b-ok" title="active"><span lang="ar">مفعّل</span><span lang="en">On</span></span></div>
+      <div class="card-pad stack l">
+        <div class="row between"><span class="small"><span lang="ar">مفعّل منذ <time datetime="2026-10-19"><span lang="ar">19 أكتوبر 2026</span><span lang="en">19 Oct 2026</span></time> · متبقٍ 8 رموز استرداد</span><span lang="en">On since <time datetime="2026-10-19"><span lang="ar">19 أكتوبر 2026</span><span lang="en">19 Oct 2026</span></time> · 8 recovery codes left</span></span><div class="row"><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span lang="ar">رموز استرداد جديدة</span><span lang="en">New recovery codes</span></button><button class="btn btn-ghost btn-sm" type="button" disabled><span lang="ar">إيقاف</span><span lang="en">Turn off</span></button></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><div class="title">409 two_factor_required_by_platform</div><p class="small"><span lang="ar">لا يمكن إيقافه ما دامت المنصة تُلزم به. يستطيع مسؤول عام آخر إعادة ضبطه إن فقدت هاتفك.</span><span lang="en">It cannot be turned off while the platform requires it. Another super administrator can reset it if you lose your phone.</span></p></div></div>
+      </div>
+    </section>
+
+    <h2 class="variant-head"><span lang="ar">الإعداد لأول مرة (two_factor_setup_required)</span><span lang="en">First-time setup (two_factor_setup_required)</span></h2>
+    <div class="alert info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><div><span lang="ar">قبل إكمال الإعداد لا يصل حسابك إلا إلى هذه الصفحة وتسجيل الخروج.</span><span lang="en">Until setup is done your account reaches only this page and sign-out.</span></div></div>
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="card-head"><h3><span lang="ar">1. امسح الرمز بتطبيق المصادقة</span><span lang="en">1. Scan the code with your authenticator app</span></h3><span class="badge b-warn" title="pending"><span lang="ar">قيد الإعداد</span><span lang="en">Being set up</span></span></div>
+        <div class="card-pad stack l">
+          <div class="steps">
+            <div class="qr" role="img" aria-label="رمز QR للإعداد — Setup QR code">
+              <svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"><path fill="#111" d="M0 0h7v7H0zM22 0h7v7h-7zM0 22h7v7H0z"/><path fill="#fff" d="M1 1h5v5H1zM23 1h5v5h-5zM1 23h5v5H1z"/><path fill="#111" d="M2 2h3v3H2zM24 2h3v3h-3zM2 24h3v3H2zM9 1h2v2H9zM13 0h1v3h-1zM16 2h3v1h-3zM9 5h1v3H9zM12 5h3v2h-3zM17 6h2v3h-2zM8 9h3v1H8zM0 9h2v2H0zM3 10h3v1H3zM12 9h2v4h-2zM15 11h4v1h-4zM20 9h2v2h-2zM24 9h3v1h-3zM26 11h3v2h-3zM22 12h3v1h-3zM1 13h4v1H1zM7 12h3v3H7zM16 14h3v2h-3zM10 16h4v1h-4zM20 15h2v4h-2zM24 15h2v1h-2zM0 17h3v2H0zM5 16h2v3H5zM12 18h3v2h-3zM8 20h2v3H8zM17 18h2v1h-2zM23 18h4v2h-4zM11 22h3v1h-3zM15 21h2v4h-2zM19 22h4v1h-4zM25 22h2v3h-2zM10 25h4v2h-4zM18 25h3v3h-3zM22 26h2v2h-2zM27 27h2v2h-2zM8 27h2v2H8zM14 27h2v2h-2z"/></svg>
+            </div>
+            <div class="stack" style="flex:1;min-width:200px">
+              <span class="small muted"><span lang="ar">أو اكتب المفتاح يدويًا:</span><span lang="en">Or type the key by hand:</span></span>
+              <span class="mono-pill" style="font-size:13px">JBSW Y3DP EHPK 3PXP</span>
+              <div class="field"><label for="c6"><span lang="ar">2. أدخل الرمز من التطبيق</span><span lang="en">2. Enter the code from the app</span></label><div class="otp"><input class="input" value="4" aria-label="1"><input class="input" value="8" aria-label="2"><input class="input" value="2" aria-label="3"><input class="input" value="0" aria-label="4"><input class="input" value="9" aria-label="5"><input id="c6" class="input" value="" aria-label="6"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot"><button class="btn btn-primary" type="button"><span lang="ar">تفعيل</span><span lang="en">Turn on</span></button></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3><span lang="ar">3. احفظ رموز الاسترداد</span><span lang="en">3. Save your recovery codes</span></h3></div>
+        <div class="card-pad stack l">
+          <p class="small"><span lang="ar">تظهر هذه الرموز مرة واحدة فقط، وكل رمز يعمل مرة واحدة إن فقدت هاتفك.</span><span lang="en">These codes are shown this once only; each works once if you lose your phone.</span></p>
+          <div class="codes"><span>7hq2k-58dma</span><span>p3vxe-02nlt</span><span>z8wkc-71fqa</span><span>m4rtb-36yhe</span><span>c1gsn-94kpz</span><span>u6dlf-20xwq</span><span>b9eom-47tcj</span><span>k2ayv-83rmh</span></div>
+          <div class="row"><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span lang="ar">نسخ</span><span lang="en">Copy</span></button><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg><span lang="ar">تنزيل</span><span lang="en">Download</span></button></div>
+          <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title"><span lang="ar">الرمز غير صحيح</span><span lang="en">Wrong code</span></div><p class="small"><span lang="ar">422 على code. بعد عدة رموز خاطئة: 429 too_many_attempts مع errors.retry_after.</span><span lang="en">422 on code. After too many wrong codes: 429 too_many_attempts with errors.retry_after.</span></p></div></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="api-note">
+      <strong>API</strong>
+      <ul>
+        <li><code>GET|PATCH /platform/auth/me</code> {locale} · <code>POST /platform/auth/change-password</code> · <code>POST /platform/auth/logout</code> — <span lang="ar">لأي مسؤول دون صلاحية</span><span lang="en">any admin, no permission</span></li>
+        <li><code>POST /platform/auth/2fa/setup</code> (secret, otpauth_uri) · <code>/2fa/confirm</code> {code} → recovery_codes · <code>/2fa/recovery-codes</code> · <code>/2fa/disable</code> <span lang="ar">(409 two_factor_required_by_platform)</span><span lang="en">(409 two_factor_required_by_platform)</span></li>
+      </ul>
+    </aside>
+
+  </main>
+</div>
+</div>
+</body>
+</html>

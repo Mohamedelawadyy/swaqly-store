@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes and Templates Plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reference manual in one readable column — cover, contents, then four chapters. Built to print. */
+:root {
+  --bg: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #13211E;
+  --muted: #4E5F5A;
+  --line: #D9E0DD;
+  --accent: #0F766E;
+  --accent-soft: #E1F0EE;
+  --code-bg: #EBF0EE;
+  --font-text: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1715; --surface: #15211E; --ink: #E7EEEC; --muted: #A3B5B0; --line: #2A3A36;
+    --accent: #4FC3B7; --accent-soft: #17332F; --code-bg: #1C2B28;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1715; --surface: #15211E; --ink: #E7EEEC; --muted: #A3B5B0; --line: #2A3A36;
+  --accent: #4FC3B7; --accent-soft: #17332F; --code-bg: #1C2B28;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.page {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-block: 32px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.cover { padding-block: 24px 28px; border-bottom: 3px solid var(--accent); }
+.cover .brand { margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.cover h1 { margin: 0 0 10px; font-size: 38px; line-height: 1.2; text-wrap: balance; }
+.cover .lead { margin: 0 0 8px; font-size: 18px; color: var(--muted); max-width: 60ch; }
+.cover .stamp { margin: 0; font-size: 14px; color: var(--muted); }
+
+.contents { padding-block: 24px 8px; }
+.contents h2 { margin: 0 0 12px; font-size: 20px; }
+.contents ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; }
+.contents ol > li > a { font-weight: 700; font-size: 17px; }
+.contents ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.contents ul a { font-size: 14.5px; color: var(--muted); }
+.contents a { color: var(--ink); text-decoration: none; }
+.contents a:hover { color: var(--accent); text-decoration: underline; }
+
+.chapter { padding-top: 40px; margin-top: 40px; border-top: 3px solid var(--accent); }
+.chapter h1 { font-size: 30px; line-height: 1.25; margin: 0 0 16px; text-wrap: balance; }
+.chapter h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); text-wrap: balance; }
+.chapter h3 { font-size: 17px; line-height: 1.45; margin: 26px 0 8px; overflow-wrap: anywhere; }
+.chapter p, .chapter ul, .chapter ol { margin: 0 0 14px; }
+.chapter ul, .chapter ol { padding-inline-start: 24px; }
+.chapter li { margin-bottom: 4px; }
+.chapter a { color: var(--accent); text-underline-offset: 3px; }
+.chapter hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+.chapter blockquote { margin: 0 0 14px; padding: 10px 16px; background: var(--accent-soft); border-radius: 8px; }
+.chapter blockquote p:last-child { margin-bottom: 0; }
+.repo-ref { color: var(--muted); }
+
+code, pre { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+code { font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0 0 16px; padding: 14px 16px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; text-align: left; line-height: 1.55; }
+pre code { background: transparent; padding: 0; font-size: 13.5px; overflow-wrap: normal; white-space: pre; }
+
+.scroll { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; background: var(--accent-soft); }
+tr:last-child td { border-bottom: 0; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .cover h1 { font-size: 29px; }
+  .chapter h1 { font-size: 25px; }
+}
+
+/* Paper: always the light palette, each chapter on a new page, nothing cut in half or clipped. */
+@page { size: A4; margin: 16mm 14mm; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --bg: #FFFFFF; --surface: #FFFFFF; --ink: #13211E; --muted: #4E5F5A; --line: #C9D2CF;
+    --accent: #0F766E; --accent-soft: #E1F0EE; --code-bg: #EEF2F0;
+    color-scheme: light;
+  }
+  body { font-size: 10.5pt; line-height: 1.55; }
+  .page { max-width: none; padding: 0; }
+  .cover { padding-top: 60mm; border-bottom-width: 2pt; }
+  .contents { break-before: page; }
+  .contents ol { grid-template-columns: 1fr 1fr; }
+  .chapter { break-before: page; margin-top: 0; padding-top: 0; border-top: 0; }
+  .chapter h1 { font-size: 22pt; }
+  .chapter h2 { font-size: 15pt; margin-top: 22pt; }
+  .chapter h3 { font-size: 12pt; }
+  h1, h2, h3 { break-after: avoid; }
+  tr, pre, blockquote { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .scroll { overflow: visible; }
+  table { font-size: 9pt; }
+  pre { white-space: pre-wrap; overflow: visible; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8.5pt; }
+  .chapter a, .contents a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+<div class="page" dir="ltr" lang="en">
+<header class="cover" id="top"><p class="brand">Souqly</p><h1>Themes and Templates Plan</h1><p class="lead">The complete backend and frontend implementation plan for themes, templates and licences — approved · backend complete</p><p class="stamp"><strong>Version 1.5</strong></p><p class="stamp">21 November 2026 · Approved · Backend complete at commit 9095523</p></header>
+<section class="chapter"><h2>0. About this document</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status</td>
+<td><strong>Approved and fully built in the backend</strong> (approved 20 November 2026, phases A to E built by 21 November 2026); the frontend screens are the partner's</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>The backend (Laravel) and the frontends (merchant dashboard, platform dashboard and storefront)</td>
+</tr>
+<tr>
+<td>Basis</td>
+<td>The backend at commit <code>ab9e69a</code>, the &quot;Review of the frontend implementation plan&quot; 1.0, and frontend plan 3.0</td>
+</tr>
+<tr>
+<td>Business model</td>
+<td>Close to Shopify: a theme library per store, one published theme, fixed versions, a lifetime licence</td>
+</tr>
+<tr>
+<td>Progress</td>
+<td>Phase A is done (20 November 2026, commit <code>45c1be4</code>): the catalogue and versions, the library, theme settings, the media library, the default template and <code>/storefront/theme</code>. Phase B is done (20 November 2026, commit <code>eb15d27</code>): page templates and alternates, revisions and rollback, preview tokens, free-form pages, <code>/storefront/render</code>, <code>/storefront/pages/{slug}</code> and the refresh notifications with their list and resend. Phase C is done in the backend (20 November 2026, commit <code>ac67787</code>): the catalogue's filters, sorting and details with the store's licence state and whether a template can be added, previewing a released version with the store's own content before adding it, listing and revoking preview tokens, the platform's template list with version counts, the stores using each template and its history, the platform's image library for catalogue images, refusing a publish that would lose alternates unless confirmed, and the second free template <code>souqly-fashion</code>. Phase D is done in the backend (21 November 2026, commit <code>f095d16</code>): licences and their append-only events with the platform's copy, buying by the store owner through an immediate <code>theme_license</code> invoice paid through the existing path (partial payments included) and lapsing unpaid, activation when paid in full turning trials into licensed themes, refund within the refund period recorded on the invoice, revocation, grant, transfer and cancellation, the scheduled switch to the default template with <code>themes:apply-license-fallbacks</code>, the notifications, the platform's licence lists and <code>GET /platform/reports/themes</code>, and with them the page sizes as settings, the platform's list and revocation of a store's preview tokens, and the alt text, archiving and restoring of platform images. Phase E is done in the backend (21 November 2026, commit <code>9095523</code>): declarative migration steps in the manifest checked on upload and on release, the migration engine carrying the settings and every page template (published and draft apart) with a migration report, <code>GET /admin/themes/{id}/updates</code>, <code>POST /admin/themes/{id}/update</code> with a dry run and the report endpoint, release notifications to the stores that may update, <code>souqly-basic</code> 1.1.0 with <code>logo_source</code>, and the licence gaps found after phase D (overdue partly paid requests, refund-and-cancel, the billing permission, end reason codes). All five phases are done: the plan is complete in the backend. What differs from this plan is in sections 27 to 31 of the decision log</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Version history:</strong> 1.0 — 20 November 2026 — first draft for review. 1.1 — 20 November 2026 — approval: &quot;apply your recommendations&quot;; the assumptions became decisions, the questions in section 24 were answered, and section 19 was corrected. 1.2 — 21 November 2026 — phase E built (commit <code>9095523</code>): every phase, A to E, is built and the plan is complete in the backend; the frontend screens remain, built by the partner. 1.3 — 22 November 2026 — audit wave 1 (commit <code>cba8e98</code>): adding, duplicating and updating a store theme and every licence change are serialised per store, and the <code>max_store_themes</code> limit is counted under the store lock (sections 7.2 and 7.3); a copy recomputes its licence state instead of inheriting it; a version-upload race answers 409 <code>theme_version_exists</code> (section 8.5); new bounded settings for retry waits, product grids and text lengths (sections 6.3, 8.4 and 16). 1.4 — 23 November 2026 — audit wave 2 (commit <code>53d5c9f</code>): releasing and withdrawing a version are serialised per template and re-checked, and a withdrawal is refused when it would leave a published or default template with no released version (<code>theme_version_last_released</code>) or break a store's update path (<code>theme_version_in_chain</code>) (sections 7.1 and 8.5); a change between free and paid carries every store's themes over, with the new <code>grandfathered</code> state (decision D-16; sections 5.2, 7.2 and 7.3); narrow cache tags, with <code>store:{id}</code> only on whole-store events (decision D-11; section 8.4); the storefront addresses follow the outbound-address rule and are changed only by a super administrator with a reason (sections 8.4, 14 and 16); release notifications go out in jobs of 200 stores (section 18); documents refer only to uploaded or migrated media, never external images (sections 5.2 and 14); expired preview tokens are pruned after a setting (section 16). 1.5 — 23 November 2026 — audit wave 3: a locked section cannot be disabled, and the document size is checked first (section 6.3); duplicating keeps each alternate's <code>archived_at</code>, and a new alternate starts from the source's published document and draft (sections 7.2 and 7.4); revisions are numbered under the theme lock, and saving, publishing, archiving and restoring lock the theme then the template and re-check (section 7.4); a migration drops references that are no longer valid (section 7.5); template search treats <code>%</code> and <code>_</code> literally (section 8.2); <code>brand.logo</code> is <code>{status, url}</code> (section 8.3); a notification record that fails to write is retried from the queue and then logged (section 8.4); only the owner or the settings permission sees a licence's full invoice, the refund event records the refunded amount, a grant or transfer refuses a store that is not active, and a purchase is refused while the store is winding down, suspended or closed (sections 7.3 and 8.5).</p>
+<h2>1. Goal and scope</h2>
+<p><strong>Goal:</strong> a merchant picks the design of their store from a catalogue of free and paid templates, tries it with their own content, customises it in a visual editor without writing code, publishes it at once without a code deployment, and updates it to newer versions without losing their edits; every step recorded.</p>
+<p><strong>In scope:</strong></p>
+<ul>
+<li>The template catalogue, its versions, and releasing them from the platform dashboard.</li>
+<li>A theme library per store: add, try, duplicate, rename, publish, archive, update.</li>
+<li>Theme settings, page templates of every type, alternate templates, sections and blocks.</li>
+<li>The visual editor with preview, drafts, revisions and rollback.</li>
+<li>Free-form pages (about us, exchange policy...).</li>
+<li>A media library with ids.</li>
+<li>Buying paid templates, their licences, refunds and revocation through the existing billing system.</li>
+<li>Server-side storefront rendering with caching and on-demand refresh.</li>
+</ul>
+<p><strong>Out of scope (later phases):</strong></p>
+<ul>
+<li>Templates designed by outside partners and sold for a share to the platform.</li>
+<li>Merchants editing theme code or adding CSS or JavaScript (forbidden by architectural decision).</li>
+<li>Smart collections, unless decision 2.4 is approved.</li>
+</ul>
+<h2>2. Assumptions and open decisions</h2>
+<p>The following assumptions were approved as decisions (20 November 2026), each still changeable by a later decision:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Assumption used in this plan</th>
+<th>Alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1</td>
+<td>How a paid template is sold</td>
+<td>One-time purchase, a lifetime licence for the store, free updates of the same template</td>
+<td>A monthly subscription</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>Refunds</td>
+<td>Allowed within a period (setting, 14 days) by platform decision</td>
+<td>Not allowed</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td>Licence transfer</td>
+<td>Store-bound; moved only by the platform with a written reason</td>
+<td>Moves between the same owner's stores</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td>Collections</td>
+<td>Phase one uses the existing categories; manual and smart collections are a separate phase</td>
+<td>Build them now</td>
+</tr>
+<tr>
+<td>2.5</td>
+<td>Language of page text</td>
+<td>One field with both languages <code>{&quot;ar&quot;: &quot;...&quot;, &quot;en&quot;: &quot;...&quot;}</code> as for products</td>
+<td>One page per language</td>
+</tr>
+<tr>
+<td>2.6</td>
+<td>Paid templates in plans</td>
+<td>Available on every plan; library size and alternate templates depend on the plan</td>
+<td>Paid templates only on higher plans</td>
+</tr>
+<tr>
+<td>2.7</td>
+<td>Who buys</td>
+<td>The store owner only, since it is a payment</td>
+<td>Anyone with the design permission</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Concepts</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Template</td>
+<td>A design the platform publishes in the catalogue, free or paid, with a fixed key such as <code>aurora</code></td>
+</tr>
+<tr>
+<td>Template version</td>
+<td>A fixed snapshot of the template with a number (1.0.0) that never changes once released</td>
+</tr>
+<tr>
+<td>Version manifest</td>
+<td>A JSON file describing the version: the settings schema, allowed sections, default page templates and presets</td>
+</tr>
+<tr>
+<td>Store library</td>
+<td>All of a store's themes: one published, the rest unpublished or archived</td>
+</tr>
+<tr>
+<td>Store theme</td>
+<td>The store's own copy of a given version, holding setting values and page templates</td>
+</tr>
+<tr>
+<td>Page template</td>
+<td>The arrangement of sections and blocks for a page type: home, product, category, free page, cart, search, account, 404</td>
+</tr>
+<tr>
+<td>Alternate template</td>
+<td>A second template for the same type with a suffix, such as <code>product.offer</code>, chosen for a given product, category or page</td>
+</tr>
+<tr>
+<td>Section</td>
+<td>A complete display unit with settings, such as a banner or a product grid</td>
+</tr>
+<tr>
+<td>Block</td>
+<td>An element inside a section, such as a heading, image or button, added and ordered within the section's limits</td>
+</tr>
+<tr>
+<td>Section group</td>
+<td>Sections shared by every page: the header and the footer</td>
+</tr>
+<tr>
+<td>Revision</td>
+<td>A saved snapshot of the theme settings or of a page template, append-only</td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>A store's right to use and publish a paid template</td>
+</tr>
+<tr>
+<td>Trial</td>
+<td>A paid theme in the store's library that can be edited and previewed but not published before purchase</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Overall architecture</h2>
+<pre><code>Platform dashboard ── releases a version (JSON manifest) ──► Backend: catalogue and versions
+                                                            │
+Merchant dashboard ── adds, edits, publishes ─────────────► Backend: library, templates, revisions, licences
+                                                            │  signed notification on publish or change
+                                                            ▼
+Storefront (Next.js) ◄── reads the published theme, the page document and its batched data ── renders on the server
+</code></pre>
+<p><strong>Where everything lives:</strong></p>
+<ul>
+<li><strong>Section and block code</strong> in the frontend repository (<code>sections</code> package), shared by every template.</li>
+<li><strong>Each template's manifest</strong> in a <code>themes/&lt;key&gt;</code> package of the frontend repository, exported as JSON and uploaded to the backend on release.</li>
+<li><strong>The merchant's values</strong> (settings, page templates, revisions) in the backend only.</li>
+<li><strong>The storefront</strong> is one application holding the code of every section, rendering any theme from its data.</li>
+</ul>
+<p><strong>Version compatibility with the storefront code:</strong> the storefront exposes an internal endpoint listing the sections and versions it supports, and its address is a platform setting. When a template version is released, the backend checks that every section in the manifest is supported by the deployed storefront; otherwise the release is refused with <code>theme_version_unsupported_sections</code>. While the address is not set (before the storefront exists), a version is released only with an explicit confirmation and a written reason, and it is recorded as released unchecked.</p>
+<h2>5. Data model (backend)</h2>
+<p>Every field always present with an explicit value, every state named, every change in an append-only record, and no permanent deletion.</p>
+<h3>5.1 Platform tables (no store isolation)</h3>
+<p><strong><code>themes</code></strong> — the catalogue:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>key</code></td>
+<td>Id and a fixed unique key</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>description</code></td>
+<td>In both languages</td>
+</tr>
+<tr>
+<td><code>pricing_type</code></td>
+<td><code>free</code> or <code>paid</code></td>
+</tr>
+<tr>
+<td><code>price_amount</code>, <code>currency</code></td>
+<td>0 for free</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>draft</code>, <code>in_review</code>, <code>published</code> or <code>retired</code></td>
+</tr>
+<tr>
+<td><code>is_default</code></td>
+<td>The default free template, exactly one on the platform</td>
+</tr>
+<tr>
+<td><code>preview_images</code></td>
+<td>Catalogue images (platform media ids)</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>Categories such as fashion, electronics</td>
+</tr>
+<tr>
+<td><code>latest_version_id</code></td>
+<td>The latest released version</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>theme_versions</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme_id</code>, <code>version</code></td>
+<td>A number such as 1.0.0, unique per template</td>
+</tr>
+<tr>
+<td><code>schema_version</code></td>
+<td>The manifest format version</td>
+</tr>
+<tr>
+<td><code>manifest</code></td>
+<td>The full manifest (JSONB)</td>
+</tr>
+<tr>
+<td><code>changelog</code></td>
+<td>In both languages</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>draft</code>, <code>released</code> or <code>withdrawn</code></td>
+</tr>
+<tr>
+<td><code>migrates_from</code></td>
+<td>The versions that have a migration to this one</td>
+</tr>
+<tr>
+<td><code>released_at</code>, <code>released_by_admin_id</code>, <code>released_by_name</code></td>
+<td>Who released it and when</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>theme_status_changes</code></strong> (append-only): a template's or version's state change: from, to, reason, administrator and when.</p>
+<h3>5.2 Store tables (under store isolation)</h3>
+<p><strong><code>theme_licenses</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme_id</code></td>
+<td>The template</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>free</code>, <code>purchase</code> or <code>grant</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>pending_payment</code>, <code>active</code>, <code>refunded</code> or <code>revoked</code></td>
+</tr>
+<tr>
+<td><code>invoice_id</code></td>
+<td>The purchase invoice, or none for free and granted</td>
+</tr>
+<tr>
+<td><code>price_amount</code>, <code>currency</code></td>
+<td>What was actually paid, 0 for free</td>
+</tr>
+<tr>
+<td><code>activated_at</code>, <code>ended_at</code></td>
+<td>When the licence started and ended</td>
+</tr>
+<tr>
+<td><code>fallback_at</code></td>
+<td>When the store switches to the default template after revocation, or none</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>theme_license_events</code></strong> (append-only): <code>requested</code>, <code>activated</code>, <code>refunded</code>, <code>revoked</code>, <code>transferred</code> and <code>granted</code>, with amount, reason, who did it (merchant or administrator, by id and name) and when.</p>
+<p><strong><code>store_themes</code></strong> — the library:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme_id</code>, <code>theme_version_id</code></td>
+<td>The template and the version this copy was built on</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>A name the merchant gives</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>published</code>, <code>unpublished</code> or <code>archived</code></td>
+</tr>
+<tr>
+<td><code>license_status</code></td>
+<td><code>not_required</code>, <code>trial</code>, <code>licensed</code> or <code>grandfathered</code> (kept from when the template was free; section 7.3)</td>
+</tr>
+<tr>
+<td><code>origin</code></td>
+<td><code>added</code>, <code>duplicated</code>, <code>updated</code> or <code>migrated</code></td>
+</tr>
+<tr>
+<td><code>parent_store_theme_id</code></td>
+<td>The source when duplicated or updated</td>
+</tr>
+<tr>
+<td><code>settings_data</code></td>
+<td>The theme's setting values (JSONB)</td>
+</tr>
+<tr>
+<td><code>settings_revision_id</code></td>
+<td>The published revision of the settings</td>
+</tr>
+<tr>
+<td><code>published_at</code>, <code>archived_at</code></td>
+<td>Dates</td>
+</tr>
+</tbody>
+</table></div>
+<p>A partial unique index: one published theme per store.</p>
+<p><strong><code>store_theme_templates</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>store_theme_id</code></td>
+<td>The theme</td>
+</tr>
+<tr>
+<td><code>template_type</code></td>
+<td><code>index</code>, <code>product</code>, <code>category</code>, <code>page</code>, <code>cart</code>, <code>search</code>, <code>account</code>, <code>not_found</code>, <code>header</code> or <code>footer</code></td>
+</tr>
+<tr>
+<td><code>suffix</code></td>
+<td><code>default</code> or the alternate template's name</td>
+</tr>
+<tr>
+<td><code>draft_document</code></td>
+<td>The current draft (JSONB)</td>
+</tr>
+<tr>
+<td><code>published_revision_id</code></td>
+<td>The published revision</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code> or <code>archived</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>store_theme_revisions</code></strong> (append-only): <code>target</code> (<code>settings</code> or a page template), the full document, <code>kind</code> (<code>saved</code>, <code>published</code>, <code>restored</code> or <code>migrated</code>), a note, who did it by id and name, and when. Rolling back creates a new <code>restored</code> revision and never changes the old one.</p>
+<p><strong><code>store_theme_publications</code></strong> (append-only): which theme was published, what was published before it, who, when, and the reason (<code>merchant</code>, <code>license_fallback</code> or <code>migration</code>).</p>
+<p><strong><code>media_assets</code></strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>image</code></td>
+</tr>
+<tr>
+<td><code>path</code>, <code>url</code></td>
+<td>Where the file is</td>
+</tr>
+<tr>
+<td><code>width</code>, <code>height</code>, <code>bytes</code>, <code>mime</code></td>
+<td>Its properties</td>
+</tr>
+<tr>
+<td><code>alt</code></td>
+<td>In both languages</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>The generated sizes</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code> or <code>archived</code></td>
+</tr>
+<tr>
+<td><code>uploaded_by_user_id</code>, <code>uploaded_by_name</code></td>
+<td>Who uploaded it</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>upload</code> (uploaded to the store), <code>migrated</code> (an existing file already in the store's own folder) or <code>external</code> (an address outside it, with no stored file). Theme and page documents accept only <code>upload</code> and <code>migrated</code>: an external image cannot be used in a theme or a page</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>pages</code></strong> — free-form pages:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slug</code></td>
+<td>Unique in the store, and not a reserved path</td>
+</tr>
+<tr>
+<td><code>title</code>, <code>body</code></td>
+<td>In both languages; rich text with an allowlist of tags</td>
+</tr>
+<tr>
+<td><code>template_suffix</code></td>
+<td><code>default</code> or an alternate template</td>
+</tr>
+<tr>
+<td><code>seo</code></td>
+<td>Title and description in both languages</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>draft</code>, <code>published</code> or <code>archived</code></td>
+</tr>
+<tr>
+<td><code>published_at</code></td>
+<td>The date</td>
+</tr>
+</tbody>
+</table></div>
+<p>With an append-only record of its changes.</p>
+<p><strong>Added columns:</strong> <code>products.template_suffix</code> and <code>categories.template_suffix</code> with the value <code>default</code>, and <code>products.image_media_ids</code> next to the current URLs during the transition.</p>
+<h3>5.3 Reserved paths</h3>
+<p><code>products</code>, <code>categories</code>, <code>cart</code>, <code>checkout</code>, <code>account</code>, <code>orders</code>, <code>search</code>, <code>pages</code>, <code>api</code>, <code>preview</code> and <code>unsubscribe</code>, and any path starting with an underscore. The list is a platform setting shared with the storefront.</p>
+<h2>6. JSON documents</h2>
+<h3>6.1 The version manifest</h3>
+<pre><code class="language-json">{
+  &quot;schemaVersion&quot;: 1,
+  &quot;theme&quot;: &quot;aurora&quot;,
+  &quot;version&quot;: &quot;1.2.0&quot;,
+  &quot;settings&quot;: [
+    { &quot;group&quot;: &quot;colors&quot;, &quot;label&quot;: { &quot;ar&quot;: &quot;الألوان&quot;, &quot;en&quot;: &quot;Colours&quot; },
+      &quot;fields&quot;: [
+        { &quot;id&quot;: &quot;color_primary&quot;, &quot;type&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#0F766E&quot;,
+          &quot;label&quot;: { &quot;ar&quot;: &quot;اللون الأساسي&quot;, &quot;en&quot;: &quot;Primary colour&quot; } },
+        { &quot;id&quot;: &quot;font_heading&quot;, &quot;type&quot;: &quot;font&quot;, &quot;default&quot;: &quot;ibm-plex-sans-arabic&quot;,
+          &quot;label&quot;: { &quot;ar&quot;: &quot;خط العناوين&quot;, &quot;en&quot;: &quot;Heading font&quot; } }
+      ] }
+  ],
+  &quot;sections&quot;: [
+    { &quot;type&quot;: &quot;hero&quot;, &quot;version&quot;: 2, &quot;maxPerPage&quot;: 3, &quot;templates&quot;: [&quot;index&quot;, &quot;page&quot;, &quot;category&quot;],
+      &quot;blocks&quot;: { &quot;allowed&quot;: [&quot;heading&quot;, &quot;text&quot;, &quot;button&quot;], &quot;max&quot;: 6 } },
+    { &quot;type&quot;: &quot;productGrid&quot;, &quot;version&quot;: 1, &quot;templates&quot;: [&quot;index&quot;, &quot;page&quot;, &quot;category&quot;] }
+  ],
+  &quot;templates&quot;: {
+    &quot;index&quot;: { &quot;sections&quot;: [ { &quot;id&quot;: &quot;hero-1&quot;, &quot;type&quot;: &quot;hero&quot;, &quot;settings&quot;: {}, &quot;blocks&quot;: [] } ] },
+    &quot;product&quot;: { &quot;sections&quot;: [ { &quot;id&quot;: &quot;main&quot;, &quot;type&quot;: &quot;productMain&quot;, &quot;locked&quot;: true } ] }
+  },
+  &quot;presets&quot;: [
+    { &quot;id&quot;: &quot;dark&quot;, &quot;label&quot;: { &quot;ar&quot;: &quot;داكن&quot;, &quot;en&quot;: &quot;Dark&quot; }, &quot;settings&quot;: { &quot;color_primary&quot;: &quot;#111827&quot; } }
+  ]
+}
+</code></pre>
+<p>Allowed field types: <code>text</code>, <code>richtext</code>, <code>number</code>, <code>range</code>, <code>checkbox</code>, <code>select</code>, <code>color</code>, <code>font</code>, <code>image</code>, <code>product</code>, <code>category</code>, <code>page</code> and <code>link</code>. A text field holds both languages.</p>
+<h3>6.2 The page-template document</h3>
+<pre><code class="language-json">{
+  &quot;schemaVersion&quot;: 1,
+  &quot;sections&quot;: [
+    { &quot;id&quot;: &quot;hero-1&quot;, &quot;type&quot;: &quot;hero&quot;, &quot;version&quot;: 2, &quot;disabled&quot;: false,
+      &quot;settings&quot;: { &quot;image&quot;: { &quot;mediaId&quot;: &quot;m_9f2&quot; }, &quot;height&quot;: &quot;large&quot; },
+      &quot;blocks&quot;: [
+        { &quot;id&quot;: &quot;b1&quot;, &quot;type&quot;: &quot;heading&quot;, &quot;settings&quot;: { &quot;text&quot;: { &quot;ar&quot;: &quot;عروض الصيف&quot;, &quot;en&quot;: &quot;Summer sale&quot; } } },
+        { &quot;id&quot;: &quot;b2&quot;, &quot;type&quot;: &quot;button&quot;, &quot;settings&quot;: { &quot;label&quot;: { &quot;ar&quot;: &quot;تسوق الآن&quot;, &quot;en&quot;: &quot;Shop now&quot; },
+          &quot;link&quot;: { &quot;type&quot;: &quot;category&quot;, &quot;id&quot;: &quot;c_29&quot; } } }
+      ] },
+    { &quot;id&quot;: &quot;grid-1&quot;, &quot;type&quot;: &quot;productGrid&quot;, &quot;version&quot;: 1,
+      &quot;settings&quot;: { &quot;source&quot;: { &quot;type&quot;: &quot;category&quot;, &quot;id&quot;: &quot;c_29&quot; }, &quot;limit&quot;: 8 } }
+  ]
+}
+</code></pre>
+<h3>6.3 Validation rules</h3>
+<ul>
+<li>The backend validates on every save and publish with a JSON Schema exported from the <code>theme-schema</code> package, and the frontends validate with the same schema through Zod.</li>
+<li>No section, block or field outside the version manifest is accepted.</li>
+<li>References (product, category, page, media) must belong to the same store; an archived reference renders a safe fallback.</li>
+<li>Limits (number of sections and blocks, document size) are platform settings. The document size is checked first, for page templates and theme settings alike: a document over the limit gets only the size error.</li>
+<li>Field lengths, when the manifest gives a field no maximum of its own, are platform settings too: a text field up to <code>themes.text_max_chars</code> (1000), a rich-text field up to <code>themes.richtext_max_chars</code> (20000), and a link up to <code>themes.link_max_chars</code> (2000) characters. A product grid with no number in its settings shows <code>themes.grid_default_limit</code> (8) products and never more than <code>themes.grid_max_limit</code> (48).</li>
+<li>Locked sections (<code>locked</code>), such as the main product content, cannot be removed, duplicated or disabled: disabling one is refused with 422 <code>fields.theme_locked_disabled</code> at <code>sections.N.disabled</code>, and an update to a new version turns a disabled locked section back on, listed in the migration report as given its default, with the reason that it is locked.</li>
+</ul>
+<h2>7. States and business rules</h2>
+<h3>7.1 Template and version</h3>
+<ul>
+<li>Template: <code>draft</code>, then <code>in_review</code>, then <code>published</code>, and it can be <code>retired</code>. A retired template leaves the catalogue and keeps working for stores that have it.</li>
+<li>Version: <code>draft</code>, then <code>released</code>, and it can be <code>withdrawn</code> before stores start updating to it. A released version is never edited.</li>
+<li>Releasing and withdrawing run under a lock on the template and re-check the version's state inside it, so two of them never cross. A withdrawal is refused with 409 when a store has a theme on the version (<code>theme_version_in_use</code>), when it is the last released version of a published or default template (<code>theme_version_last_released</code>: merchants could add nothing, new stores would get no theme and the licence fallback would stop), or when stores on an older version reach a newer one only through it (<code>theme_version_in_chain</code>, with the broken paths in <code>errors.update_paths</code>).</li>
+</ul>
+<h3>7.2 The library</h3>
+<ul>
+<li><strong>Adding</strong> creates an unpublished theme from the latest version, with the manifest's default settings and templates, with <code>not_required</code> for free, <code>trial</code> for a paid template without a licence, and <code>licensed</code> for a store holding one.</li>
+<li><strong>The maximum</strong> number of non-archived themes: a plan limit (<code>max_store_themes</code>). It is counted under the store lock, in the same transaction as the new theme: of two parallel requests for the last free place, one succeeds and the other is refused with 402.</li>
+<li><strong>One change at a time per store:</strong> adding, duplicating and updating a theme run under the store lock, so two parallel requests never see a stale library or licence state.</li>
+<li><strong>Publishing:</strong> a <code>trial</code> theme cannot be published (<code>theme_license_required</code>); a <code>grandfathered</code> one can. Publishing unpublishes the previous theme, is recorded in the publication record, and sends a cache-refresh notification.</li>
+<li><strong>Archiving:</strong> the published theme cannot be archived (<code>theme_is_published</code>). Archiving can be undone.</li>
+<li><strong>Duplicating</strong> creates a full unpublished copy that records its source. The copy's licence state is recomputed from the store's licences at that moment, under the lock, and is not inherited from the source: a copy of a theme whose licence has since ended is <code>trial</code>, not <code>licensed</code>. The same applies to the copy made by an update (section 7.5). A copy keeps each alternate template's <code>archived_at</code>, so an archived alternate stays archived.</li>
+</ul>
+<h3>7.3 The licence</h3>
+<ul>
+<li><strong>Purchase:</strong> the store owner asks to buy; a <code>pending_payment</code> licence is created with an immediate invoice holding a <code>theme_license</code> line. It is paid through the existing payment path (a manual transfer the merchant reports and the platform records, or any method added later). A purchase is refused while the store is winding down (409 <code>store_winding_down.theme_license</code>) or suspended or closed (409 <code>store_not_active.theme_license</code>). The licence answers show the full invoice only to the store owner or a member with the settings permission; anyone else sees only <code>{id, number, status}</code>.</li>
+<li><strong>Activation:</strong> when the invoice is paid in full the licence becomes <code>active</code>, and the template's themes in the library move from <code>trial</code> to <code>licensed</code>.</li>
+<li><strong>Refund:</strong> from the platform dashboard within the refund period (setting), with a written reason. The licence becomes <code>refunded</code>, and <code>fallback_at</code> is set after a grace period (setting). The refund event records <code>refunded_amount</code> as <code>{from: previous, to: previous + amount}</code>.</li>
+<li><strong>Revocation:</strong> for fraud or dispute, with a written reason and the same effect.</li>
+<li><strong>The switch when the grace period ends:</strong> if the published theme is from a template that lost its licence, the default free template is published automatically (reason <code>license_fallback</code>), and the old theme stays in the library as <code>trial</code>.</li>
+<li><strong>Grant:</strong> the platform grants a free licence to a store with a written reason.</li>
+<li><strong>Transfer:</strong> by the platform only, with a written reason, recorded as <code>transferred</code> events in both stores.</li>
+<li><strong>Active stores only:</strong> a grant or a transfer to a store that is not active is refused with 409 <code>store_not_active</code> (with <code>store_id</code> and <code>store_status</code>).</li>
+<li><strong>Serialised per store:</strong> every licence change (request, activation, refund, revocation, grant, transfer, cancellation) runs under the store's lock, the same lock as adding, duplicating and updating themes, so a licence change and a new copy never race.</li>
+<li><strong>A change between free and paid</strong> (decision D-16): when the platform changes a template's <code>pricing_type</code>, a queued job carries it to every store that has had a theme on the template, store by store, each in its own transaction under the store lock; one store's failure is logged and the others go ahead, and running it again changes nothing already changed. Each change is a <code>license_changed</code> event with the reason <code>pricing_changed</code>; licences themselves stay as they are. Paid to free: <code>trial</code>, <code>licensed</code> and <code>grandfathered</code> themes become <code>not_required</code>. Free to paid: <code>not_required</code> themes become <code>grandfathered</code>, so no store loses a theme it has: it may still be published, but a copy of it is <code>trial</code> and an update to a newer version needs a licence.</li>
+</ul>
+<h3>7.4 Revisions and publishing within a theme</h3>
+<ul>
+<li>Each page template has one working draft, and saving adds a <code>saved</code> revision.</li>
+<li><strong>Publishing</strong> creates a <code>published</code> revision and makes it the one shown.</li>
+<li><strong>Rolling back</strong> to an old revision creates a draft from it and a <code>restored</code> revision, which is then published the usual way.</li>
+<li><strong>A new alternate template:</strong> its published document is the source's published one and its draft the source's draft, both validated (422 <code>theme_document_invalid</code> or <code>theme_reference_invalid</code>).</li>
+<li><strong>Numbering and locking:</strong> revision numbers are given under a lock on the theme row; saving, publishing, archiving and restoring lock the theme, then the template, and re-check inside the lock; saving settings merges with the locked draft, and publishing reads the draft inside the lock, so two editors never silently overwrite each other or publish a stale draft.</li>
+<li>The number of revisions kept per target is a setting; older ones are moved to an archive, and published ones are never removed.</li>
+</ul>
+<h3>7.5 Updating to a new version</h3>
+<ol>
+<li>When a version is released, the stores that have the template are notified.</li>
+<li>The merchant presses &quot;Add the new version&quot;, which creates a new unpublished theme (<code>origin = updated</code>).</li>
+<li>Settings and page templates are migrated by steps defined for each version: renaming a field, a default for a new field, converting a section to its newer version. A reference that is no longer valid is dropped, with the reason <code>reference_invalid</code> in the report, and its field gets its default, marked <code>replaced_invalid</code>.</li>
+<li>A migration report is shown: what was carried over, what was added with its default, and what is no longer supported.</li>
+<li>The merchant reviews and publishes, and the old theme stays in the library.</li>
+</ol>
+<h2>8. API</h2>
+<h3>8.1 Platform dashboard (new permission <code>themes.manage</code>)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /platform/themes</code></td>
+<td>The catalogue in every state</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes</code></td>
+<td>Create a template</td>
+</tr>
+<tr>
+<td><code>PATCH /platform/themes/{id}</code></td>
+<td>Edit details, price and state, with a reason for every price or state change</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes/{id}/versions</code></td>
+<td>Upload a new version manifest as a draft</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes/{id}/versions/{versionId}/release</code></td>
+<td>Release after the compatibility check</td>
+</tr>
+<tr>
+<td><code>POST /platform/themes/{id}/versions/{versionId}/withdraw</code></td>
+<td>Withdraw, with a reason; refused by the rules in section 7.1</td>
+</tr>
+<tr>
+<td><code>GET /platform/stores/{id}/theme-licenses</code></td>
+<td>A store's licences</td>
+</tr>
+<tr>
+<td><code>POST /platform/stores/{id}/theme-licenses</code></td>
+<td>A grant, with a reason</td>
+</tr>
+<tr>
+<td><code>POST /platform/theme-licenses/{id}/refund</code></td>
+<td>A refund, with a reason</td>
+</tr>
+<tr>
+<td><code>POST /platform/theme-licenses/{id}/revoke</code></td>
+<td>A revocation, with a reason</td>
+</tr>
+<tr>
+<td><code>POST /platform/theme-licenses/{id}/transfer</code></td>
+<td>A transfer to another store, with a reason</td>
+</tr>
+<tr>
+<td><code>GET /platform/reports/themes</code></td>
+<td>Sales and use per template</td>
+</tr>
+</tbody>
+</table></div>
+<h3>8.2 Merchant dashboard (new store permission <code>themes</code>; buying is for the store owner only)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /admin/theme-catalog</code></td>
+<td>Published templates with the store's licence state for each</td>
+</tr>
+<tr>
+<td><code>GET /admin/theme-catalog/{key}</code></td>
+<td>Details, versions and changelog</td>
+</tr>
+<tr>
+<td><code>GET /admin/themes</code></td>
+<td>The library</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes</code></td>
+<td>Add a template to the library</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/duplicate</code></td>
+<td>Duplicate</td>
+</tr>
+<tr>
+<td><code>PATCH /admin/themes/{id}</code></td>
+<td>Rename</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/publish</code></td>
+<td>Publish</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/archive</code> and <code>/restore</code></td>
+<td>Archive and restore</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/update</code></td>
+<td>Create a copy on the latest version with a migration report</td>
+</tr>
+<tr>
+<td><code>GET</code> and <code>PUT /admin/themes/{id}/settings</code></td>
+<td>Theme settings (draft)</td>
+</tr>
+<tr>
+<td><code>GET /admin/themes/{id}/templates</code></td>
+<td>Page templates and alternates</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/templates</code></td>
+<td>Create an alternate template</td>
+</tr>
+<tr>
+<td><code>GET</code> and <code>PUT /admin/themes/{id}/templates/{templateId}</code></td>
+<td>Read and save the draft</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/templates/{templateId}/publish</code></td>
+<td>Publish the template</td>
+</tr>
+<tr>
+<td><code>GET /admin/themes/{id}/revisions</code></td>
+<td>Revisions, filtered by target</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/revisions/{revisionId}/restore</code></td>
+<td>Roll back to a revision</td>
+</tr>
+<tr>
+<td><code>POST /admin/themes/{id}/preview-token</code></td>
+<td>A short-lived preview token</td>
+</tr>
+<tr>
+<td><code>POST /admin/theme-licenses</code></td>
+<td>Ask to buy (store owner), returns the invoice</td>
+</tr>
+<tr>
+<td><code>GET /admin/theme-licenses</code></td>
+<td>The store's licences and their events</td>
+</tr>
+<tr>
+<td><code>GET</code>, <code>POST</code>, <code>PATCH /admin/pages</code>, and <code>POST /admin/pages/{id}/publish</code> and <code>/archive</code></td>
+<td>Free-form pages</td>
+</tr>
+<tr>
+<td><code>GET</code>, <code>POST</code>, <code>PATCH /admin/media</code>, and <code>POST /admin/media/{id}/archive</code></td>
+<td>The media library</td>
+</tr>
+</tbody>
+</table></div>
+<p>Searching templates, in the catalogue and in the platform's list, treats <code>%</code> and <code>_</code> as themselves, not as wildcards.</p>
+<h3>8.3 Storefront</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /storefront/theme</code></td>
+<td>The published theme: template key, version, settings, header and footer, and revision number</td>
+</tr>
+<tr>
+<td><code>GET /storefront/render?path=...</code></td>
+<td>Resolves the path to a page type and template, and returns the published template document with all referenced data batched in one response</td>
+</tr>
+<tr>
+<td><code>GET /storefront/pages/{slug}</code></td>
+<td>A published free-form page</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a valid preview token, the first two return the draft instead of the published version, with an <code>X-Robots-Tag: noindex</code> header.</p>
+<p>In <code>/storefront/theme</code>, <code>brand.logo</code> is <code>{status, url}</code>: <code>status</code> is <code>none</code>, <code>active</code>, <code>archived</code> or <code>missing</code>, and <code>url</code> is <code>null</code> unless the status is <code>active</code>.</p>
+<h3>8.4 Cache-refresh notification</h3>
+<p>When a theme, template or page is published, or a product, category, price or stock changes, the backend sends from the job queue a signed request (HMAC with a shared secret) to <code>POST /api/revalidate</code> on the storefront, with tags such as <code>store:{id}</code>, <code>theme:{id}</code> and <code>product:{id}</code>. Failures are retried, and every notification is recorded. The wait before each retry is <code>themes.revalidate_backoff_base_seconds</code> (10) × 3^(attempt − 1) seconds, never above <code>themes.revalidate_backoff_max_seconds</code> (900). If writing a notification's record fails, the record is retried from the queue (<code>RecordStorefrontNotification</code>, up to <code>themes.revalidate_max_attempts</code> attempts) and then logged as an error (<code>storefront_notification_not_recorded</code>).</p>
+<p><strong>Narrow tags</strong> (decision D-11): <code>store:{id}</code>, which clears the whole store, is sent only on whole-store events: a theme published, theme settings published, a header or footer template published, and the branding changed. A product change sends <code>product:{id}</code>, <code>grid:store</code> (the store's newest-products grids) and <code>grid:category:{id}</code> for the product's category and every category above it, since a category's grid shows its whole branch. A category change sends <code>categories:top</code> (the category lists) and the grids of the category and every category above it. A move also sends the tag of the previous category or parent. <code>GET /storefront/render</code> returns the same tags for what it shows (<code>grid:store</code> for a grid with no source, <code>grid:category:{id}</code> for a category's grid, <code>categories:top</code> for a category list), with one query per grid source.</p>
+<p><strong>The storefront addresses</strong> (<code>themes.storefront_revalidate_url</code> and <code>themes.storefront_capabilities_url</code>) are outbound addresses: <code>https</code> only, no user name or password in the address, and after DNS resolution public addresses only (IPv4 inside IPv6 included; cloud metadata addresses refused). The sender checks the address again before each call and does not follow redirects: a refused address leaves the notification <code>failed</code> with <code>last_error</code> <code>refused_address:&lt;problem&gt;</code>, and the capabilities check answers 502 <code>storefront_capabilities_unavailable</code> with <code>errors.refused</code>. Only a super administrator changes either address (403 <code>forbidden.outbound_url_super_only</code>), with a reason of 3 to 300 characters stored in the platform settings' history.</p>
+<h3>8.5 New error codes</h3>
+<p><code>theme_license_required</code>, <code>theme_is_published</code>, <code>theme_library_full</code>, <code>theme_not_available</code>, <code>theme_version_unsupported_sections</code>, <code>theme_document_invalid</code>, <code>theme_reference_invalid</code>, <code>template_suffix_taken</code>, <code>page_slug_reserved</code>, <code>page_slug_taken</code>, <code>license_already_active</code>, <code>license_not_refundable</code>, <code>refund_window_passed</code>, <code>preview_token_invalid</code>, and <code>theme_version_exists</code> (409: two uploads of the same version number at once; the second is refused and the first stands), <code>theme_version_last_released</code> and <code>theme_version_in_chain</code> (409: a withdrawal refused, section 7.1), <code>store_not_active</code> and <code>store_winding_down.theme_license</code> (409: a licence change refused by the store's status, section 7.3), <code>fields.theme_locked_disabled</code> (422: a locked section disabled, section 6.3), and <code>storefront_capabilities_unavailable</code> (502: the storefront's list of supported sections could not be read); all in Arabic and English in the translation files.</p>
+<h2>9. Billing</h2>
+<ul>
+<li><strong>A new line type</strong> on invoices: <code>theme_license</code>, described in both languages from the translation files.</li>
+<li><strong>An immediate invoice</strong> created on request, the way upgrade invoices are, and paid through the existing path including partial payments and payment records.</li>
+<li><strong>Activation</strong> only when paid in full.</li>
+<li><strong>A refund</strong> is recorded as a reversing entry on the invoice with amount, reason and who did it; no money moves automatically.</li>
+<li><strong>No commission</strong> on template purchases.</li>
+</ul>
+<h2>10. The storefront (Next.js)</h2>
+<ul>
+<li><strong>Resolution:</strong> host → store → <code>GET /storefront/theme</code> (long cache tagged with the theme) → <code>GET /storefront/render</code> for the path (cache tagged with the page and its references).</li>
+<li><strong>Section registry:</strong> each section type and version maps to a server component; an unsupported type or version is skipped safely and logged as a monitored error.</li>
+<li><strong>Settings</strong> become CSS variables on the root, so changing colours or fonts needs no build.</li>
+<li><strong>Price and stock</strong> are fetched with a very short cache, and template content with a long cache cleared by the notification.</li>
+<li><strong>Preview:</strong> the preview token is stored in a preview-only cookie and shows the draft with no cache, with <code>noindex</code>.</li>
+<li><strong>Talking to the editor:</strong> in preview inside the editor's frame, the storefront receives messages from the merchant dashboard (<code>postMessage</code> from a trusted origin only) to re-render at once, and sends back any section clicked so it opens in the editor.</li>
+<li><strong>Language and direction:</strong> text from the two-language field following the visitor's language, direction from the language, and <code>hreflang</code> links between the two languages.</li>
+<li><strong>SEO:</strong> titles and descriptions from the page or the settings, a sitemap per domain, and structured data for products.</li>
+</ul>
+<h2>11. Merchant dashboard</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design → Library</td>
+<td>The published theme on top, then the unpublished ones with their state (trial, licensed, free), and buttons: customise, preview, publish, duplicate, rename, archive, update available</td>
+</tr>
+<tr>
+<td>Design → Catalogue</td>
+<td>Template cards with images, price and category, a free or paid filter, and a details page with the changelog and &quot;Try&quot; and &quot;Buy&quot; buttons</td>
+</tr>
+<tr>
+<td>Preview before adding</td>
+<td>The store with the merchant's own products, on mobile and desktop</td>
+</tr>
+<tr>
+<td>Purchase</td>
+<td>A price summary, then the invoice and payment instructions, then the licence state</td>
+</tr>
+<tr>
+<td>The editor</td>
+<td>Three parts: the tree of sections and blocks with drag and drop and hiding, a live preview in a frame, and the settings form of the selected element; a template switcher (home, product...); a language switcher for text; save, publish and revisions buttons</td>
+</tr>
+<tr>
+<td>Theme settings</td>
+<td>The groups from the manifest (colours, fonts, logo...) with presets</td>
+</tr>
+<tr>
+<td>Alternate templates</td>
+<td>Create an alternate template and choose it from the product, category or free page</td>
+</tr>
+<tr>
+<td>Free-form pages</td>
+<td>List, edit, publish and archive</td>
+</tr>
+<tr>
+<td>Media</td>
+<td>Upload, alt text in both languages, search, archive</td>
+</tr>
+<tr>
+<td>Revisions</td>
+<td>A list by date, author and kind, with preview and rollback</td>
+</tr>
+<tr>
+<td>Updates</td>
+<td>Available versions, their changelog and the migration report</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The editor:</strong> Puck behind an adapter between its document and the Souqly document, after the trial passes the criteria in the review document; otherwise a custom editor on the same document. The editor never enters storefront bundles.</p>
+<h2>12. Platform dashboard</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Templates</td>
+<td>A list by state, create and edit, price, catalogue images</td>
+</tr>
+<tr>
+<td>Versions</td>
+<td>Upload the manifest, the validation and compatibility result, release, withdraw, changelog</td>
+</tr>
+<tr>
+<td>Licences</td>
+<td>Search by store or template, and grant, refund, revoke and transfer, each with a reason</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td>Sales, refunds and number of stores per template and version</td>
+</tr>
+<tr>
+<td>Store details</td>
+<td>A tab for themes, licences and the publication record</td>
+</tr>
+</tbody>
+</table></div>
+<h2>13. Shared frontend packages</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>theme-schema</code></td>
+<td>The manifest and template-document schemas in Zod, a JSON Schema export for the backend, and the migration steps between versions</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td>Section and block components for rendering, and their settings definitions for the editor</td>
+</tr>
+<tr>
+<td><code>themes/&lt;key&gt;</code></td>
+<td>Each template's manifest, images and presets</td>
+</tr>
+<tr>
+<td><code>api-types</code></td>
+<td>Generated from the OpenAPI file</td>
+</tr>
+<tr>
+<td><code>ui-admin</code></td>
+<td>Components for both dashboards</td>
+</tr>
+</tbody>
+</table></div>
+<p>A command in the frontend repository builds a template's manifest and uploads it to the platform, and another checks that every section in the manifest exists in <code>sections</code>.</p>
+<h2>14. Security</h2>
+<ul>
+<li>No code or CSS from merchants; rich text with an allowlist of tags enforced in the backend.</li>
+<li>Preview tokens are signed, short-lived (setting), bound to the store and theme, and <code>noindex</code>.</li>
+<li>The cache-refresh notification is signed, and any unsigned request to the refresh path is refused.</li>
+<li>Messages between the editor and the preview are accepted only from the merchant dashboard's origin.</li>
+<li>Every reference in a document is checked to belong to the store, and a media reference must be an uploaded or migrated file (<code>source</code> <code>upload</code> or <code>migrated</code>): external images are refused.</li>
+<li>The addresses the server itself calls (the storefront addresses) follow the outbound-address rule in section 8.4 and are changed only by a super administrator with a reason.</li>
+<li>Purchases and refunds record who did them and why.</li>
+</ul>
+<h2>15. Performance and caching</h2>
+<ul>
+<li>The cache key: domain, language, path and the published revision number.</li>
+<li>Batched data in <code>render</code> avoids one request per section.</li>
+<li>Images in generated sizes, with fixed dimensions and lazy loading below the fold.</li>
+<li>A JavaScript budget per storefront route, checked in continuous integration.</li>
+<li>Targets: LCP up to 2.5 seconds, INP up to 200 milliseconds, and CLS up to 0.1 at the 75th percentile.</li>
+</ul>
+<h2>16. New settings</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Start</th>
+<th>Bounds</th>
+<th>Who changes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>themes.refund_window_days</code></td>
+<td>14</td>
+<td>0 to 90</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.license_fallback_days</code></td>
+<td>7</td>
+<td>0 to 60</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.revisions_kept</code></td>
+<td>50</td>
+<td>10 to 500</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.max_sections_per_template</code></td>
+<td>25</td>
+<td>5 to 100</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.max_blocks_per_section</code></td>
+<td>50</td>
+<td>5 to 200</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.max_document_kb</code></td>
+<td>256</td>
+<td>32 to 2048</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.preview_token_minutes</code></td>
+<td>60</td>
+<td>5 to 1440</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.revalidate_backoff_base_seconds</code></td>
+<td>10</td>
+<td>1 to 600</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.revalidate_backoff_max_seconds</code></td>
+<td>900</td>
+<td>10 to 86400</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.grid_default_limit</code></td>
+<td>8</td>
+<td>1 to 200, not above the maximum</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.grid_max_limit</code></td>
+<td>48</td>
+<td>4 to 200</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.text_max_chars</code></td>
+<td>1000</td>
+<td>100 to 10000</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.richtext_max_chars</code></td>
+<td>20000</td>
+<td>1000 to 200000</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.link_max_chars</code></td>
+<td>2000</td>
+<td>200 to 8000</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.reserved_paths</code></td>
+<td>The list in 5.3</td>
+<td>A list</td>
+<td>Platform</td>
+</tr>
+<tr>
+<td><code>themes.storefront_revalidate_url</code></td>
+<td>From the environment, or none</td>
+<td>An outbound address (section 8.4)</td>
+<td>Super administrator, with a reason</td>
+</tr>
+<tr>
+<td><code>themes.storefront_capabilities_url</code></td>
+<td>From the environment, or none</td>
+<td>An outbound address (section 8.4)</td>
+<td>Super administrator, with a reason</td>
+</tr>
+<tr>
+<td><code>data.retention.preview_token_days</code></td>
+<td>90</td>
+<td>7 to 3650</td>
+<td>Platform (<code>maintenance:prune</code> removes preview tokens expired longer than this)</td>
+</tr>
+<tr>
+<td><code>media.max_upload_kb</code></td>
+<td>The current image setting</td>
+<td></td>
+<td>Platform</td>
+</tr>
+</tbody>
+</table></div>
+<h2>17. Permissions and plans</h2>
+<ul>
+<li><strong>A new store permission</strong> <code>themes</code> (design and templates): the library, editor, free pages and media. Buying is for the store owner only.</li>
+<li><strong>A new platform permission</strong> <code>themes.manage</code>.</li>
+<li><strong>New plan entitlements:</strong>
+<ul>
+<li><code>max_store_themes</code>: non-archived themes in the library.</li>
+<li><code>alternate_templates</code>: the alternate-templates feature.</li>
+<li><code>max_pages</code>: number of free-form pages.</li>
+</ul>
+</li>
+<li><strong>On a plan downgrade:</strong> the existing &quot;above the plan's limits&quot; system applies with its grace period.</li>
+</ul>
+<h2>18. Notifications</h2>
+<ul>
+<li>To the merchant:
+<ul>
+<li>Licence activated.</li>
+<li>A new version available. A release first plans the stores to tell, then queues one job for every 200 stores, each short and retried on its own.</li>
+<li>A refund or revocation with the switch date.</li>
+<li>The switch to the default template.</li>
+</ul>
+</li>
+<li>To the platform: a new purchase request.</li>
+<li>All in the recipient's language.</li>
+</ul>
+<h2>19. Migrating existing stores</h2>
+<ul>
+<li>The default free template and its first version are created.</li>
+<li>For every existing store: a published theme from it (<code>origin = migrated</code>), with settings taken from the current logo and primary colour, licence state <code>not_required</code> (a free template needs no licence record), and a publication record with reason <code>migration</code>.</li>
+<li>Existing product images are registered in the media library gradually by a queued job, keeping the URLs until the transition is complete.</li>
+</ul>
+<h2>20. Testing</h2>
+<ul>
+<li><strong>Backend:</strong>
+<ul>
+<li>Every allowed and forbidden state change.</li>
+<li>One published theme.</li>
+<li>Trials cannot be published.</li>
+<li>The purchase cycle with partial payment, activation, refund and switch.</li>
+<li>Migration between versions.</li>
+<li>Validation of documents, references and limits.</li>
+<li>Store isolation.</li>
+<li>Signed notifications and preview tokens.</li>
+<li>Complete translations and API documentation.</li>
+<li>On SQLite and PostgreSQL.</li>
+</ul>
+</li>
+<li><strong>Frontends:</strong>
+<ul>
+<li>Component tests for every section with edge-case settings.</li>
+<li>A round-trip test of the editor conversion without loss.</li>
+<li>Migration tests in <code>theme-schema</code>.</li>
+<li>Visual snapshots of the sections in Arabic and English.</li>
+</ul>
+</li>
+<li><strong>End to end</strong> (Playwright against a seeded backend):
+<ol>
+<li>Add a free template, customise, publish, then see it on the domain.</li>
+<li>Try a paid template, fail to publish, then buy, pay and publish.</li>
+<li>Refund, then the switch.</li>
+<li>Update to a new version.</li>
+</ol>
+</li>
+</ul>
+<h2>21. Documentation</h2>
+<p>Every change goes into every documentation set in Arabic and English: the technical documentation, the business document, the frontend guide, the merchant guide, the decision log, the summary and the generated API documentation; with version numbers raised and PDFs rebuilt.</p>
+<h2>22. Delivery phases</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Backend</th>
+<th>Frontends</th>
+<th>Acceptance</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Foundation</td>
+<td>Catalogue, versions, library, settings, publish, archive and duplicate, the media library, migrating stores to the default template, and <code>/storefront/theme</code></td>
+<td>The first <code>theme-schema</code> and <code>sections</code> packages, the default template, theme rendering in the storefront, the library screen and a theme-settings form</td>
+<td>A merchant changes their colours and logo and publishes, and the change shows at once without a deployment</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>B. Templates and editor</td>
+<td>Page templates and alternates, revisions and rollback, preview tokens, <code>/storefront/render</code>, the notification, and free-form pages</td>
+<td>The Puck trial, then the three-part editor, live preview and free-form pages</td>
+<td>A merchant builds a home page and a free page with sections and blocks, previews, publishes, and rolls back to an earlier revision</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>C. Catalogue</td>
+<td>The platform dashboard for templates, versions, release and the compatibility check</td>
+<td>Catalogue, details and preview-with-merchant-content screens, and the platform screens</td>
+<td>The platform releases a second free template, and a merchant adds, tries and publishes it</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>D. Paid and licences</td>
+<td>Licences and their events, the immediate invoice, activation, refund, revocation, grant, transfer, the switch and the report</td>
+<td>Trial, the buy button, the invoice and licence state, and the platform licence screens</td>
+<td>The full purchase cycle from trial to publish, and refund through to the automatic switch</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>E. Versions</td>
+<td>Migration steps, update, the migration report and the notification</td>
+<td>The updates screen and the migration report</td>
+<td>Updating an edited theme to a new version without losing the merchant's edits</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Dependencies:</strong> B depends on A; D on C; E on B and C. C can run in parallel with B.</p>
+<h2>23. Risks</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The editor is complex and late</td>
+<td>Phase A delivers value on its own with a settings form, and the Puck trial is time-boxed with acceptance criteria</td>
+</tr>
+<tr>
+<td>Breaking existing pages when a section evolves</td>
+<td>A version per section, support for previous versions, and tested migration steps</td>
+</tr>
+<tr>
+<td>Releasing a version the deployed storefront does not support</td>
+<td>An automatic compatibility check before release</td>
+</tr>
+<tr>
+<td>A stale cache showing a wrong price</td>
+<td>Price and stock on a short cache, the notification on every change, and the final total from the server when ordering</td>
+</tr>
+<tr>
+<td>Payment and refund disputes</td>
+<td>A written policy, and an append-only record of every event and its reason</td>
+</tr>
+<tr>
+<td>Page documents growing too large</td>
+<td>Changeable limits on size and counts</td>
+</tr>
+</tbody>
+</table></div>
+<h2>24. Questions for the review</h2>
+<ol>
+<li>Do we adopt the assumptions in section 2 as they are? <strong>Yes, approved as they are.</strong></li>
+<li>Is the order of phases (A to E) right, and do we start phase A in parallel with the core merchant dashboard? <strong>Yes; the backend builds the phases in order, and the frontends build on them in the same order.</strong></li>
+<li>Which templates come first in the catalogue, and which business types do they target? <strong>A general free template <code>souqly-basic</code> that suits every business, then a free fashion template in phase C, then paid ones.</strong></li>
+<li>Are template prices fixed in Egyptian pounds, or in the platform's currency for each market? <strong>The same way as plan prices: one price and one currency per template.</strong></li>
+<li>Are paid templates shown in the merchant dashboard to stores whose plan does not allow them, with an upgrade prompt? <strong>Paid templates are available on every plan (decision 2.6), so they are shown to everyone.</strong></li>
+</ol>
+</section>
+</div>
+</body>
+</html>

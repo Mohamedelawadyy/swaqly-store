@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعديل منتج · Souqly — Edit product</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<script>/* localised attributes: data-l10n names the attribute, data-l10n-ar / -en hold its two values */
+(function(){function f(){var l=document.documentElement.lang==='en'?'en':'ar';var n=document.querySelectorAll('[data-l10n]');for(var i=0;i<n.length;i++){n[i].setAttribute(n[i].getAttribute('data-l10n'),n[i].getAttribute('data-l10n-'+l));}}
+document.addEventListener('DOMContentLoaded',function(){f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});})();</script>
+<style>
+/* merchant shell extras (proposed for souqly.css) */
+:where(.content, .topbar) svg:where(:not(.chart)) { width: 18px; height: 18px; flex: none; }
+.kpi .label svg { width: 16px; height: 16px; }
+.thumb.ph { width: 44px; height: 44px; }
+.topbar .search { flex: 3; }
+.topbar .search .input { background: var(--surface); }
+.topbar .search .addon { background: var(--surface); }
+.topbar .search .addon svg { width: 16px; height: 16px; }
+.tb-user { display: flex; align-items: center; gap: 10px; color: var(--ink); padding: 4px 8px 4px 4px; border-radius: 12px; text-decoration: none !important; }
+.tb-user:hover { background: var(--surface-sunk); }
+.tb-who { display: flex; flex-direction: column; line-height: 1.2; font-size: 13px; }
+.tb-who small { color: var(--muted); font-size: 12px; }
+.icon-btn { position: relative; }
+.icon-btn .dot { position: absolute; top: 8px; inset-inline-end: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad-ink); box-shadow: 0 0 0 2px var(--surface); }
+.check { accent-color: var(--brand-600); width: 18px; height: 18px; flex: none; margin: 0; }
+.state-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.state-tag::before { content: ""; width: 14px; height: 2px; background: var(--line-strong); border-radius: 2px; }
+.section-title { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.section-title h2 { font-size: 17px; }
+.section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.toolbar .input-group { flex: 1; min-width: 200px; max-width: 360px; }
+.radio-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.radio-card .dotr { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; margin-top: 2px; }
+.radio-card.on { border-color: var(--brand-600); background: var(--brand-50); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 16%, transparent); }
+.radio-card.on .dotr { border: 5px solid var(--brand-600); background: var(--surface); }
+.radio-card.locked { opacity: .65; cursor: not-allowed; }
+.mock-stage { position: relative; border-radius: var(--radius-xl); background: color-mix(in srgb, var(--side-bg) 62%, transparent); padding: 40px 16px; display: grid; place-items: center; overflow: hidden; }
+.mock-stage .modal { position: relative; }
+.lock-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); padding: 2px 10px; border-radius: 999px; }
+.lock-note svg { width: 13px; height: 13px; }
+:root[data-theme="dark"] .lock-note { color: var(--accent); }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--surface-sunk); color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.cell-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cell-main .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.cell-main .t small { color: var(--muted); font-size: 12px; }
+.thumb.ph { font-size: 14px; border-radius: 10px; color: rgba(255,255,255,.9); }
+.mini-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.mini-stat .v { font: 700 20px/1.2 var(--font-num); }
+.mini-stat .l { font-size: 12px; color: var(--muted); }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.icon-btn.sm { width: 32px; height: 32px; border-radius: 8px; }
+.icon-btn.sm svg { width: 16px; height: 16px; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.stepper button { width: 34px; height: 34px; border: 0; background: var(--surface-sunk); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.stepper button svg { width: 14px; height: 14px; }
+.stepper output { min-width: 40px; text-align: center; font: 600 14px var(--font-num); }
+.callout-big { font: 700 30px/1.1 var(--font-num); letter-spacing: -.02em; }
+.hint-row { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.hint-row svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.banner-slim { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-radius: var(--radius); font-size: 14px; }
+.banner-slim svg { width: 18px; height: 18px; flex: none; }
+.banner-slim .spacer { flex: 1; }
+.dropzone { border: 2px dashed var(--line-strong); border-radius: var(--radius-l); padding: 28px 16px; text-align: center; color: var(--muted); background: var(--surface-2); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dropzone .art { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-600); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+.setting-row { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.setting-row:last-child { border-bottom: 0; }
+.setting-row .txt { display: flex; flex-direction: column; gap: 2px; max-width: 560px; }
+.setting-row .txt small { color: var(--muted); font-size: 13px; }
+.bilingual-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lang-pill { font: 700 10px var(--font-num); letter-spacing: .05em; padding: 2px 6px; border-radius: 5px; background: var(--surface-sunk); color: var(--muted); }
+.money-neg { color: var(--bad-ink); } .money-pos { color: var(--ok-ink); }
+.strike { text-decoration: line-through; color: var(--muted); }
+@media (max-width: 860px) { .form-grid, .bilingual-pair { grid-template-columns: 1fr; } .side > nav.stack { flex-direction: row; gap: 8px !important; } .side .brand { padding: 0 4px; } }
+.split > *, .grid > * { min-width: 0; }
+.api-note code { display: inline; overflow-wrap: anywhere; }
+.api-note li { overflow-wrap: anywhere; }
+.money, .content time { white-space: nowrap; }
+span.num, strong.num, .side .num { direction: ltr; unicode-bidi: isolate; }
+.sel-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: start; cursor: pointer; }
+.sel-btn svg { width: 16px !important; height: 16px !important; color: var(--muted); }
+div.textarea { min-height: 80px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .tb-who, .tb-kbd, .tb-hide { display: none !important; }
+  .topbar { gap: 8px; }
+  .tb-user { padding: 0; }
+  .page-head > .row { width: 100%; }
+  .card-head { flex-wrap: wrap; }
+  .setting-row { flex-direction: column; }
+  .kpi .value { font-size: 24px; }
+}
+
+.filter-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--line-strong); background: var(--surface); font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.filter-chip.on { border-style: solid; border-color: var(--brand-400); background: var(--brand-50); color: var(--brand-700); }
+.filter-chip svg { width: 14px !important; height: 14px !important; }
+.stars-sm { color: var(--accent); font-size: 13px; letter-spacing: 1px; }
+.usage { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.usage .progress { width: 140px; }
+
+.gallery { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.gallery .g { aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; position: relative; }
+.gallery .g .badge { position: absolute; top: 8px; inset-inline-start: 8px; }
+.gallery .add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; aspect-ratio: 1; border-radius: var(--radius); border: 2px dashed var(--line-strong); color: var(--muted); background: var(--surface-2); }
+.var-table .input { min-height: 36px; }
+.serp { padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.serp .u { color: var(--ok-ink); font-size: 13px; }
+.serp .ttl { color: var(--info-ink); font-size: 17px; }
+.opt-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; background: var(--surface-sunk); font-size: 13px; }
+</style>
+</head>
+<body data-depth="1">
+<div class="app">
+<aside class="side" aria-label="القائمة الرئيسية" data-l10n="aria-label" data-l10n-ar="القائمة الرئيسية" data-l10n-en="Main menu">
+<a class="brand" href="dashboard.html" style="text-decoration:none"><span class="logo" aria-hidden="true">ن</span><span class="store"><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></strong><span dir="ltr">nile.souqly.app</span></span></a>
+<nav class="stack" style="gap:6px" aria-label="أقسام اللوحة" data-l10n="aria-label" data-l10n-ar="أقسام اللوحة" data-l10n-en="Dashboard sections">
+<div class="nav-group"><div class="nav-label"><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></div>
+<a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span><span lang="ar">الرئيسية</span><span lang="en">Home</span></span></a>
+<a class="nav-item" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span><span lang="ar">التقارير</span><span lang="en">Reports</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">المبيعات</span><span lang="en">Sales</span></div>
+<a class="nav-item" href="orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1 14H6L5 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span><span lang="ar">الطلبات</span><span lang="en">Orders</span></span><span class="count">12</span></a>
+<a class="nav-item" href="returns.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span><span lang="ar">المرتجعات والاستبدال</span><span lang="en">Returns & exchanges</span></span></a>
+<a class="nav-item" href="customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span><span lang="ar">العملاء</span><span lang="en">Customers</span></span></a>
+<a class="nav-item" href="privacy-requests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span><span lang="ar">طلبات الخصوصية</span><span lang="en">Privacy requests</span></span><span class="count">2</span></a>
+<a class="nav-item" href="reviews.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span><span lang="ar">التقييمات</span><span lang="en">Reviews</span></span><span class="count">4</span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">التسويق</span><span lang="en">Marketing</span></div>
+<a class="nav-item" href="coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3v2Z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><span><span lang="ar">الكوبونات</span><span lang="en">Coupons</span></span></a>
+<a class="nav-item" href="loyalty.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8"/><path d="M12 8v13"/><path d="M12 8S10.5 3.5 8 4.5 9 8 12 8Zm0 0s1.5-4.5 4-3.5S15 8 12 8Z"/></svg><span><span lang="ar">النقاط والرصيد</span><span lang="en">Points & credit</span></span></a>
+<a class="nav-item" href="referrals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span><span lang="ar">ادعُ صديقًا</span><span lang="en">Referrals</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">الكتالوج</span><span lang="en">Catalog</span></div>
+<a class="nav-item" href="products.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg><span><span lang="ar">المنتجات</span><span lang="en">Products</span></span></a>
+<a class="nav-item" href="categories.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg><span><span lang="ar">الأقسام</span><span lang="en">Categories</span></span></a>
+<a class="nav-item" href="custom-fields.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><span lang="ar">الحقول المخصصة</span><span lang="en">Custom fields</span></span></a>
+<a class="nav-item" href="media.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span><span lang="ar">مكتبة الوسائط</span><span lang="en">Media library</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">المتجر الإلكتروني</span><span lang="en">Online store</span></div>
+<a class="nav-item" href="themes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.6-9-7.6Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span><span lang="ar">الثيمات</span><span lang="en">Themes</span></span></a>
+<a class="nav-item" href="theme-editor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5 19.5 9.5 11 18l-5-5 8.5-8.5Z"/><path d="M6 13c-2 0-3 1.5-3 3.5S2 20 2 20s3.5 0 5.5-1 2.5-2 2.5-3"/></svg><span><span lang="ar">محرر الثيم</span><span lang="en">Theme editor</span></span></a>
+<a class="nav-item" href="pages.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span><span lang="ar">الصفحات</span><span lang="en">Pages</span></span></a>
+<a class="nav-item" href="page-templates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><span><span lang="ar">قوالب الصفحات</span><span lang="en">Page templates</span></span></a>
+<a class="nav-item" href="preview-links.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span><span lang="ar">روابط المعاينة</span><span lang="en">Preview links</span></span></a>
+<a class="nav-item" href="storefront-notifications.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><span><span lang="ar">تحديث الواجهة</span><span lang="en">Storefront refresh</span></span></a>
+</div>
+<div class="nav-group"><div class="nav-label"><span lang="ar">الإدارة</span><span lang="en">Manage</span></div>
+<a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span><span lang="ar">الإعدادات</span><span lang="en">Settings</span></span></a>
+<a class="nav-item" href="staff.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20a5 5 0 0 1 10 0M1.5 19a3.5 3.5 0 0 1 4-3.4M22.5 19a3.5 3.5 0 0 0-4-3.4"/></svg><span><span lang="ar">الفريق والأدوار</span><span lang="en">Team & roles</span></span></a>
+<a class="nav-item" href="billing.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span><span lang="ar">الباقة والفواتير</span><span lang="en">Plan & billing</span></span></a>
+<a class="nav-item" href="activity.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span><span lang="ar">سجل العمليات</span><span lang="en">Activity log</span></span></a>
+<a class="nav-item" href="security.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14 9l2 2"/></svg><span><span lang="ar">الأمان</span><span lang="en">Security</span></span></a>
+</div>
+</nav>
+<div class="plan-card"><div class="row between"><strong><span lang="ar">باقة النمو</span><span lang="en">Growth plan</span></strong><span class="badge b-ok plain" style="height:20px"><span lang="ar">تجربة</span><span lang="en">Trial</span></span></div><div style="margin:8px 0 6px"><span lang="ar">الطلبات في الدورة</span><span lang="en">Orders this cycle</span> <span class="num" style="color:#fff">312 / 500</span></div><div class="progress" style="background:rgba(255,255,255,.1)"><span style="width:62%"></span></div><div style="margin-top:8px"><span lang="ar">تنتهي التجربة</span><span lang="en">Trial ends</span> <time datetime="2026-12-01"><span lang="ar">1 ديسمبر 2026</span><span lang="en">1 Dec 2026</span></time> · <a href="billing.html" style="color:var(--brand-200)"><span lang="ar">رقِّ باقتك</span><span lang="en">Upgrade</span></a></div></div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div class="search"><label class="sr-only" for="q"><span lang="ar">بحث</span><span lang="en">Search</span></label>
+<div class="input-group"><span class="addon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input class="input" id="q" type="search" placeholder="ابحث عن طلب أو عميل أو منتج…" data-l10n="placeholder" data-l10n-ar="ابحث عن طلب أو عميل أو منتج…" data-l10n-en="Search orders, customers, products…"><span class="addon tb-kbd"><span class="kbd" dir="ltr">Ctrl K</span></span></div></div>
+<span class="spacer"></span>
+<a class="btn btn-ghost btn-sm tb-hide" href="../storefront/home.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg><span lang="ar">عرض المتجر</span><span lang="en">View store</span></a>
+<button class="btn btn-secondary btn-sm" type="button" onclick="var b=document.getElementById('dz-lang');if(b)b.click()" aria-label="تغيير اللغة" data-l10n="aria-label" data-l10n-ar="تغيير اللغة" data-l10n-en="Change language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="tb-hide"><span lang="ar">English</span><span lang="en">العربية</span></span></button>
+<button class="icon-btn" type="button" aria-label="الإشعارات (3 جديدة)" data-l10n="aria-label" data-l10n-ar="الإشعارات (3 جديدة)" data-l10n-en="Notifications (3 new)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot"></span></button>
+<a class="tb-user" href="security.html"><span class="avatar"><span lang="ar">م</span><span lang="en">M</span></span><span class="tb-who"><strong><span lang="ar">محمد عادل</span><span lang="en">Mohamed Adel</span></strong><small><span lang="ar">صاحب المتجر</span><span lang="en">Store owner</span></small></span></a>
+</header>
+<main class="content" id="main">
+<div class="page-head"><div><nav class="crumbs" aria-label="مسار التنقل" data-l10n="aria-label" data-l10n-ar="مسار التنقل" data-l10n-en="Breadcrumb"><a href="products.html"><span lang="ar">المنتجات</span><span lang="en">Products</span></a><span aria-hidden="true">/</span><span><span lang="ar">تعديل</span><span lang="en">Edit</span></span></nav><h1><span lang="ar">تيشيرت قطن أخضر</span><span lang="en">Green cotton T-shirt</span></h1><p class="sub"><span lang="ar">آخر تعديل <time datetime="2026-11-22T18:40"><span lang="ar">22 نوفمبر 2026 18:40</span><span lang="en">22 Nov 2026 18:40</span></time> بواسطة منى · ★ 4.6 من 38 تقييمًا</span><span lang="en">Last edited <time datetime="2026-11-22T18:40"><span lang="ar">22 نوفمبر 2026 18:40</span><span lang="en">22 Nov 2026 18:40</span></time> by Mona · ★ 4.6 from 38 reviews</span></p></div><div class="row"><a class="btn btn-ghost" href="../storefront/product.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span lang="ar">معاينة</span><span lang="en">Preview</span></a><button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4"/></svg><span lang="ar">أرشفة</span><span lang="en">Archive</span></button><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span lang="ar">حفظ التغييرات</span><span lang="en">Save changes</span></button></div></div>
+<div class="split">
+<div class="stack l">
+ <section class="card card-pad stack l"><h3><span lang="ar">المعلومات الأساسية</span><span lang="en">Basics</span></h3>
+  <div class="bilingual-pair"><label class="field"><span class="label"><span lang="ar">الاسم</span><span lang="en">Name</span> <span class="lang-pill">AR</span></span><input class="input" dir="rtl" value="تيشيرت قطن أخضر"></label><label class="field"><span class="label"><span lang="ar">الاسم</span><span lang="en">Name</span> <span class="lang-pill">EN</span></span><input class="input" dir="ltr" value="Green cotton T-shirt"></label></div>
+  <div class="bilingual-pair"><label class="field"><span class="label"><span lang="ar">الوصف</span><span lang="en">Description</span> <span class="lang-pill">AR</span></span><div class="textarea" role="textbox" aria-multiline="true" contenteditable="true" dir="rtl">تيشيرت من القطن المصري 100%، مريح وخفيف للصيف. يُغسل في الغسالة على 30 درجة.</div></label>
+  <label class="field"><span class="label"><span lang="ar">الوصف</span><span lang="en">Description</span> <span class="lang-pill">EN</span></span><div class="textarea" role="textbox" aria-multiline="true" contenteditable="true" dir="ltr">100% Egyptian cotton tee, light and comfortable for summer. Machine wash at 30°.</div></label></div>
+  <p class="hint-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></svg><span lang="ar">لغة واحدة على الأقل مطلوبة.</span><span lang="en">At least one language is required.</span></p>
+ </section>
+
+ <section class="card card-pad stack l"><div class="row between"><h3><span lang="ar">الصور</span><span lang="en">Media</span></h3><a class="small" href="media.html"><span lang="ar">من مكتبة الوسائط</span><span lang="en">From the media library</span></a></div>
+  <div class="gallery"><div class="g ph ph-2"><span class="badge b-brand plain"><span lang="ar">الرئيسية</span><span lang="en">Main</span></span></div><div class="g ph ph-5"></div><div class="g ph ph-6"></div><button class="add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/></svg><span class="small"><span lang="ar">رفع</span><span lang="en">Upload</span></span></button></div>
+  <p class="small muted"><span lang="ar">JPG أو PNG أو WebP، حتى 4 ميجابايت و6000 بكسل.</span><span lang="en">JPG, PNG or WebP, up to 4 MB and 6000 px.</span></p>
+ </section>
+
+ <section class="card card-pad stack l"><h3><span lang="ar">السعر</span><span lang="en">Pricing</span></h3>
+  <div class="form-grid"><label class="field"><span class="label"><span lang="ar">السعر</span><span lang="en">Price</span></span><div class="input-group"><input class="input num" value="350.00"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div></label>
+  <label class="field"><span class="label"><span lang="ar">السعر قبل الخصم</span><span lang="en">Compare-at price</span></span><div class="input-group"><input class="input num" value="420.00"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div><span class="hint"><span lang="ar">يظهر مشطوبًا في المتجر</span><span lang="en">Shown struck through on the store</span></span></label></div>
+ </section>
+
+ <section class="card"><div class="card-head"><div><h3><span lang="ar">الخيارات والمخزون</span><span lang="en">Variants & stock</span></h3><p class="small muted"><span lang="ar">المخزون محسوب من الخيارات (per_variant). غيّره بالفرق (+/−) حتى لا تضيع أي عملية بيع.</span><span lang="en">Stock comes from the variants (per_variant). Change it by a difference (+/−) so no sale is lost.</span></p></div><button class="btn btn-secondary btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span lang="ar">خيار</span><span lang="en">Variant</span></button></div>
+  <div class="card-pad" style="padding-bottom:0"><div class="row"><span class="label"><span lang="ar">المقاس</span><span lang="en">Size</span></span><span class="opt-chip">S</span><span class="opt-chip">M</span><span class="opt-chip">L</span><span class="opt-chip">XL</span><span class="label" style="margin-inline-start:16px"><span lang="ar">اللون</span><span lang="en">Colour</span></span><span class="opt-chip"><span lang="ar">أخضر</span><span lang="en">Green</span></span></div></div>
+  <div class="table-wrap var-table"><table class="table"><thead><tr><th><span lang="ar">الخيار</span><span lang="en">Variant</span></th><th>SKU</th><th><span lang="ar">السعر</span><span lang="en">Price</span></th><th><span lang="ar">المخزون (تعديل)</span><span lang="en">Stock (adjust)</span></th><th><span lang="ar">التتبع</span><span lang="en">Tracking</span></th></tr></thead><tbody><tr><td><span class="opt-chip">S</span> <span class="opt-chip"><span lang="ar">أخضر</span><span lang="en">Green</span></span></td><td><input class="input" dir="ltr" value="TS-GRN-S" aria-label="رمز SKU" data-l10n="aria-label" data-l10n-ar="رمز SKU" data-l10n-en="SKU"></td>
+<td><div class="input-group"><input class="input num" value="" placeholder="سعر المنتج 350.00" data-l10n="placeholder" data-l10n-ar="سعر المنتج 350.00" data-l10n-en="Product price 350.00"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div><div class="tiny muted" style="margin-top:4px"><span lang="ar">سعر المنتج</span><span lang="en">Product price</span></div></td>
+<td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="num" style="min-width:24px">12</span><div class="stepper"><button aria-label="إنقاص" data-l10n="aria-label" data-l10n-ar="إنقاص" data-l10n-en="Decrease"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><output>+0</output><button aria-label="زيادة" data-l10n="aria-label" data-l10n-ar="زيادة" data-l10n-en="Increase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></td><td><span class="badge b-info" title="tracked"><span lang="ar">متتبَّع</span><span lang="en">Tracked</span></span></td></tr><tr><td><span class="opt-chip">M</span> <span class="opt-chip"><span lang="ar">أخضر</span><span lang="en">Green</span></span></td><td><input class="input" dir="ltr" value="TS-GRN-M" aria-label="رمز SKU" data-l10n="aria-label" data-l10n-ar="رمز SKU" data-l10n-en="SKU"></td>
+<td><div class="input-group"><input class="input num" value="" placeholder="سعر المنتج 350.00" data-l10n="placeholder" data-l10n-ar="سعر المنتج 350.00" data-l10n-en="Product price 350.00"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div><div class="tiny muted" style="margin-top:4px"><span lang="ar">سعر المنتج</span><span lang="en">Product price</span></div></td>
+<td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="num" style="min-width:24px">9</span><div class="stepper"><button aria-label="إنقاص" data-l10n="aria-label" data-l10n-ar="إنقاص" data-l10n-en="Decrease"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><output>+0</output><button aria-label="زيادة" data-l10n="aria-label" data-l10n-ar="زيادة" data-l10n-en="Increase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></td><td><span class="badge b-info" title="tracked"><span lang="ar">متتبَّع</span><span lang="en">Tracked</span></span></td></tr><tr><td><span class="opt-chip">L</span> <span class="opt-chip"><span lang="ar">أخضر</span><span lang="en">Green</span></span></td><td><input class="input" dir="ltr" value="TS-GRN-L" aria-label="رمز SKU" data-l10n="aria-label" data-l10n-ar="رمز SKU" data-l10n-en="SKU"></td>
+<td><div class="input-group"><input class="input num" value="380.00" placeholder="سعر المنتج 350.00" data-l10n="placeholder" data-l10n-ar="سعر المنتج 350.00" data-l10n-en="Product price 350.00"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div><div class="tiny muted" style="margin-top:4px"><span lang="ar">سعر خاص</span><span lang="en">Own price</span></div></td>
+<td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="num" style="min-width:24px">14</span><div class="stepper"><button aria-label="إنقاص" data-l10n="aria-label" data-l10n-ar="إنقاص" data-l10n-en="Decrease"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><output>+0</output><button aria-label="زيادة" data-l10n="aria-label" data-l10n-ar="زيادة" data-l10n-en="Increase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></td><td><span class="badge b-info" title="tracked"><span lang="ar">متتبَّع</span><span lang="en">Tracked</span></span></td></tr><tr><td><span class="opt-chip">XL</span> <span class="opt-chip"><span lang="ar">أخضر</span><span lang="en">Green</span></span></td><td><input class="input" dir="ltr" value="TS-GRN-XL" aria-label="رمز SKU" data-l10n="aria-label" data-l10n-ar="رمز SKU" data-l10n-en="SKU"></td>
+<td><div class="input-group"><input class="input num" value="" placeholder="سعر المنتج 350.00" data-l10n="placeholder" data-l10n-ar="سعر المنتج 350.00" data-l10n-en="Product price 350.00"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div><div class="tiny muted" style="margin-top:4px"><span lang="ar">سعر المنتج</span><span lang="en">Product price</span></div></td>
+<td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="num" style="min-width:24px">7</span><div class="stepper"><button aria-label="إنقاص" data-l10n="aria-label" data-l10n-ar="إنقاص" data-l10n-en="Decrease"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><output>+0</output><button aria-label="زيادة" data-l10n="aria-label" data-l10n-ar="زيادة" data-l10n-en="Increase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></td><td><span class="badge b-info" title="tracked"><span lang="ar">متتبَّع</span><span lang="en">Tracked</span></span></td></tr></tbody></table></div>
+  <div class="card-foot" style="justify-content:space-between;flex-wrap:wrap"><span class="small muted"><span lang="ar">الإجمالي 42 قطعة · حد التنبيه 5</span><span lang="en">Total 42 pieces · alert at 5</span></span><button class="btn btn-ghost btn-sm"><span lang="ar">جرد: اكتب الرقم الصحيح</span><span lang="en">Count: type the right number</span></button></div>
+ </section>
+
+ <section class="card card-pad stack l"><div class="row between"><h3><span lang="ar">حقول متجرك</span><span lang="en">Your store's fields</span></h3><a class="small" href="custom-fields.html"><span lang="ar">إدارة الحقول</span><span lang="en">Manage fields</span></a></div>
+  <div class="form-grid"><label class="field"><span class="label"><span lang="ar">الخامة</span><span lang="en">Material</span> *</span><button type="button" class="select sel-btn" aria-haspopup="listbox"><span><span lang="ar">قطن</span><span lang="en">Cotton</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></label>
+  <label class="field"><span class="label"><span lang="ar">الفئة العمرية</span><span lang="en">Age group</span></span><button type="button" class="select sel-btn" aria-haspopup="listbox"><span><span lang="ar">بالغون</span><span lang="en">Adults</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></label>
+  <label class="field"><span class="label"><span lang="ar">بلد الصنع</span><span lang="en">Made in</span></span><input class="input" value="مصر" data-l10n="value" data-l10n-ar="مصر" data-l10n-en="Egypt"></label>
+  <label class="field"><span class="label"><span lang="ar">قابل للكي</span><span lang="en">Iron safe</span></span><span class="row"><span class="switch on" role="switch" aria-checked="true"></span><span lang="ar">نعم</span><span lang="en">Yes</span></span></label></div>
+ </section>
+
+ <section class="card card-pad stack l"><h3><span lang="ar">الظهور في محركات البحث</span><span lang="en">Search appearance</span></h3>
+  <div class="serp"><div class="u" dir="ltr">nile.souqly.app › products › green-cotton-tshirt</div><div class="ttl"><span lang="ar">تيشيرت قطن أخضر — متجر النيل</span><span lang="en">Green cotton T-shirt — Nile Store</span></div><div class="small muted"><span lang="ar">تيشيرت من القطن المصري 100%، مريح وخفيف للصيف…</span><span lang="en">100% Egyptian cotton tee, light and comfortable for summer…</span></div></div>
+  <label class="field"><span class="label"><span lang="ar">الرابط المختصر (slug)</span><span lang="en">Slug</span></span><div class="input-group"><span class="addon" dir="ltr">/products/</span><input class="input" dir="ltr" value="green-cotton-tshirt"></div><span class="hint"><span lang="ar">يُولَّد من الاسم إن تُرك فارغًا.</span><span lang="en">Generated from the name if left empty.</span></span></label>
+ </section>
+</div>
+
+<div class="stack l">
+ <section class="card card-pad stack l"><h3><span lang="ar">الحالة</span><span lang="en">Status</span></h3>
+  <div class="stack">
+   <div class="radio-card on" role="radio" aria-checked="true"><span class="dotr"></span><div><strong><span lang="ar">نشط</span><span lang="en">Active</span></strong><div class="small muted"><span lang="ar">ظاهر في المتجر</span><span lang="en">Visible on the store</span></div></div></div>
+   <div class="radio-card" role="radio" aria-checked="false"><span class="dotr"></span><div><strong><span lang="ar">مسودة</span><span lang="en">Draft</span></strong><div class="small muted"><span lang="ar">مخفي حتى تنشره</span><span lang="en">Hidden until you publish</span></div></div></div>
+   <div class="radio-card" role="radio" aria-checked="false"><span class="dotr"></span><div><strong><span lang="ar">مؤرشف</span><span lang="en">Archived</span></strong><div class="small muted"><span lang="ar">خارج المتجر؛ الطلبات القديمة لا تتأثر</span><span lang="en">Off the store; old orders unaffected</span></div></div></div>
+  </div>
+  <div class="row between small"><span class="muted"><span lang="ar">حالة الباقة</span><span lang="en">Plan status</span></span><span class="badge b-ok" title="active"><span lang="ar">نشط</span><span lang="en">Active</span></span></div>
+ </section>
+ <section class="card card-pad stack l"><h3><span lang="ar">التنظيم</span><span lang="en">Organisation</span></h3>
+  <label class="field"><span class="label"><span lang="ar">القسم</span><span lang="en">Category</span></span><button type="button" class="select sel-btn" aria-haspopup="listbox"><span><span lang="ar">ملابس › تيشيرتات</span><span lang="en">Clothing › T-shirts</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></label>
+  <label class="field"><span class="label"><span lang="ar">نوع المنتج</span><span lang="en">Product type</span></span><button type="button" class="select sel-btn" aria-haspopup="listbox"><span><span lang="ar">منتج مادي</span><span lang="en">Physical</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></label>
+  <label class="field"><span class="label"><span lang="ar">قالب الصفحة</span><span lang="en">Page template</span></span><button type="button" class="select sel-btn" aria-haspopup="listbox"><span>product.offer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span class="hint"><span lang="ar">قوالب بديلة من الثيم المنشور</span><span lang="en">Alternates from the published theme</span></span></label>
+ </section>
+ <section class="card card-pad stack"><h3><span lang="ar">التقييمات</span><span lang="en">Reviews</span></h3><div class="row"><span class="callout-big" style="font-size:26px">4.6</span><span class="stars-sm" style="font-size:16px">★★★★★</span></div><span class="small muted"><span lang="ar">38 تقييمًا منشورًا</span><span lang="en">38 published reviews</span></span><a class="btn btn-ghost btn-sm" href="reviews.html" style="align-self:flex-start"><span lang="ar">تقييمات المنتج</span><span lang="en">Product reviews</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></section>
+</div>
+</div>
+
+<div class="section-title"><h2><span lang="ar">الحالات الخاصة</span><span lang="en">Edge states</span></h2></div>
+<div class="grid cols-2">
+ <div><div class="state-tag"><span lang="ar">409 — تغيّر المخزون أثناء التعديل</span><span lang="en">409 — stock changed while editing</span></div><div class="mock-stage" style="padding:24px 12px"><div class="modal" role="dialog" aria-modal="true" aria-label="تغيّر المخزون" data-l10n="aria-label" data-l10n-ar="تغيّر المخزون" data-l10n-en="Stock changed"><div class="card-head"><h3><span lang="ar">تغيّر المخزون أثناء التعديل</span><span lang="en">Stock changed while you were editing</span></h3></div><div class="card-pad"><p><span lang="ar">أصبح المخزون <strong class="num">7</strong> (بيع طلبان). هل تريد جعله <strong class="num">12</strong>؟</span><span lang="en">Stock is now <strong class="num">7</strong> (2 orders came in). Set it to <strong class="num">12</strong>?</span></p></div><div class="card-foot"><button class="btn btn-ghost"><span lang="ar">إلغاء</span><span lang="en">Cancel</span></button><button class="btn btn-primary"><span lang="ar">نعم، اجعله 12</span><span lang="en">Yes, set to 12</span></button></div></div></div></div>
+ <div class="stack l">
+  <div><div class="state-tag"><span lang="ar">422 — خطأ تحقق</span><span lang="en">422 — validation</span></div><label class="field"><span class="label"><span lang="ar">السعر</span><span lang="en">Price</span></span><div class="input-group"><input class="input num invalid" value="" aria-describedby="pe"><span class="addon"><span lang="ar">ج.م</span><span lang="en">EGP</span></span></div><span class="error" id="pe"><span lang="ar">حقل السعر مطلوب.</span><span lang="en">The price is required.</span></span></label></div>
+  <div><div class="state-tag"><span lang="ar">409 — المخزون غير كافٍ</span><span lang="en">409 — stock_insufficient</span></div><div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h0"/></svg><div><span lang="ar">المخزون الآن 2 فقط؛ لا يمكن خصم 5.</span><span lang="en">Stock is only 2 now; can't take away 5.</span></div></div></div>
+  <div><div class="state-tag"><span lang="ar">منتج متوقف فوق حد الباقة</span><span lang="en">Product paused above plan limit</span></div><div class="banner-slim" style="background:var(--mute-bg);color:var(--mute-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span><span lang="ar">متوقف — فوق حد الباقة منذ <time datetime="2026-11-20"><span lang="ar">20 نوفمبر 2026</span><span lang="en">20 Nov 2026</span></time>: خارج المتجر ويمكن تعديله.</span><span lang="en">Stopped — above the plan's limit since <time datetime="2026-11-20"><span lang="ar">20 نوفمبر 2026</span><span lang="en">20 Nov 2026</span></time>: off the store, still editable.</span></span></div></div>
+  <div><div class="state-tag"><span lang="ar">بدون مخزون متتبَّع</span><span lang="en">Not tracked</span></div><div class="card card-pad row between"><span><span class="badge b-mute" title="not_tracked"><span lang="ar">غير متتبَّع</span><span lang="en">Not tracked</span></span> <span class="small muted"><span lang="ar">دائمًا متاح</span><span lang="en">Always available</span></span></span><button class="btn btn-sm btn-secondary"><span lang="ar">ابدأ التتبع</span><span lang="en">Start tracking</span></button></div></div>
+ </div>
+</div>
+<aside class="api-note"><strong>API</strong><ul><li><code>GET /admin/products/{id}</code> · <code>PATCH /admin/products/{id}</code> · <code>POST /admin/products</code> + <code>Idempotency-Key</code> · <code>DELETE</code> <span lang="ar">(حذف ناعم)</span><span lang="en">(soft delete)</span></li><li><span lang="ar">المخزون: stock_adjustment (+/−) أو stock_quantity + expected_stock_quantity → 409 stock_changed / stock_insufficient</span><span lang="en">Stock: stock_adjustment (+/−) or stock_quantity + expected_stock_quantity → 409 stock_changed / stock_insufficient</span></li><li><span lang="ar">variants تستبدل القائمة كاملة؛ price_source own/product؛ الصور من POST /admin/media؛ custom_fields من GET /admin/custom-fields?entity=product</span><span lang="en">variants replace the whole list; price_source own/product; images via POST /admin/media; custom_fields from GET /admin/custom-fields?entity=product</span></li><li><span lang="ar">لا توجد حقول SEO (عنوان/وصف ميتا) للمنتج في الواجهة البرمجية: المعاينة من الاسم والوصف وslug.</span><span lang="en">No product SEO fields (meta title/description) in the API: the preview uses name, description and slug.</span></li></ul></aside>
+</main>
+</div>
+</div>
+</body>
+</html>

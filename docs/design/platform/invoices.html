@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoices & claims · Souqly Platform</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* ===== Platform console identity + helpers (candidates for souqly.css) ===== */
+.side.pf-side { background: radial-gradient(140% 34% at 50% 0%, rgba(124,104,214,.30), transparent 72%), var(--side-bg); }
+.pf-brand { color: #fff; text-decoration: none !important; }
+.pf-side .logo { background: linear-gradient(135deg, #8B7BE0 0%, #13897A 100%); box-shadow: 0 6px 18px rgba(107,85,201,.35); }
+.pf-side .logo svg { width: 20px; height: 20px; }
+.pf-name { display: flex; flex-direction: column; line-height: 1.3; }
+.pf-name strong { color: #fff; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.pf-name small { color: var(--side-muted); font-size: 12px; }
+.pf-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 6px; font: 700 10px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: #E9E4FF; background: rgba(139,123,224,.22); border: 1px solid rgba(139,123,224,.45); }
+.pf-side .nav-item[aria-current="page"] { background: linear-gradient(90deg, var(--side-active), #5A49B8); box-shadow: 0 6px 16px rgba(19,137,122,.25); }
+[dir="rtl"] .pf-side .nav-item[aria-current="page"] { background: linear-gradient(270deg, var(--side-active), #5A49B8); }
+.pf-me { display: flex; flex-direction: column; gap: 10px; }
+.pf-me strong { color: #fff; font-size: 13.5px; }
+.pf-me-meta { display: flex; flex-direction: column; gap: 4px; }
+.pf-me-meta > span, .pf-signout { display: flex; align-items: center; gap: 6px; }
+.pf-me-meta svg, .pf-signout svg { width: 14px; height: 14px; flex: none; }
+.pf-signout { color: var(--side-ink); }
+.pf-av { background: linear-gradient(135deg, #8B7BE0, #13897A); color: #fff; }
+.pf-env { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--violet-bg); color: var(--violet-ink); }
+.pf-env::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pf-bell { position: relative; }
+.pf-dot { position: absolute; top: 8px; inset-inline-end: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.pf-user { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none !important; padding: 4px 6px; border-radius: 12px; }
+.pf-user:hover { background: var(--surface-sunk); }
+.pf-user .who { display: flex; flex-direction: column; line-height: 1.25; }
+.input-group .addon { white-space: nowrap; }
+.topbar .search .addon svg { width: 16px; height: 16px; }
+.topbar .search .input { min-width: 0; }
+[dir="rtl"] .flip { transform: scaleX(-1); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-600); width: 16px; height: 16px; margin: 0; flex: none; }
+.icon-sm { width: 16px; height: 16px; flex: none; }
+.bound { display: inline-flex; align-items: center; gap: 4px; font: 500 11.5px var(--font-num); color: var(--muted); background: var(--surface-sunk); border-radius: 6px; padding: 1px 7px; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.code-block { margin: 0; background: var(--surface-sunk); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 12px/1.65 var(--mono); color: var(--ink-2); direction: ltr; text-align: left; overflow-x: auto; white-space: pre; }
+.variant-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 12px; }
+.variant-head::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.dialog-stage { border-radius: var(--radius-l); padding: 28px 16px; background: rgba(8,17,15,.42); }
+.dialog-stage .modal { margin: 0 auto; }
+.modal .body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.cell-sub { display: block; font-size: 12px; color: var(--muted); }
+.ident { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ident strong { display: block; font-size: 14px; }
+.sq { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.seg-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--surface); }
+.seg-bar > span { display: block; height: 100%; }
+.kpi .icon-chip { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); }
+.kpi .icon-chip svg { width: 16px; height: 16px; }
+.kpi .foot { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.locked { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--line) 45%, transparent) 10px 11px); border-radius: var(--radius-l); border: 1px dashed var(--line-strong); }
+.locked svg { width: 18px; height: 18px; }
+.mono-pill { font: 500 12px var(--mono); background: var(--surface-sunk); border-radius: 6px; padding: 2px 7px; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.split > *, .grid > * { min-width: 0; }
+.table-wrap { position: relative; } /* keeps .sr-only cells inside the scroll box */
+.api-note code { white-space: normal; overflow-wrap: anywhere; }
+.mono-pill { overflow-wrap: anywhere; }
+.list-rows > * + * { border-top: 1px solid var(--line); }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+.list-row .grow { flex: 1; min-width: 0; }
+/* fix: souqly.css only lightens .api-note text for data-theme="dark", not for the system dark theme */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .api-note { color: var(--brand-700); } }
+@media (max-width: 860px) {
+  .pf-name small, .pf-tag { display: none; }
+  .side .brand { padding: 0 6px 0 0; }
+}
+@media (max-width: 640px) {
+  .pf-env, .pf-user .who, .pf-kbd, .topbar .icon-btn:not(.pf-bell) { display: none; }
+  .topbar { gap: 8px; }
+  .content { padding-top: 18px; }
+  .page-head h1 { font-size: 22px; }
+  .card-head { flex-wrap: wrap; }
+}
+
+/* ----- this page ----- */
+.claim { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 16px 20px; }
+.claim + .claim { border-top: 1px solid var(--line); }
+.claim .amt { font: 700 18px var(--font-num); }
+.age { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--warn-ink); }
+.age svg { width: 13px; height: 13px; }
+.ledger td { font-size: 13px; }
+.rev { text-decoration: line-through; color: var(--muted); }
+@media (max-width: 900px) { .claim { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-depth="1">
+<div class="app">
+<aside class="side pf-side" aria-label="القائمة الرئيسية — Main menu">
+  <a class="brand pf-brand" href="dashboard.html">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z"/></svg></span>
+    <span class="pf-name"><strong><span lang="ar">سوقلي</span><span lang="en">Souqly</span> <span class="pf-tag"><span lang="ar">المنصة</span><span lang="en">Platform</span></span></strong><small><span lang="ar">لوحة تشغيل المنصة</span><span lang="en">Platform console</span></small></span>
+  </a>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">عام</span><span lang="en">Overview</span></div>
+    <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></a>
+    <a class="nav-item" href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span lang="ar">صحة المتاجر</span><span lang="en">Store health</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">المتاجر</span><span lang="en">Stores</span></div>
+    <a class="nav-item" href="stores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg><span lang="ar">المتاجر</span><span lang="en">Stores</span></a>
+    <a class="nav-item" href="invoices.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span lang="ar">الفواتير والتحويلات</span><span lang="en">Invoices & claims</span><span class="count" aria-label="3">3</span></a>
+    <a class="nav-item" href="theme-licenses.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/></svg><span lang="ar">تراخيص القوالب</span><span lang="en">Template licences</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">الكتالوج</span><span lang="en">Catalogue</span></div>
+    <a class="nav-item" href="plans.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span lang="ar">الباقات والإضافات</span><span lang="en">Plans & add-ons</span></a>
+    <a class="nav-item" href="themes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span lang="ar">القوالب</span><span lang="en">Templates</span></a>
+    <a class="nav-item" href="themes-report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg><span lang="ar">تقرير القوالب</span><span lang="en">Templates report</span></a>
+    <a class="nav-item" href="media.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span lang="ar">صور المنصة</span><span lang="en">Platform images</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">الإدارة</span><span lang="en">Administration</span></div>
+    <a class="nav-item" href="admins.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a4 4 0 0 1 7 0"/></svg><span lang="ar">المسؤولون</span><span lang="en">Administrators</span></a>
+    <a class="nav-item" href="roles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1 21a8 8 0 0 1 16 0"/><path d="M17 4a4 4 0 0 1 0 8M23 21a8 8 0 0 0-5-7.4"/></svg><span lang="ar">الأدوار</span><span lang="en">Roles</span></a>
+    <a class="nav-item" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span lang="ar">سجل العمليات</span><span lang="en">Audit log</span></a>
+    <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span lang="ar">إعدادات المنصة</span><span lang="en">Platform settings</span></a>
+  </nav>
+  <div class="plan-card pf-me">
+    <div class="row" style="gap:10px;flex-wrap:nowrap">
+      <span class="avatar pf-av"><span lang="ar">سم</span><span lang="en">SM</span></span>
+      <div style="min-width:0;line-height:1.35">
+        <a href="account.html" style="color:#fff"><strong><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></strong></a>
+        <div class="tiny"><span lang="ar">مسؤول عام</span><span lang="en">Super administrator</span></div>
+      </div>
+    </div>
+    <div class="pf-me-meta tiny">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span lang="ar">الدخول بخطوتين مفعّل</span><span lang="en">Two-step sign-in on</span></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar">تنتهي الجلسة 21:40</span><span lang="en">Session ends 21:40</span></span>
+    </div>
+    <a class="pf-signout tiny" href="../auth/platform-login.html"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span lang="ar">تسجيل الخروج</span><span lang="en">Sign out</span></a>
+  </div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="search input-group">
+      <span class="addon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+      <input class="input" lang="ar" type="search" aria-label="بحث" placeholder="ابحث عن متجر بالاسم أو الرابط أو بريد المالك">
+      <input class="input" lang="en" type="search" aria-label="Search" placeholder="Search stores by name, slug or owner email">
+      <span class="addon pf-kbd"><span class="kbd">/</span></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pf-env" title="APP_ENV"><span lang="ar">بيئة التشغيل</span><span lang="en">Production</span></span>
+    <button class="icon-btn" type="button" aria-label="اللغة — Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+    <button class="icon-btn pf-bell" type="button" aria-label="الإشعارات — Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="pf-dot"></span></button>
+    <a class="pf-user" href="account.html">
+      <span class="avatar pf-av"><span lang="ar">سم</span><span lang="en">SM</span></span>
+      <span class="who"><strong class="small"><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></strong><span class="tiny muted">sara@souqly.com</span></span>
+    </a>
+  </header>
+  <main class="content" id="main">
+    <div class="page-head">
+      <div>
+        <div class="crumbs"><a href="dashboard.html"><span lang="ar">المنصة</span><span lang="en">Platform</span></a><span>/</span><span><span lang="ar">الفواتير والتحويلات</span><span lang="en">Invoices & claims</span></span></div>
+        <h1><span lang="ar">الفواتير والتحويلات</span><span lang="en">Invoices & claims</span></h1>
+        <p class="sub"><span lang="ar">ردّ على كل تحويل مُبلَّغ عنه: ما دام ينتظر ردّك لا تتأخر الفاتورة ولا تُلغى.</span><span lang="en">Answer every reported transfer: while it waits for you, the invoice is neither overdue nor voided.</span></p>
+      </div>
+    </div>
+
+    <section class="card" id="queue">
+      <div class="card-head"><div><h3><span lang="ar">طابور التحويلات المبلَّغ عنها</span><span lang="en">Reported transfers queue</span></h3><p class="small muted"><span lang="ar">الأقدم أولًا</span><span lang="en">Oldest first</span></p></div><span class="badge b-violet"><span lang="ar">3 بانتظارك</span><span lang="en">3 waiting</span></span></div>
+      <div class="claim">
+        <div class="ident"><span class="sq ph-2">ن</span><div><strong><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span> · <span class="mono">INV-2026-11-0412</span></strong><span class="cell-sub"><span lang="ar">دورية · <span class="badge b-info plain" title="open"><span lang="ar">مفتوحة</span><span lang="en">Open</span></span> · متأخرة منذ <time datetime="2026-11-15"><span lang="ar">15 نوفمبر 2026</span><span lang="en">15 Nov 2026</span></time></span><span lang="en">Cycle · <span class="badge b-info plain" title="open"><span lang="ar">Open</span><span lang="en">Open</span></span> · overdue since <time datetime="2026-11-15"><span lang="ar">15 نوفمبر 2026</span><span lang="en">15 Nov 2026</span></time></span></span></div></div>
+        <div><span class="tiny muted"><span lang="ar">يقول التاجر إنه حوّل</span><span lang="en">Merchant says they sent</span></span><div class="amt"><span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></div><span class="cell-sub"><span lang="ar">المرجع <span class="mono">FT-26112188</span> · «حوّلت عبر إنستاباي»</span><span lang="en">Ref <span class="mono">FT-26112188</span> · “Sent via InstaPay”</span></span></div>
+        <div class="stack" style="align-items:flex-end"><span class="age"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar">منذ يومين</span><span lang="en">2 days ago</span></span><div class="row"><a class="btn btn-secondary btn-sm" href="#reject"><span lang="ar">رفض</span><span lang="en">Reject</span></a><a class="btn btn-primary btn-sm" href="#confirm"><span lang="ar">تأكيد الدفعة</span><span lang="en">Confirm payment</span></a></div></div>
+      </div>
+      <div class="claim">
+        <div class="ident"><span class="sq ph-3">ع</span><div><strong><span lang="ar">عطارة الحسين</span><span lang="en">Al-Hussein Spices</span> · <span class="mono">INV-2026-11-0398</span></strong><span class="cell-sub"><span lang="ar">دورية · <span class="badge b-warn plain" title="partly_paid"><span lang="ar">مدفوعة جزئيًا</span><span lang="en">Partly paid</span></span> · بلاغ رُفض مرة سابقًا</span><span lang="en">Cycle · <span class="badge b-warn plain" title="partly_paid"><span lang="ar">Partly paid</span><span lang="en">Partly paid</span></span> · 1 earlier report rejected</span></span></div></div>
+        <div><span class="tiny muted"><span lang="ar">المتبقي</span><span lang="en">Balance</span></span><div class="amt"><span class="money"><span lang="ar">620.00 ج.م</span><span lang="en">EGP 620.00</span></span></div><span class="cell-sub"><span lang="ar">المرجع <span class="mono">CIB-7720931</span> · المبلغ غير مذكور</span><span lang="en">Ref <span class="mono">CIB-7720931</span> · amount not stated</span></span></div>
+        <div class="stack" style="align-items:flex-end"><span class="age"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar">منذ يوم</span><span lang="en">1 day ago</span></span><div class="row"><button class="btn btn-secondary btn-sm" type="button"><span lang="ar">رفض</span><span lang="en">Reject</span></button><button class="btn btn-primary btn-sm" type="button"><span lang="ar">تأكيد الدفعة</span><span lang="en">Confirm payment</span></button></div></div>
+      </div>
+      <div class="claim">
+        <div class="ident"><span class="sq ph-5">م</span><div><strong><span lang="ar">مكتبة المعادي</span><span lang="en">Maadi Books</span> · <span class="mono">INV-2026-11-0433</span></strong><span class="cell-sub"><span lang="ar">ترقية باقة إلى «النمو» · <span class="badge b-info plain" title="open"><span lang="ar">مفتوحة</span><span lang="en">Open</span></span> · تبدأ الباقة عند السداد الكامل</span><span lang="en">Upgrade to Growth · <span class="badge b-info plain" title="open"><span lang="ar">Open</span><span lang="en">Open</span></span> · the plan starts once paid in full</span></span></div></div>
+        <div><span class="tiny muted"><span lang="ar">يقول التاجر إنه حوّل</span><span lang="en">Merchant says they sent</span></span><div class="amt"><span class="money"><span lang="ar">300.00 ج.م</span><span lang="en">EGP 300.00</span></span></div><span class="cell-sub"><span lang="ar">المرجع <span class="mono">VF-0102993</span> · فودافون كاش</span><span lang="en">Ref <span class="mono">VF-0102993</span> · Vodafone Cash</span></span></div>
+        <div class="stack" style="align-items:flex-end"><span class="age" style="color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar">منذ 3 ساعات</span><span lang="en">3 hours ago</span></span><div class="row"><button class="btn btn-secondary btn-sm" type="button"><span lang="ar">رفض</span><span lang="en">Reject</span></button><button class="btn btn-primary btn-sm" type="button"><span lang="ar">تأكيد الدفعة</span><span lang="en">Confirm payment</span></button></div></div>
+      </div>
+    </section>
+
+    <div class="grid cols-2">
+      <div class="dialog-stage" id="confirm">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cf-t">
+          <div class="card-head"><div><h3 id="cf-t"><span lang="ar">تأكيد دفعة</span><span lang="en">Confirm a payment</span></h3><p class="small muted"><span lang="ar">متجر النيل · INV-2026-11-0412</span><span lang="en">Nile Store · INV-2026-11-0412</span></p></div><button class="icon-btn" type="button" aria-label="إغلاق — Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+          <div class="body">
+            <p class="small"><span lang="ar">مدفوع <span class="money"><span lang="ar">0.00 ج.م</span><span lang="en">EGP 0.00</span></span> من <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span> — المتبقي <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span>. قال التاجر إنه حوّل <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span>.</span><span lang="en"><span class="money"><span lang="ar">0.00 ج.م</span><span lang="en">EGP 0.00</span></span> of <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span> paid — <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span> left. The merchant says they sent <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span>.</span></p>
+            <div class="field"><label for="am"><span lang="ar">المبلغ الذي وصل فعلًا</span><span lang="en">Amount that actually arrived</span></label><div class="input-group"><input id="am" class="input" value="1,850.00" inputmode="decimal"><span class="addon">EGP</span></div><span class="hint"><span lang="ar">أقل من المتبقي = مدفوعة جزئيًا. فقط السداد الكامل يسوّي الفاتورة ويعيد فتح المتجر الموقوف.</span><span lang="en">Less than the balance = partly paid. Only full payment settles the invoice and reopens a suspended store.</span></span></div>
+            <div class="grid cols-2">
+              <div class="field"><label for="mt"><span lang="ar">الطريقة</span><span lang="en">Method</span></label><select lang="ar" id="mt" class="select"><option>إنستاباي</option><option>تحويل بنكي</option><option>محفظة</option></select><select lang="en" class="select"><option>InstaPay</option><option>Bank transfer</option><option>Wallet</option></select></div>
+              <div class="field"><label for="rf"><span lang="ar">مرجع البنك</span><span lang="en">Bank reference</span></label><input id="rf" class="input mono" value="FT-26112188" dir="ltr"></div>
+            </div>
+            <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title"><span lang="ar">409 duplicate_payment_reference</span><span lang="en">409 duplicate_payment_reference</span></div><p class="small"><span lang="ar">سُجّل هذا المرجع من قبل على الفاتورة INV-2026-10-0377 (بيت القطن). تأكد أنه ليس التحويل نفسه.</span><span lang="en">This reference was already recorded on invoice INV-2026-10-0377 (Cotton House). Make sure it is not the same transfer.</span></p><button class="btn btn-secondary btn-sm" type="button" style="margin-top:8px"><span lang="ar">سجّلها رغم ذلك</span><span lang="en">Record it anyway</span></button></div></div>
+          </div>
+          <div class="card-foot"><button class="btn btn-ghost" type="button"><span lang="ar">إلغاء</span><span lang="en">Cancel</span></button><button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span lang="ar">تأكيد <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></span><span lang="en">Confirm <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></span></button></div>
+        </div>
+      </div>
+
+      <div class="stack l">
+        <section class="card" id="reject">
+          <div class="card-head"><h3><span lang="ar">رفض بلاغ التحويل</span><span lang="en">Reject the transfer claim</span></h3></div>
+          <div class="card-pad stack l">
+            <div class="field"><label for="rj"><span lang="ar">السبب (يظهر للتاجر)</span><span lang="en">Reason (shown to the merchant)</span></label><input id="rj" class="input" lang="ar" value="لم نجد تحويلًا بهذا المرجع في كشف الحساب حتى 23 نوفمبر."><input class="input" lang="en" aria-label="Reason" value="No transfer with this reference on our statement up to 23 Nov."></div>
+            <p class="small muted"><span lang="ar">تعود الفاتورة غير مدفوعة. بعد 2 من البلاغات المرفوضة لا يوقف البلاغ المهلة (billing.claims_honoured).</span><span lang="en">The invoice is unpaid again. After 2 rejected reports a report no longer stops the clock (billing.claims_honoured).</span></p>
+          </div>
+          <div class="card-foot"><button class="btn btn-danger" type="button"><span lang="ar">رفض البلاغ</span><span lang="en">Reject claim</span></button></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h3><span lang="ar">إلغاء فاتورة</span><span lang="en">Void an invoice</span></h3></div>
+          <div class="card-pad stack l">
+            <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title">409 invoice_has_payments</div><p class="small"><span lang="ar">وصل على الفاتورة <span class="money"><span lang="ar">400.00 ج.م</span><span lang="en">EGP 400.00</span></span>. اعكس الدفعات أولًا أو سجّل الباقي.</span><span lang="en"><span class="money"><span lang="ar">400.00 ج.م</span><span lang="en">EGP 400.00</span></span> was received on it. Reverse the payments first, or record the rest.</span></p></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><div><h3><span lang="ar">دفعات الفاتورة INV-2026-11-0398</span><span lang="en">Payments on INV-2026-11-0398</span></h3><p class="small muted"><span lang="ar">سجل لا يُعدَّل: كل دفعة وكل عكس. مدفوع <span class="money"><span lang="ar">400.00 ج.م</span><span lang="en">EGP 400.00</span></span> من <span class="money"><span lang="ar">1,020.00 ج.م</span><span lang="en">EGP 1,020.00</span></span> — المتبقي <span class="money"><span lang="ar">620.00 ج.م</span><span lang="en">EGP 620.00</span></span></span><span lang="en">Append-only: every payment and reversal. <span class="money"><span lang="ar">400.00 ج.م</span><span lang="en">EGP 400.00</span></span> of <span class="money"><span lang="ar">1,020.00 ج.م</span><span lang="en">EGP 1,020.00</span></span> paid — <span class="money"><span lang="ar">620.00 ج.م</span><span lang="en">EGP 620.00</span></span> left</span></p></div><span class="badge b-warn" title="partly_paid"><span lang="ar">مدفوعة جزئيًا</span><span lang="en">Partly paid</span></span></div>
+      <div class="table-wrap"><table class="table ledger">
+        <thead><tr><th><span lang="ar">النوع</span><span lang="en">Kind</span></th><th class="end"><span lang="ar">المبلغ</span><span lang="en">Amount</span></th><th><span lang="ar">الطريقة والمرجع</span><span lang="en">Method & reference</span></th><th><span lang="ar">ملاحظة / سبب</span><span lang="en">Note / reason</span></th><th><span lang="ar">بواسطة</span><span lang="en">By</span></th><th><span lang="ar">التاريخ</span><span lang="en">At</span></th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-ok plain" title="received"><span lang="ar">مستلمة</span><span lang="en">Received</span></span></td><td class="end">+<span class="money"><span lang="ar">400.00 ج.م</span><span lang="en">EGP 400.00</span></span></td><td><span lang="ar">تحويل بنكي</span><span lang="en">Bank transfer</span> · <span class="mono">CIB-7701552</span></td><td>—</td><td><span lang="ar">مازن فهمي</span><span lang="en">Mazen Fahmy</span></td><td><time datetime="2026-11-12T13:30"><span lang="ar">12 نوفمبر 2026، 13:30</span><span lang="en">12 Nov 2026, 13:30</span></time></td><td class="end"><button class="btn btn-ghost btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg><span lang="ar">عكس</span><span lang="en">Reverse</span></button></td></tr>
+          <tr><td><span class="badge b-bad plain" title="reversed"><span lang="ar">عكس</span><span lang="en">Reversed</span></span></td><td class="end">−<span class="money"><span lang="ar">250.00 ج.م</span><span lang="en">EGP 250.00</span></span></td><td><span lang="ar">إنستاباي</span><span lang="en">InstaPay</span> · <span class="mono">IP-55120</span></td><td><span lang="ar">سُجّلت على المتجر الخطأ</span><span lang="en">Recorded on the wrong store</span></td><td><span lang="ar">مازن فهمي</span><span lang="en">Mazen Fahmy</span></td><td><time datetime="2026-11-10T09:05"><span lang="ar">10 نوفمبر 2026، 09:05</span><span lang="en">10 Nov 2026, 09:05</span></time></td><td></td></tr>
+          <tr><td><span class="badge b-ok plain" title="received"><span lang="ar">مستلمة</span><span lang="en">Received</span></span> <span class="badge b-mute plain"><span lang="ar">معكوسة</span><span lang="en">Reversed</span></span></td><td class="end rev">+<span class="money"><span lang="ar">250.00 ج.م</span><span lang="en">EGP 250.00</span></span></td><td><span lang="ar">إنستاباي</span><span lang="en">InstaPay</span> · <span class="mono">IP-55120</span></td><td>—</td><td><span lang="ar">مازن فهمي</span><span lang="en">Mazen Fahmy</span></td><td><time datetime="2026-11-09T17:44"><span lang="ar">9 نوفمبر 2026، 17:44</span><span lang="en">9 Nov 2026, 17:44</span></time></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h3><span lang="ar">الفواتير المتأخرة</span><span lang="en">Overdue invoices</span></h3><p class="small muted"><span lang="ar">من المتاجر متأخرة السداد (billing_status=past_due)</span><span lang="en">From stores past due (billing_status=past_due)</span></p></div>
+        <div class="row"><select lang="ar" class="select" style="width:auto;min-height:36px" aria-label="الحالة"><option>كل الحالات</option><option>مفتوحة</option><option>مدفوعة جزئيًا</option><option>مدفوعة</option><option>ملغاة</option></select><select lang="en" class="select" style="width:auto;min-height:36px" aria-label="Status"><option>All statuses</option><option>Open</option><option>Partly paid</option><option>Paid</option><option>Void</option></select></div></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><span lang="ar">الفاتورة</span><span lang="en">Invoice</span></th><th><span lang="ar">المتجر</span><span lang="en">Store</span></th><th><span lang="ar">النوع</span><span lang="en">Kind</span></th><th><span lang="ar">الحالة</span><span lang="en">Status</span></th><th><span lang="ar">البلاغ</span><span lang="en">Claim</span></th><th class="end"><span lang="ar">المتبقي</span><span lang="en">Balance</span></th><th><span lang="ar">الاستحقاق</span><span lang="en">Due</span></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">INV-2026-11-0412</td><td><a href="store.html"><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></a></td><td><span lang="ar">دورية</span><span lang="en">Cycle</span></td><td><span class="badge b-info" title="open"><span lang="ar">مفتوحة</span><span lang="en">Open</span></span></td><td><span class="badge b-violet" title="reported"><span lang="ar">مُبلَّغ عنه</span><span lang="en">Reported</span></span></td><td class="end"><span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></td><td><time datetime="2026-11-08"><span lang="ar">8 نوفمبر 2026</span><span lang="en">8 Nov 2026</span></time></td></tr>
+          <tr><td class="mono">INV-2026-11-0398</td><td><a href="store.html"><span lang="ar">عطارة الحسين</span><span lang="en">Al-Hussein Spices</span></a></td><td><span lang="ar">دورية</span><span lang="en">Cycle</span></td><td><span class="badge b-warn" title="partly_paid"><span lang="ar">مدفوعة جزئيًا</span><span lang="en">Partly paid</span></span></td><td><span class="badge b-violet" title="reported"><span lang="ar">مُبلَّغ عنه</span><span lang="en">Reported</span></span></td><td class="end"><span class="money"><span lang="ar">620.00 ج.م</span><span lang="en">EGP 620.00</span></span></td><td><time datetime="2026-11-08"><span lang="ar">8 نوفمبر 2026</span><span lang="en">8 Nov 2026</span></time></td></tr>
+          <tr><td class="mono">INV-2026-10-0360</td><td><a href="store.html"><span lang="ar">إلكترونيات الدلتا</span><span lang="en">Delta Electronics</span></a></td><td><span lang="ar">دورية</span><span lang="en">Cycle</span></td><td><span class="badge b-info" title="open"><span lang="ar">مفتوحة</span><span lang="en">Open</span></span></td><td><span class="badge b-bad" title="rejected"><span lang="ar">مرفوض</span><span lang="en">Rejected</span></span></td><td class="end"><span class="money"><span lang="ar">2,310.75 ج.م</span><span lang="en">EGP 2,310.75</span></span></td><td><time datetime="2026-10-08"><span lang="ar">8 أكتوبر 2026</span><span lang="en">8 Oct 2026</span></time></td></tr>
+          <tr><td class="mono">INV-2026-11-0451</td><td><a href="store.html"><span lang="ar">بيت القطن</span><span lang="en">Cotton House</span></a></td><td><span lang="ar">ترخيص قالب</span><span lang="en">Template licence</span></td><td><span class="badge b-info" title="open"><span lang="ar">مفتوحة</span><span lang="en">Open</span></span> <span class="badge b-mute plain"><span lang="ar">شراء معلّق</span><span lang="en">Purchase pending</span></span></td><td><span class="badge b-mute plain" title="none"><span lang="ar">لا يوجد</span><span lang="en">None</span></span></td><td class="end"><span class="money"><span lang="ar">1,500.00 ج.م</span><span lang="en">EGP 1,500.00</span></span></td><td><time datetime="2026-11-27"><span lang="ar">27 نوفمبر 2026</span><span lang="en">27 Nov 2026</span></time></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <h2 class="variant-head"><span lang="ar">حالات خاصة</span><span lang="en">Edge states</span></h2>
+    <div class="grid cols-2">
+      <section class="card"><div class="empty"><div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div><strong style="color:var(--ink)"><span lang="ar">لا تحويلات بانتظارك</span><span lang="en">No transfers waiting</span></strong><p class="small"><span lang="ar">كل البلاغات تمّت الإجابة عنها.</span><span lang="en">Every report has been answered.</span></p></div></section>
+      <div class="stack">
+        <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title">422 payment_exceeds_balance</div><p class="small"><span lang="ar">المبلغ أكبر من المتبقي (<span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span>).</span><span lang="en">The amount is above the balance (<span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span>).</span></p></div></div>
+        <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title">409 plan_unavailable</div><p class="small"><span lang="ar">حُذفت الباقة التي صدرت لها فاتورة الترقية: ألغِ الفاتورة وضع المتجر على باقة مباشرة.</span><span lang="en">The plan this upgrade invoice was for was deleted: void it and put the store on a plan directly.</span></p></div></div>
+        <div class="locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="small"><span lang="ar">دون صلاحية «الفواتير والتحصيل» تُعرض الفواتير للقراءة فقط وتختفي الأزرار.</span><span lang="en">Without “Invoices and collection” invoices are read-only and the buttons are hidden.</span></span></div>
+      </div>
+    </div>
+
+    <aside class="api-note">
+      <strong>API</strong>
+      <ul>
+        <li><code>GET /platform/stores?payment_claimed=1</code> <span lang="ar">(claimed_invoices[]، الأقدم أولًا)</span><span lang="en">(claimed_invoices[], oldest first)</span> · <code>GET /platform/stores?billing_status=past_due</code> · <code>GET /platform/stores/{id}/billing?status=</code></li>
+        <li><code>POST …/invoices/{invoiceId}/pay</code> {amount, method, reference, note, confirm_duplicate} · <code>…/payments/{paymentId}/reverse</code> · <code>…/void</code> · <code>…/reject-claim</code> — <span lang="ar">صلاحية billing</span><span lang="en">billing permission</span></li>
+        <li><span lang="ar">لا توجد قائمة فواتير لكل المنصة؛ الجدول يُجمع من فوترة كل متجر. لا Idempotency-Key؛ المرجع المكرر يحمي من التسجيل المزدوج.</span><span lang="en">No platform-wide invoice list exists; the table is gathered per store. No Idempotency-Key; the duplicate-reference check guards against double recording.</span></li>
+      </ul>
+    </aside>
+
+  </main>
+</div>
+</div>
+</body>
+</html>

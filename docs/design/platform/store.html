@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nile Store · Souqly Platform</title>
+<link rel="stylesheet" href="../assets/souqly.css">
+<script src="../assets/souqly.js"></script>
+<style>
+/* ===== Platform console identity + helpers (candidates for souqly.css) ===== */
+.side.pf-side { background: radial-gradient(140% 34% at 50% 0%, rgba(124,104,214,.30), transparent 72%), var(--side-bg); }
+.pf-brand { color: #fff; text-decoration: none !important; }
+.pf-side .logo { background: linear-gradient(135deg, #8B7BE0 0%, #13897A 100%); box-shadow: 0 6px 18px rgba(107,85,201,.35); }
+.pf-side .logo svg { width: 20px; height: 20px; }
+.pf-name { display: flex; flex-direction: column; line-height: 1.3; }
+.pf-name strong { color: #fff; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.pf-name small { color: var(--side-muted); font-size: 12px; }
+.pf-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 6px; font: 700 10px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: #E9E4FF; background: rgba(139,123,224,.22); border: 1px solid rgba(139,123,224,.45); }
+.pf-side .nav-item[aria-current="page"] { background: linear-gradient(90deg, var(--side-active), #5A49B8); box-shadow: 0 6px 16px rgba(19,137,122,.25); }
+[dir="rtl"] .pf-side .nav-item[aria-current="page"] { background: linear-gradient(270deg, var(--side-active), #5A49B8); }
+.pf-me { display: flex; flex-direction: column; gap: 10px; }
+.pf-me strong { color: #fff; font-size: 13.5px; }
+.pf-me-meta { display: flex; flex-direction: column; gap: 4px; }
+.pf-me-meta > span, .pf-signout { display: flex; align-items: center; gap: 6px; }
+.pf-me-meta svg, .pf-signout svg { width: 14px; height: 14px; flex: none; }
+.pf-signout { color: var(--side-ink); }
+.pf-av { background: linear-gradient(135deg, #8B7BE0, #13897A); color: #fff; }
+.pf-env { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--violet-bg); color: var(--violet-ink); }
+.pf-env::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pf-bell { position: relative; }
+.pf-dot { position: absolute; top: 8px; inset-inline-end: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.pf-user { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none !important; padding: 4px 6px; border-radius: 12px; }
+.pf-user:hover { background: var(--surface-sunk); }
+.pf-user .who { display: flex; flex-direction: column; line-height: 1.25; }
+.input-group .addon { white-space: nowrap; }
+.topbar .search .addon svg { width: 16px; height: 16px; }
+.topbar .search .input { min-width: 0; }
+[dir="rtl"] .flip { transform: scaleX(-1); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-600); width: 16px; height: 16px; margin: 0; flex: none; }
+.icon-sm { width: 16px; height: 16px; flex: none; }
+.bound { display: inline-flex; align-items: center; gap: 4px; font: 500 11.5px var(--font-num); color: var(--muted); background: var(--surface-sunk); border-radius: 6px; padding: 1px 7px; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.code-block { margin: 0; background: var(--surface-sunk); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: 12px/1.65 var(--mono); color: var(--ink-2); direction: ltr; text-align: left; overflow-x: auto; white-space: pre; }
+.variant-head { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 12px; }
+.variant-head::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+.dialog-stage { border-radius: var(--radius-l); padding: 28px 16px; background: rgba(8,17,15,.42); }
+.dialog-stage .modal { margin: 0 auto; }
+.modal .body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.cell-sub { display: block; font-size: 12px; color: var(--muted); }
+.ident { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ident strong { display: block; font-size: 14px; }
+.sq { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.seg-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--surface); }
+.seg-bar > span { display: block; height: 100%; }
+.kpi .icon-chip { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-700); }
+.kpi .icon-chip svg { width: 16px; height: 16px; }
+.kpi .foot { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.locked { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--line) 45%, transparent) 10px 11px); border-radius: var(--radius-l); border: 1px dashed var(--line-strong); }
+.locked svg { width: 18px; height: 18px; }
+.mono-pill { font: 500 12px var(--mono); background: var(--surface-sunk); border-radius: 6px; padding: 2px 7px; color: var(--ink-2); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.split > *, .grid > * { min-width: 0; }
+.table-wrap { position: relative; } /* keeps .sr-only cells inside the scroll box */
+.api-note code { white-space: normal; overflow-wrap: anywhere; }
+.mono-pill { overflow-wrap: anywhere; }
+.list-rows > * + * { border-top: 1px solid var(--line); }
+.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+.list-row .grow { flex: 1; min-width: 0; }
+/* fix: souqly.css only lightens .api-note text for data-theme="dark", not for the system dark theme */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .api-note { color: var(--brand-700); } }
+@media (max-width: 860px) {
+  .pf-name small, .pf-tag { display: none; }
+  .side .brand { padding: 0 6px 0 0; }
+}
+@media (max-width: 640px) {
+  .pf-env, .pf-user .who, .pf-kbd, .topbar .icon-btn:not(.pf-bell) { display: none; }
+  .topbar { gap: 8px; }
+  .content { padding-top: 18px; }
+  .page-head h1 { font-size: 22px; }
+  .card-head { flex-wrap: wrap; }
+}
+
+/* ----- this page ----- */
+.store-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.store-head .sq { width: 56px; height: 56px; border-radius: 16px; font-size: 22px; }
+.tabs { position: sticky; top: 65px; z-index: 4; background: var(--bg); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--gap); }
+.fact { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.fact .t { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.fact .v { font: 700 18px var(--font-num); }
+.usage { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 28px; }
+.usage .u { display: flex; flex-direction: column; gap: 6px; }
+.usage .u .row { justify-content: space-between; font-size: 13.5px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 18px; }
+.form-grid .full { grid-column: 1 / -1; }
+.gated { position: relative; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: var(--surface-2); }
+.gated .gtitle { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.gated .gtitle svg { width: 15px; height: 15px; }
+.oblig { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
+.oblig > div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); }
+.oblig b { display: block; font: 700 15px var(--font-num); }
+.anchor { scroll-margin-top: 130px; }
+@media (max-width: 1100px) { .facts { grid-template-columns: repeat(2, minmax(0,1fr)); } .oblig { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px) { .facts, .usage, .form-grid, .oblig { grid-template-columns: 1fr; } .tabs { top: 57px; } }
+</style>
+</head>
+<body data-depth="1">
+<div class="app">
+<aside class="side pf-side" aria-label="القائمة الرئيسية — Main menu">
+  <a class="brand pf-brand" href="dashboard.html">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z"/></svg></span>
+    <span class="pf-name"><strong><span lang="ar">سوقلي</span><span lang="en">Souqly</span> <span class="pf-tag"><span lang="ar">المنصة</span><span lang="en">Platform</span></span></strong><small><span lang="ar">لوحة تشغيل المنصة</span><span lang="en">Platform console</span></small></span>
+  </a>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">عام</span><span lang="en">Overview</span></div>
+    <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></a>
+    <a class="nav-item" href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span lang="ar">صحة المتاجر</span><span lang="en">Store health</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">المتاجر</span><span lang="en">Stores</span></div>
+    <a class="nav-item" href="stores.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg><span lang="ar">المتاجر</span><span lang="en">Stores</span></a>
+    <a class="nav-item" href="invoices.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span lang="ar">الفواتير والتحويلات</span><span lang="en">Invoices & claims</span><span class="count" aria-label="3">3</span></a>
+    <a class="nav-item" href="theme-licenses.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/></svg><span lang="ar">تراخيص القوالب</span><span lang="en">Template licences</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">الكتالوج</span><span lang="en">Catalogue</span></div>
+    <a class="nav-item" href="plans.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span lang="ar">الباقات والإضافات</span><span lang="en">Plans & add-ons</span></a>
+    <a class="nav-item" href="themes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span lang="ar">القوالب</span><span lang="en">Templates</span></a>
+    <a class="nav-item" href="themes-report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg><span lang="ar">تقرير القوالب</span><span lang="en">Templates report</span></a>
+    <a class="nav-item" href="media.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span lang="ar">صور المنصة</span><span lang="en">Platform images</span></a>
+  </nav>
+  <nav class="nav-group">
+    <div class="nav-label"><span lang="ar">الإدارة</span><span lang="en">Administration</span></div>
+    <a class="nav-item" href="admins.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a4 4 0 0 1 7 0"/></svg><span lang="ar">المسؤولون</span><span lang="en">Administrators</span></a>
+    <a class="nav-item" href="roles.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1 21a8 8 0 0 1 16 0"/><path d="M17 4a4 4 0 0 1 0 8M23 21a8 8 0 0 0-5-7.4"/></svg><span lang="ar">الأدوار</span><span lang="en">Roles</span></a>
+    <a class="nav-item" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span lang="ar">سجل العمليات</span><span lang="en">Audit log</span></a>
+    <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span lang="ar">إعدادات المنصة</span><span lang="en">Platform settings</span></a>
+  </nav>
+  <div class="plan-card pf-me">
+    <div class="row" style="gap:10px;flex-wrap:nowrap">
+      <span class="avatar pf-av"><span lang="ar">سم</span><span lang="en">SM</span></span>
+      <div style="min-width:0;line-height:1.35">
+        <a href="account.html" style="color:#fff"><strong><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></strong></a>
+        <div class="tiny"><span lang="ar">مسؤول عام</span><span lang="en">Super administrator</span></div>
+      </div>
+    </div>
+    <div class="pf-me-meta tiny">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span lang="ar">الدخول بخطوتين مفعّل</span><span lang="en">Two-step sign-in on</span></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span lang="ar">تنتهي الجلسة 21:40</span><span lang="en">Session ends 21:40</span></span>
+    </div>
+    <a class="pf-signout tiny" href="../auth/platform-login.html"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span lang="ar">تسجيل الخروج</span><span lang="en">Sign out</span></a>
+  </div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <div class="search input-group">
+      <span class="addon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+      <input class="input" lang="ar" type="search" aria-label="بحث" placeholder="ابحث عن متجر بالاسم أو الرابط أو بريد المالك">
+      <input class="input" lang="en" type="search" aria-label="Search" placeholder="Search stores by name, slug or owner email">
+      <span class="addon pf-kbd"><span class="kbd">/</span></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pf-env" title="APP_ENV"><span lang="ar">بيئة التشغيل</span><span lang="en">Production</span></span>
+    <button class="icon-btn" type="button" aria-label="اللغة — Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+    <button class="icon-btn pf-bell" type="button" aria-label="الإشعارات — Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="pf-dot"></span></button>
+    <a class="pf-user" href="account.html">
+      <span class="avatar pf-av"><span lang="ar">سم</span><span lang="en">SM</span></span>
+      <span class="who"><strong class="small"><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></strong><span class="tiny muted">sara@souqly.com</span></span>
+    </a>
+  </header>
+  <main class="content" id="main">
+    <div class="page-head">
+      <div>
+        <div class="crumbs"><a href="dashboard.html"><span lang="ar">المنصة</span><span lang="en">Platform</span></a><span>/</span><a href="stores.html"><span lang="ar">المتاجر</span><span lang="en">Stores</span></a><span>/</span><span><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></span></div>
+        <div class="store-head">
+          <span class="sq ph-2">ن</span>
+          <div>
+            <h1><span lang="ar">متجر النيل</span><span lang="en">Nile Store</span></h1>
+            <p class="sub"><span class="mono">nile-store.souqly.app</span> · <span lang="ar">متجر منتجات</span><span lang="en">Retail store</span> · EG · EGP · <span lang="ar">منذ <time datetime="2025-03-14"><span lang="ar">14 مارس 2025</span><span lang="en">14 Mar 2025</span></time></span><span lang="en">Since <time datetime="2025-03-14"><span lang="ar">14 مارس 2025</span><span lang="en">14 Mar 2025</span></time></span></p>
+            <div class="row" style="margin-top:8px"><span class="badge b-ok" title="active"><span lang="ar">نشط</span><span lang="en">Active</span></span> <span class="badge b-warn" title="past_due"><span lang="ar">متأخر السداد</span><span lang="en">Past due</span></span> <span class="badge b-violet" title="reported"><span lang="ar">تحويل مبلَّغ عنه</span><span lang="en">Transfer reported</span></span> <span class="badge b-mute plain"><span lang="ar">غير معفى من الإيقاف التلقائي</span><span lang="en">Not exempt from auto-suspension</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span lang="ar">تشغيل الفوترة الآن</span><span lang="en">Run billing now</span></button>
+        <a class="btn btn-primary" href="#edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span lang="ar">تعديل المتجر</span><span lang="en">Edit store</span></a>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="أقسام المتجر — Store sections">
+      <a href="#overview" aria-selected="true"><span lang="ar">نظرة عامة</span><span lang="en">Overview</span></a>
+      <a href="#edit"><span lang="ar">الحالة والاشتراك</span><span lang="en">Status & subscription</span></a>
+      <a href="#entitlements"><span lang="ar">الاستثناءات والإضافات</span><span lang="en">Exceptions & add-ons</span></a>
+      <a href="#billing"><span lang="ar">الفوترة</span><span lang="en">Billing</span></a>
+      <a href="#history"><span lang="ar">سجل الحالة</span><span lang="en">Status history</span></a>
+      <a href="#owner"><span lang="ar">المالك</span><span lang="en">Owner</span></a>
+      <a href="#close"><span lang="ar">الإغلاق والشروط</span><span lang="en">Closing & terms</span></a>
+      <a href="store-themes.html"><span lang="ar">التصميم والإشعارات</span><span lang="en">Design & notifications</span></a>
+    </nav>
+
+    <section id="overview" class="anchor stack l">
+      <div class="alert info" style="background:var(--violet-bg);color:var(--violet-ink)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <div style="flex:1">
+          <div class="title"><span lang="ar">أبلغ التاجر عن تحويل <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span> على الفاتورة INV-2026-11-0412</span><span lang="en">The merchant reported a <span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span> transfer on INV-2026-11-0412</span></div>
+          <p class="small"><span lang="ar">المرجع FT-26112188 · إنستاباي · <time datetime="2026-11-21T18:12"><span lang="ar">21 نوفمبر 2026، 18:12</span><span lang="en">21 Nov 2026, 18:12</span></time>. مهلة الفاتورة متوقفة حتى تردّ (past_due_paused_at).</span><span lang="en">Reference FT-26112188 · InstaPay · <time datetime="2026-11-21T18:12"><span lang="ar">21 نوفمبر 2026، 18:12</span><span lang="en">21 Nov 2026, 18:12</span></time>. The invoice's clock is paused until you answer (past_due_paused_at).</span></p>
+        </div>
+        <div class="row"><a class="btn btn-primary btn-sm" href="invoices.html#confirm"><span lang="ar">تأكيد الدفعة</span><span lang="en">Confirm payment</span></a><a class="btn btn-secondary btn-sm" href="invoices.html#reject"><span lang="ar">رفض البلاغ</span><span lang="en">Reject claim</span></a></div>
+      </div>
+
+      <div class="facts">
+        <div class="card fact"><span class="t"><span lang="ar">الحالة</span><span lang="en">Status</span></span><span><span class="badge b-ok" title="active"><span lang="ar">نشط</span><span lang="en">Active</span></span></span><span class="small muted"><span lang="ar">السبب: none · آخر تغيير <time datetime="2026-08-03"><span lang="ar">3 أغسطس 2026</span><span lang="en">3 Aug 2026</span></time></span><span lang="en">Reason: none · last changed <time datetime="2026-08-03"><span lang="ar">3 أغسطس 2026</span><span lang="en">3 Aug 2026</span></time></span></span></div>
+        <div class="card fact"><span class="t"><span lang="ar">الرصيد المستحق</span><span lang="en">Balance due</span></span><span class="v"><span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></span><span class="small muted"><span lang="ar">متأخر منذ <time datetime="2026-11-15"><span lang="ar">15 نوفمبر 2026</span><span lang="en">15 Nov 2026</span></time></span><span lang="en">Past due since <time datetime="2026-11-15"><span lang="ar">15 نوفمبر 2026</span><span lang="en">15 Nov 2026</span></time></span></span></div>
+        <div class="card fact"><span class="t"><span lang="ar">الباقة</span><span lang="en">Plan</span></span><span class="v"><span lang="ar">النمو</span><span lang="en">Growth</span></span><span class="small muted"><span lang="ar"><span class="money"><span lang="ar">499.00 ج.م</span><span lang="en">EGP 499.00</span></span> شهريًا · عمولة 1.5% (حد <span class="money"><span lang="ar">1,500.00 ج.م</span><span lang="en">EGP 1,500.00</span></span>)</span><span lang="en"><span class="money"><span lang="ar">499.00 ج.م</span><span lang="en">EGP 499.00</span></span> / month · 1.5% commission (cap <span class="money"><span lang="ar">1,500.00 ج.م</span><span lang="en">EGP 1,500.00</span></span>)</span></span></div>
+        <div class="card fact"><span class="t"><span lang="ar">التجربة</span><span lang="en">Trial</span></span><span><span class="badge b-mute" title="ended"><span lang="ar">انتهت</span><span lang="en">Ended</span></span></span><span class="small muted"><span lang="ar">هاتف المالك مؤكَّد +20 100 555 0142</span><span lang="en">Owner phone confirmed +20 100 555 0142</span></span></div>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><div><h3><span lang="ar">الاستهلاك مقابل الحدود</span><span lang="en">Usage against limits</span></h3><p class="small muted"><span lang="ar">الحدود النهائية = الباقة + الإضافات + الاستثناءات</span><span lang="en">Final limits = plan + add-ons + exceptions</span></p></div><span class="small muted"><span lang="ar">الدورة <time datetime="2026-11-01"><span lang="ar">1 نوفمبر 2026</span><span lang="en">1 Nov 2026</span></time> – <time datetime="2026-11-30"><span lang="ar">30 نوفمبر 2026</span><span lang="en">30 Nov 2026</span></time></span><span lang="en">Cycle <time datetime="2026-11-01"><span lang="ar">1 نوفمبر 2026</span><span lang="en">1 Nov 2026</span></time> – <time datetime="2026-11-30"><span lang="ar">30 نوفمبر 2026</span><span lang="en">30 Nov 2026</span></time></span></span></div>
+        <div class="card-pad usage">
+          <div class="u"><div class="row"><span><span lang="ar">عدد المنتجات</span><span lang="en">Products</span></span><span class="num">412 / 1,500</span></div><div class="progress"><span style="width:27%"></span></div><span class="tiny muted"><span lang="ar">1,000 من الباقة + 500 استثناء</span><span lang="en">1,000 from the plan + 500 exception</span></span></div>
+          <div class="u"><div class="row"><span><span lang="ar">عدد الموظفين</span><span lang="en">Staff members</span></span><span class="num">6 / 7</span></div><div class="progress warn"><span style="width:86%"></span></div><span class="tiny muted"><span lang="ar">5 من الباقة + إضافة مقعدين</span><span lang="en">5 from the plan + 2-seat add-on</span></span></div>
+          <div class="u"><div class="row"><span><span lang="ar">الطلبات في الشهر</span><span lang="en">Orders per month</span></span><span class="num">1,920 / 2,000</span></div><div class="progress warn"><span style="width:96%"></span></div><span class="tiny muted"><span lang="ar">تُحتسب الطلبات المؤكَّدة في الدورة</span><span lang="en">Orders confirmed in the cycle count</span></span></div>
+          <div class="u"><div class="row"><span><span lang="ar">الرسائل في الشهر</span><span lang="en">Messages per month</span></span><span class="num">830 / 1,000</span></div><div class="progress"><span style="width:83%"></span></div><span class="tiny muted"><span lang="ar">الزائد يُحتسب بـ <span class="money"><span lang="ar">0.45 ج.م</span><span lang="en">EGP 0.45</span></span> للرسالة</span><span lang="en">Extra billed at <span class="money"><span lang="ar">0.45 ج.م</span><span lang="en">EGP 0.45</span></span> each</span></span></div>
+          <div class="u"><div class="row"><span><span lang="ar">الثيمات في المكتبة</span><span lang="en">Themes in the library</span></span><span class="num">3 / 10</span></div><div class="progress"><span style="width:30%"></span></div></div>
+          <div class="u"><div class="row"><span><span lang="ar">الصفحات الحرة</span><span lang="en">Free-form pages</span></span><span class="num">12 / 50</span></div><div class="progress"><span style="width:24%"></span></div></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="edit" class="anchor card">
+      <div class="card-head"><div><h3><span lang="ar">الحالة والاشتراك</span><span lang="en">Status & subscription</span></h3><p class="small muted"><span lang="ar">كل تغيير يُحفظ مع سببه ومن قام به.</span><span lang="en">Every change is kept with its reason and who made it.</span></p></div><span class="badge b-brand plain" title="stores.manage"><span lang="ar">إدارة المتاجر</span><span lang="en">Manage stores</span></span></div>
+      <div class="card-pad stack l">
+        <div class="form-grid">
+          <div class="field">
+            <label for="st"><span lang="ar">حالة المتجر</span><span lang="en">Store status</span></label>
+            <select lang="ar" id="st" class="select"><option>نشط (active)</option><option>قيد التصفية (winding_down)</option><option>موقوف (suspended)</option></select><select lang="en" class="select"><option>Active (active)</option><option>Winding down (winding_down)</option><option>Suspended (suspended)</option></select>
+            <span class="hint"><span lang="ar">الإغلاق يتم عبر طلب المالك فقط، وإعادة فتح المغلق للمسؤول العام.</span><span lang="en">Closing only goes through the owner's request; reopening a closed store is for a super administrator.</span></span>
+          </div>
+          <div class="field">
+            <label><span lang="ar">الإعفاء من الإيقاف التلقائي</span><span lang="en">Exempt from automatic suspension</span></label>
+            <div class="row"><span class="switch" role="switch" aria-checked="false" aria-label="auto_suspend_exempt"></span><span class="small muted"><span lang="ar">غير مُعفى: يُوقف تلقائيًا عند عدم السداد</span><span lang="en">Not exempt: suspended automatically when unpaid</span></span></div>
+          </div>
+          <div class="field">
+            <label for="olp"><span lang="ar">سياسة تجاوز حد الطلبات الشهري</span><span lang="en">Policy past the monthly order allowance</span></label>
+            <select lang="ar" id="olp" class="select"><option>مثل باقته (من الشروط)</option><option>السماح بالطلبات (allow)</option><option>احتساب رسوم لكل طلب (charge)</option><option>إيقاف طلبات المتجر الإلكتروني (block_storefront)</option><option>إيقاف كل الطلبات (block_all)</option></select><select lang="en" class="select"><option>Same as its plan (terms)</option><option>Allow (allow)</option><option>Charge per order (charge)</option><option>Block storefront (block_storefront)</option><option>Block all (block_all)</option></select>
+            <span class="hint"><span lang="ar">السارية الآن: احتساب رسوم — من شروط باقته.</span><span lang="en">In force now: Charge per order — from its plan's terms.</span></span>
+          </div>
+          <div class="field">
+            <label for="olpe"><span lang="ar">حتى يوم (اختياري)</span><span lang="en">Until (optional)</span></label>
+            <input id="olpe" class="input" type="date">
+            <span class="hint"><span lang="ar">فارغ = دون نهاية. بعد التاريخ تعود شروط باقته تلقائيًا.</span><span lang="en">Empty = no end date. After it, its plan's terms apply again by themselves.</span></span>
+          </div>
+        </div>
+
+        <div class="gated">
+          <div class="gtitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span lang="ar">قرارات فوترة: تتطلب صلاحية «الفواتير والتحصيل» وسببًا</span><span lang="en">Billing decisions: need “Invoices and collection” and a reason</span></div>
+          <div class="form-grid">
+            <div class="field"><label for="pl"><span lang="ar">الباقة</span><span lang="en">Plan</span></label><select lang="ar" id="pl" class="select"><option>النمو (growth) — الحالية</option><option>الاحترافية (pro)</option><option>الأساسية (basic)</option></select><select lang="en" class="select"><option>Growth (growth) — current</option><option>Pro (pro)</option><option>Basic (basic)</option></select><span class="hint"><span lang="ar">التغيير من هنا فوري ودون فاتورة.</span><span lang="en">A change here is immediate and without an invoice.</span></span></div>
+            <div class="field"><label for="pt"><span lang="ar">مدفوع حتى (paid_through)</span><span lang="en">Paid through</span></label><input id="pt" class="input" type="date" value="2026-12-31"><span class="hint"><span lang="ar">الحالي <time datetime="2026-11-30"><span lang="ar">30 نوفمبر 2026</span><span lang="en">30 Nov 2026</span></time> · تاريخ لاحق = مدة مجانية</span><span lang="en">Current <time datetime="2026-11-30"><span lang="ar">30 نوفمبر 2026</span><span lang="en">30 Nov 2026</span></time> · a later date = free time</span></span></div>
+            <div class="field"><label for="te"><span lang="ar">نهاية التجربة</span><span lang="en">Trial ends</span></label><input id="te" class="input" type="date" disabled><span class="hint"><span lang="ar">لا تجربة نشطة</span><span lang="en">No active trial</span></span></div>
+            <div class="field"><label class="row" style="gap:8px;margin-top:26px"><input type="checkbox"> <span lang="ar">نقل المتجر إلى أسعار باقته اليوم (refresh_terms)</span><span lang="en">Move the store to its plan's prices as of today (refresh_terms)</span></label><span class="hint"><span lang="ar">يدفع الآن <span class="money"><span lang="ar">499.00 ج.م</span><span lang="en">EGP 499.00</span></span> كما اشترك؛ سعر الباقة اليوم <span class="money"><span lang="ar">549.00 ج.م</span><span lang="en">EGP 549.00</span></span>.</span><span lang="en">Pays <span class="money"><span lang="ar">499.00 ج.م</span><span lang="en">EGP 499.00</span></span> as taken; the plan costs <span class="money"><span lang="ar">549.00 ج.م</span><span lang="en">EGP 549.00</span></span> today.</span></span></div>
+            <div class="field full">
+              <label for="rs"><span lang="ar">السبب (مطلوب: تغيّر «مدفوع حتى»)</span><span lang="en">Reason (required: “Paid through” changed)</span></label>
+              <textarea id="rs" class="textarea input invalid" aria-invalid="true" aria-describedby="rs-e"></textarea>
+              <span id="rs-e" class="error"><span lang="ar">حقل السبب مطلوب عند تغيير الباقة أو الأسعار أو المدة المدفوعة أو التجربة أو الحالة (3–300 حرف).</span><span lang="en">A reason is required when the plan, prices, paid time, trial or status change (3–300 characters).</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-foot"><button class="btn btn-ghost" type="button"><span lang="ar">تجاهل</span><span lang="en">Discard</span></button><button class="btn btn-primary" type="button"><span lang="ar">حفظ التغييرات</span><span lang="en">Save changes</span></button></div>
+    </section>
+
+    <div class="grid cols-2">
+      <div class="locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong class="small" style="color:var(--ink)"><span lang="ar">ما يراه دور «العمليات» دون «الفواتير والتحصيل»</span><span lang="en">What a role without “Invoices and collection” sees</span></strong><span class="small"><span lang="ar">حقول الباقة والمدة المدفوعة والتجربة والأسعار مقفلة: «تتطلب صلاحية الفواتير والتحصيل». إرسالها يرجع 403 مع errors.requires = ["billing"] و errors.fields.</span><span lang="en">Plan, paid-through, trial and price inputs are locked: “Needs the Invoices and collection permission”. Sending them returns 403 with errors.requires = ["billing"] and errors.fields.</span></span></div>
+      <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title"><span lang="ar">409 billing_overdue</span><span lang="en">409 billing_overdue</span></div><p class="small"><span lang="ar">لا يمكن تغيير باقة متجر مقيّد قبل تسوية فواتيره المتأخرة أو إلغائها، وإلا عاد إلى الباقة المجانية.</span><span lang="en">A restricted store's plan cannot change before its overdue invoices are settled or voided, or it drops back to Free.</span></p></div></div>
+    </div>
+
+    <section id="entitlements" class="anchor card">
+      <div class="card-head"><div><h3><span lang="ar">الاستثناءات</span><span lang="en">Exceptions</span></h3><p class="small muted"><span lang="ar">استثناء واحد ساري لكل مفتاح؛ لا يُحذف أي صف.</span><span lang="en">One exception in force per key; no row is ever deleted.</span></p></div><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span lang="ar">إضافة استثناء</span><span lang="en">Add exception</span></button></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><span lang="ar">المفتاح</span><span lang="en">Key</span></th><th><span lang="ar">القيمة</span><span lang="en">Value</span></th><th><span lang="ar">الحالة</span><span lang="en">State</span></th><th><span lang="ar">المدة</span><span lang="en">Period</span></th><th><span lang="ar">السبب</span><span lang="en">Reason</span></th><th><span lang="ar">بواسطة</span><span lang="en">By</span></th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span lang="ar">عدد المنتجات</span><span lang="en">Products</span><span class="cell-sub mono">max_products</span></td><td class="num">1,500</td><td><span class="badge b-ok" title="active"><span lang="ar">سارٍ</span><span lang="en">Active</span></span></td><td><span lang="ar">حتى <time datetime="2026-12-31"><span lang="ar">31 ديسمبر 2026</span><span lang="en">31 Dec 2026</span></time></span><span lang="en">Until <time datetime="2026-12-31"><span lang="ar">31 ديسمبر 2026</span><span lang="en">31 Dec 2026</span></time></span></td><td><span lang="ar">موسم الجمعة البيضاء</span><span lang="en">White Friday season</span></td><td><span lang="ar">نادين عادل</span><span lang="en">Nadine Adel</span></td><td class="end"><button class="btn btn-ghost btn-sm" type="button"><span lang="ar">إنهاء</span><span lang="en">End</span></button></td></tr>
+          <tr><td><span lang="ar">الكوبونات</span><span lang="en">Coupons</span><span class="cell-sub mono">coupons</span></td><td><span lang="ar">مفعّلة</span><span lang="en">On</span></td><td><span class="badge b-mute" title="expired"><span lang="ar">انتهت مدته</span><span lang="en">Expired</span></span></td><td><time datetime="2026-06-01"><span lang="ar">1 يونيو 2026</span><span lang="en">1 Jun 2026</span></time> – <time datetime="2026-07-01"><span lang="ar">1 يوليو 2026</span><span lang="en">1 Jul 2026</span></time></td><td><span lang="ar">تجربة حملة صيفية</span><span lang="en">Summer campaign trial</span></td><td><span lang="ar">مازن فهمي</span><span lang="en">Mazen Fahmy</span></td><td></td></tr>
+          <tr><td><span lang="ar">الطلبات في الشهر</span><span lang="en">Orders per month</span><span class="cell-sub mono">max_orders_per_month</span></td><td class="num">3,000</td><td><span class="badge b-mute" title="ended"><span lang="ar">أُنهي</span><span lang="en">Ended</span></span></td><td><time datetime="2026-09-01"><span lang="ar">1 سبتمبر 2026</span><span lang="en">1 Sep 2026</span></time> – <time datetime="2026-10-12"><span lang="ar">12 أكتوبر 2026</span><span lang="en">12 Oct 2026</span></time></td><td><span lang="ar">أنهته سارة منصور: «انتهى العرض المتفق عليه»</span><span lang="en">Ended by Sara Mansour: “agreed offer is over”</span></td><td><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <div class="card-head" style="border-top:1px solid var(--line)"><div><h3><span lang="ar">الإضافات</span><span lang="en">Add-ons</span></h3><p class="small muted"><span lang="ar">سعر الإضافة وما تمنحه مجمَّدان على نسخة المتجر.</span><span lang="en">The add-on's price and what it gives are frozen on the store's copy.</span></p></div><button class="btn btn-secondary btn-sm" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span lang="ar">منح إضافة</span><span lang="en">Give an add-on</span></button></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><span lang="ar">الإضافة</span><span lang="en">Add-on</span></th><th><span lang="ar">الكمية</span><span lang="en">Qty</span></th><th><span lang="ar">الشروط المجمَّدة</span><span lang="en">Frozen terms</span></th><th><span lang="ar">النوع</span><span lang="en">Type</span></th><th><span lang="ar">الحالة</span><span lang="en">State</span></th><th><span lang="ar">السبب</span><span lang="en">Reason</span></th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span lang="ar">مقعد فريق إضافي</span><span lang="en">Extra team seat</span><span class="cell-sub mono">extra_seat</span></td><td class="num">×2</td><td><span lang="ar"><span class="money"><span lang="ar">50.00 ج.م</span><span lang="en">EGP 50.00</span></span> شهريًا · +1 موظف</span><span lang="en"><span class="money"><span lang="ar">50.00 ج.م</span><span lang="en">EGP 50.00</span></span> / month · +1 staff</span><span class="cell-sub"><span lang="ar">سعرها اليوم <span class="money"><span lang="ar">60.00 ج.م</span><span lang="en">EGP 60.00</span></span></span><span lang="en">Priced <span class="money"><span lang="ar">60.00 ج.م</span><span lang="en">EGP 60.00</span></span> today</span></span></td><td><span class="badge b-info plain"><span lang="ar">تُفوتر</span><span lang="en">Billable</span></span></td><td><span class="badge b-ok" title="active"><span lang="ar">سارية</span><span lang="en">Active</span></span></td><td><span lang="ar">طلب المالك عبر الدعم</span><span lang="en">Owner's request via support</span></td><td class="end"><button class="btn btn-ghost btn-sm" type="button"><span lang="ar">إزالة</span><span lang="en">Remove</span></button></td></tr>
+          <tr><td><span lang="ar">حزمة 500 رسالة</span><span lang="en">500-message pack</span><span class="cell-sub mono">messages_500</span></td><td class="num">×1</td><td><span lang="ar">+500 رسالة</span><span lang="en">+500 messages</span></td><td><span class="badge b-violet plain"><span lang="ar">هدية</span><span lang="en">Gift</span></span></td><td><span class="badge b-mute" title="expired"><span lang="ar">انتهت مدتها</span><span lang="en">Expired</span></span></td><td><span lang="ar">تعويض عن تعطل واتساب <time datetime="2026-09-14"><span lang="ar">14 سبتمبر 2026</span><span lang="en">14 Sep 2026</span></time></span><span lang="en">Compensation for the WhatsApp outage <time datetime="2026-09-14"><span lang="ar">14 سبتمبر 2026</span><span lang="en">14 Sep 2026</span></time></span></td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="billing" class="anchor card">
+      <div class="card-head"><h3><span lang="ar">الفوترة</span><span lang="en">Billing</span></h3><div class="row"><span class="badge b-warn" title="past_due"><span lang="ar">متأخر السداد</span><span lang="en">Past due</span></span><a class="small" href="invoices.html"><span lang="ar">كل الفواتير</span><span lang="en">All invoices</span></a></div></div>
+      <div class="card-pad">
+        <dl class="dl">
+          <dt><span lang="ar">الدورة الحالية</span><span lang="en">Current cycle</span></dt><dd><time datetime="2026-11-01"><span lang="ar">1 نوفمبر 2026</span><span lang="en">1 Nov 2026</span></time> – <time datetime="2026-11-30"><span lang="ar">30 نوفمبر 2026</span><span lang="en">30 Nov 2026</span></time></dd>
+          <dt><span lang="ar">مدفوع حتى</span><span lang="en">Paid through</span></dt><dd><time datetime="2026-11-30"><span lang="ar">30 نوفمبر 2026</span><span lang="en">30 Nov 2026</span></time></dd>
+          <dt><span lang="ar">تغيير معلّق</span><span lang="en">Pending change</span></dt><dd><span class="badge b-mute plain" title="none"><span lang="ar">لا يوجد</span><span lang="en">None</span></span></dd>
+          <dt><span lang="ar">التجديد</span><span lang="en">Renewal</span></dt><dd><span class="badge b-mute plain" title="normal"><span lang="ar">عادي</span><span lang="en">Normal</span></span></dd>
+          <dt><span lang="ar">المتراكم في الدورة</span><span lang="en">Accrued this cycle</span></dt><dd><span lang="ar">عمولة <span class="money"><span lang="ar">2,340.50 ج.م</span><span lang="en">EGP 2,340.50</span></span> · 1,920 طلبًا · 0 فوق الحد</span><span lang="en">Commission <span class="money"><span lang="ar">2,340.50 ج.م</span><span lang="en">EGP 2,340.50</span></span> · 1,920 orders · 0 above the limit</span></dd>
+        </dl>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><span lang="ar">الفاتورة</span><span lang="en">Invoice</span></th><th><span lang="ar">النوع</span><span lang="en">Kind</span></th><th><span lang="ar">الحالة</span><span lang="en">Status</span></th><th><span lang="ar">بلاغ التحويل</span><span lang="en">Claim</span></th><th class="end"><span lang="ar">الإجمالي</span><span lang="en">Total</span></th><th class="end"><span lang="ar">المتبقي</span><span lang="en">Balance</span></th><th><span lang="ar">الاستحقاق</span><span lang="en">Due</span></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">INV-2026-11-0412</td><td><span lang="ar">دورية</span><span lang="en">Cycle</span></td><td><span class="badge b-info" title="open"><span lang="ar">مفتوحة</span><span lang="en">Open</span></span> <span class="badge b-bad plain"><span lang="ar">متأخرة</span><span lang="en">Overdue</span></span></td><td><span class="badge b-violet" title="reported"><span lang="ar">مُبلَّغ عنه</span><span lang="en">Reported</span></span></td><td class="end"><span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></td><td class="end"><span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></td><td><time datetime="2026-11-08"><span lang="ar">8 نوفمبر 2026</span><span lang="en">8 Nov 2026</span></time></td></tr>
+          <tr><td class="mono">INV-2026-10-0388</td><td><span lang="ar">دورية</span><span lang="en">Cycle</span></td><td><span class="badge b-ok" title="paid"><span lang="ar">مدفوعة</span><span lang="en">Paid</span></span></td><td><span class="badge b-ok" title="answered"><span lang="ar">تمت الإجابة</span><span lang="en">Answered</span></span></td><td class="end"><span class="money"><span lang="ar">1,712.40 ج.م</span><span lang="en">EGP 1,712.40</span></span></td><td class="end"><span class="money"><span lang="ar">0.00 ج.م</span><span lang="en">EGP 0.00</span></span></td><td><time datetime="2026-10-08"><span lang="ar">8 أكتوبر 2026</span><span lang="en">8 Oct 2026</span></time></td></tr>
+          <tr><td class="mono">INV-2026-09-0301</td><td><span lang="ar">ترقية باقة</span><span lang="en">Plan change</span></td><td><span class="badge b-mute" title="void"><span lang="ar">ملغاة</span><span lang="en">Void</span></span></td><td>—</td><td class="end"><span class="money"><span lang="ar">349.00 ج.م</span><span lang="en">EGP 349.00</span></span></td><td class="end"><span class="money"><span lang="ar">0.00 ج.م</span><span lang="en">EGP 0.00</span></span></td><td><time datetime="2026-09-20"><span lang="ar">20 سبتمبر 2026</span><span lang="en">20 Sep 2026</span></time><span class="cell-sub"><span lang="ar">سُحب تغيير الخطة أو استُبدل به غيره.</span><span lang="en">Plan change withdrawn or replaced.</span></span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="card-head" style="border-top:1px solid var(--line)"><h3><span lang="ar">سجل قرارات الفوترة</span><span lang="en">Billing changes</span></h3></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th><span lang="ar">الحقل</span><span lang="en">Field</span></th><th><span lang="ar">من → إلى</span><span lang="en">From → to</span></th><th><span lang="ar">السبب</span><span lang="en">Reason</span></th><th><span lang="ar">بواسطة</span><span lang="en">By</span></th><th><span lang="ar">التاريخ</span><span lang="en">At</span></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">addon_given</td><td class="mono small">— → extra_seat x2 5000 EGP/month</td><td><span lang="ar">طلب المالك عبر الدعم</span><span lang="en">Owner's request via support</span></td><td><span lang="ar">مازن فهمي</span><span lang="en">Mazen Fahmy</span></td><td><time datetime="2026-10-02"><span lang="ar">2 أكتوبر 2026</span><span lang="en">2 Oct 2026</span></time></td></tr>
+          <tr><td class="mono">plan</td><td class="mono small">basic → growth</td><td><span lang="ar">ترقية متفق عليها هاتفيًا</span><span lang="en">Upgrade agreed by phone</span></td><td><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></td><td><time datetime="2026-04-11"><span lang="ar">11 أبريل 2026</span><span lang="en">11 Apr 2026</span></time></td></tr>
+          <tr><td class="mono">paid_through</td><td class="mono small">2026-04-30 → 2026-05-31</td><td><span lang="ar">شهر مجاني تعويضًا عن انقطاع الخدمة</span><span lang="en">Free month for a service outage</span></td><td><span lang="ar">سارة منصور</span><span lang="en">Sara Mansour</span></td><td><time datetime="2026-04-11"><span lang="ar">11 أبريل 2026</span><span lang="en">11 Apr 2026</span></time></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="history" class="anchor card">
+      <div class="card-head"><h3><span lang="ar">سجل الحالة</span><span lang="en">Status history</span></h3><span class="small muted"><span lang="ar">الأحدث أولًا</span><span lang="en">Newest first</span></span></div>
+      <div class="card-pad">
+        <div class="timeline">
+          <div class="tl-item"><span class="tl-dot" style="background:var(--ok-bg);color:var(--ok-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><div><strong class="small"><span lang="ar">موقوف → نشط</span><span lang="en">Suspended → Active</span></strong> <span class="badge b-ok plain" title="payment"><span lang="ar">تم السداد</span><span lang="en">Paid</span></span><p class="small muted"><span lang="ar">لم يعد هناك أي مبلغ متأخر. · النظام · <time datetime="2026-08-03T03:00"><span lang="ar">3 أغسطس 2026، 03:00</span><span lang="en">3 Aug 2026, 03:00</span></time></span><span lang="en">Nothing is overdue any more. · System · <time datetime="2026-08-03T03:00"><span lang="ar">3 أغسطس 2026، 03:00</span><span lang="en">3 Aug 2026, 03:00</span></time></span></p></div></div>
+          <div class="tl-item"><span class="tl-dot" style="background:var(--bad-bg);color:var(--bad-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></span><div><strong class="small"><span lang="ar">قيد التصفية → موقوف</span><span lang="en">Winding down → Suspended</span></strong> <span class="badge b-bad plain" title="wind_down_ended"><span lang="ar">انتهاء مدة التصفية</span><span lang="en">Wind-down period ended</span></span><p class="small muted"><span lang="ar">انتهت مدة التصفية والفواتير ما زالت غير مدفوعة. · النظام · <time datetime="2026-07-29T03:00"><span lang="ar">29 يوليو 2026، 03:00</span><span lang="en">29 Jul 2026, 03:00</span></time></span><span lang="en">The wind-down period ended with invoices still unpaid. · System · <time datetime="2026-07-29T03:00"><span lang="ar">29 يوليو 2026، 03:00</span><span lang="en">29 Jul 2026, 03:00</span></time></span></p></div></div>
+          <div class="tl-item"><span class="tl-dot" style="background:var(--warn-bg);color:var(--warn-ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong class="small"><span lang="ar">نشط → قيد التصفية</span><span lang="en">Active → Winding down</span></strong> <span class="badge b-warn plain" title="billing"><span lang="ar">فواتير غير مدفوعة</span><span lang="en">Unpaid invoices</span></span><p class="small muted"><span lang="ar">فواتير لم تُدفع بعد انتهاء المهلة. · النظام · <time datetime="2026-07-15T03:00"><span lang="ar">15 يوليو 2026، 03:00</span><span lang="en">15 Jul 2026, 03:00</span></time></span><span lang="en">Invoices unpaid past the grace period. · System · <time datetime="2026-07-15T03:00"><span lang="ar">15 يوليو 2026، 03:00</span><span lang="en">15 Jul 2026, 03:00</span></time></span></p></div></div>
+          <div class="tl-item"><span class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><strong class="small"><span lang="ar">— → نشط</span><span lang="en">— → Active</span></strong> <span class="badge b-brand plain" title="created"><span lang="ar">إنشاء المتجر</span><span lang="en">Store created</span></span><p class="small muted"><span lang="ar">أحمد السيد · <time datetime="2025-03-14T11:20"><span lang="ar">14 مارس 2025، 11:20</span><span lang="en">14 Mar 2025, 11:20</span></time></span><span lang="en">Ahmed El-Sayed · <time datetime="2025-03-14T11:20"><span lang="ar">14 مارس 2025، 11:20</span><span lang="en">14 Mar 2025, 11:20</span></time></span></p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid cols-2">
+      <section id="owner" class="anchor card">
+        <div class="card-head"><h3><span lang="ar">المالك</span><span lang="en">Owner</span></h3></div>
+        <div class="card-pad stack l">
+          <div class="ident"><span class="avatar"><span lang="ar">أس</span><span lang="en">AE</span></span><div><strong><span lang="ar">أحمد السيد</span><span lang="en">Ahmed El-Sayed</span></strong><span class="cell-sub">ahmed@nilestore.eg <span class="badge b-ok plain"><span lang="ar">مؤكَّد</span><span lang="en">Verified</span></span></span><span class="cell-sub">+20 100 555 0142 <span class="badge b-ok plain"><span lang="ar">مؤكَّد</span><span lang="en">Verified</span></span></span></div></div>
+          <div class="divider"></div>
+          <h4><span lang="ar">نقل الملكية</span><span lang="en">Transfer ownership</span></h4>
+          <div class="field"><label for="oe"><span lang="ar">بريد المالك الجديد</span><span lang="en">New owner's email</span></label><input id="oe" class="input" type="email" value="laila@nilestore.eg" dir="ltr"><span class="hint"><span lang="ar">من فريق المتجر، أو حساب جديد (يصله رابط تعيين كلمة المرور).</span><span lang="en">One of the store's team, or a new account (gets a link to set a password).</span></span></div>
+          <div class="field"><label for="or"><span lang="ar">السبب</span><span lang="en">Reason</span></label><textarea id="or" class="textarea" lang="ar">بيع المتجر لشريكته ليلى؛ وصلنا عقد البيع موقَّعًا.</textarea><textarea class="textarea" lang="en" aria-label="Reason">Store sold to his partner Laila; signed sale contract received.</textarea></div>
+          <p class="small muted"><span lang="ar">يبقى المالك الحالي عضوًا في الفريق دون صلاحيات.</span><span lang="en">The current owner stays as a team member with no permissions.</span></p>
+          <div class="row"><button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg><span lang="ar">نقل الملكية</span><span lang="en">Transfer ownership</span></button></div>
+          <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title">409 email_taken</div><p class="small"><span lang="ar">هذا البريد يخص حسابًا في متجر آخر.</span><span lang="en">This email belongs to an account of another store.</span></p></div></div>
+          <div class="divider"></div>
+          <h4><span lang="ar">الدخول بخطوتين لفريق المتجر</span><span lang="en">Team two-step sign-in</span></h4>
+          <div class="list-row" style="padding:0"><div class="grow"><strong class="small"><span lang="ar">ليلى مراد</span><span lang="en">Laila Mourad</span></strong><span class="cell-sub">laila@nilestore.eg · <span class="badge b-ok plain" title="active"><span lang="ar">مفعّل</span><span lang="en">On</span></span></span></div><button class="btn btn-secondary btn-sm" type="button"><span lang="ar">إعادة ضبط</span><span lang="en">Reset</span></button></div>
+        </div>
+      </section>
+
+      <section id="close" class="anchor card">
+        <div class="card-head"><h3><span lang="ar">طلب الإغلاق</span><span lang="en">Close request</span></h3><span class="badge b-info" title="acknowledged"><span lang="ar">أقرّ المالك</span><span lang="en">Acknowledged</span></span></div>
+        <div class="card-pad stack l">
+          <p class="small"><span lang="ar">«سأتوقف عن البيع أونلاين نهاية العام.» — أحمد السيد · <time datetime="2026-11-18"><span lang="ar">18 نوفمبر 2026</span><span lang="en">18 Nov 2026</span></time> · أقرّ بالالتزامات <time datetime="2026-11-19"><span lang="ar">19 نوفمبر 2026</span><span lang="en">19 Nov 2026</span></time></span><span lang="en">“I'm stopping online sales at the end of the year.” — Ahmed El-Sayed · <time datetime="2026-11-18"><span lang="ar">18 نوفمبر 2026</span><span lang="en">18 Nov 2026</span></time> · acknowledged <time datetime="2026-11-19"><span lang="ar">19 نوفمبر 2026</span><span lang="en">19 Nov 2026</span></time></span></p>
+          <div class="oblig">
+            <div><span class="tiny muted"><span lang="ar">رصيد العملاء</span><span lang="en">Store credit</span></span><b><span class="money"><span lang="ar">640.00 ج.م</span><span lang="en">EGP 640.00</span></span></b><span class="tiny muted"><span lang="ar">4 عملاء</span><span lang="en">4 customers</span></span></div>
+            <div><span class="tiny muted"><span lang="ar">النقاط</span><span lang="en">Points</span></span><b>12,300</b><span class="tiny muted"><span lang="ar">38 عميلًا</span><span lang="en">38 customers</span></span></div>
+            <div><span class="tiny muted"><span lang="ar">مبالغ مستحقة الرد</span><span lang="en">Refunds due</span></span><b><span class="money"><span lang="ar">0.00 ج.م</span><span lang="en">EGP 0.00</span></span></b></div>
+            <div><span class="tiny muted"><span lang="ar">طلبات مفتوحة</span><span lang="en">Open orders</span></span><b>2</b><span class="tiny muted"><span lang="ar">تم الشحن: 2</span><span lang="en">Shipped: 2</span></span></div>
+            <div><span class="tiny muted"><span lang="ar">فواتير المنصة</span><span lang="en">Platform invoices</span></span><b><span class="money"><span lang="ar">1,850.00 ج.م</span><span lang="en">EGP 1,850.00</span></span></b></div>
+          </div>
+          <div class="field"><label for="cr"><span lang="ar">سبب الإغلاق</span><span lang="en">Reason for closing</span></label><input id="cr" class="input" value=""></div>
+          <div class="row"><button class="btn btn-danger" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v13h16V8M10 12h4"/></svg><span lang="ar">إغلاق المتجر</span><span lang="en">Close the store</span></button><span class="small muted"><span lang="ar">لا يُحذف شيء؛ تختفي الواجهة ويبقى للمالك القراءة والتصدير.</span><span lang="en">Nothing is deleted; the storefront goes and the owner can still read and export.</span></span></div>
+          <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><div class="title">409 close_obligations_changed</div><p class="small"><span lang="ar">تغيّر ما على المتجر منذ إقرار المالك (طلب جديد قيد التجهيز)، فعاد الطلب إليه ليُقرّ من جديد.</span><span lang="en">What the store owes changed since the owner acknowledged it (a new order is processing), so the request went back to them.</span></p></div></div>
+          <div class="divider"></div>
+          <div class="locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1"/></svg><strong class="small" style="color:var(--ink)"><span lang="ar">عند كون المتجر مغلقًا: «إعادة فتح المتجر»</span><span lang="en">When the store is closed: “Reopen the store”</span></strong><span class="small"><span lang="ar">للمسؤول العام فقط، مع سبب (3–300). تبدأ الفوترة من يوم إعادة الفتح، ويُعلَّم الطلب «أُعيد فتحه».</span><span lang="en">Super administrators only, with a reason (3–300). Billing restarts from the reopening day and the request is marked “reopened”.</span></span><button class="btn btn-secondary btn-sm" type="button"><span lang="ar">إعادة فتح المتجر</span><span lang="en">Reopen the store</span></button></div>
+        </div>
+        <div class="card-head" style="border-top:1px solid var(--line)"><h3><span lang="ar">قبول شروط المنصة</span><span lang="en">Platform terms</span></h3><span class="badge b-ok plain"><span lang="ar">محدَّث</span><span lang="en">Up to date</span></span></div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th><span lang="ar">الإصدار</span><span lang="en">Version</span></th><th><span lang="ar">بواسطة</span><span lang="en">By</span></th><th><span lang="ar">التاريخ</span><span lang="en">At</span></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">2026-11</td><td><span lang="ar">أحمد السيد</span><span lang="en">Ahmed El-Sayed</span></td><td><time datetime="2026-11-20T10:04"><span lang="ar">20 نوفمبر 2026، 10:04</span><span lang="en">20 Nov 2026, 10:04</span></time></td></tr>
+            <tr><td class="mono">2025-01</td><td><span lang="ar">أحمد السيد</span><span lang="en">Ahmed El-Sayed</span></td><td><time datetime="2025-03-14T11:20"><span lang="ar">14 مارس 2025، 11:20</span><span lang="en">14 Mar 2025, 11:20</span></time></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <h2 class="variant-head"><span lang="ar">حالات خاصة</span><span lang="en">Edge states</span></h2>
+    <div class="grid cols-2">
+      <div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><div><div class="title"><span lang="ar">متجر مغلق: 409 store_closed</span><span lang="en">Closed store: 409 store_closed</span></div><p class="small"><span lang="ar">لا تتغير حالة المتجر المغلق من نموذج التعديل؛ استخدم «إعادة فتح المتجر».</span><span lang="en">A closed store's status cannot change from the edit form; use “Reopen the store”.</span></p></div></div>
+      <div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><div class="title"><span lang="ar">409 payment_being_confirmed</span><span lang="en">409 payment_being_confirmed</span></div><p class="small"><span lang="ar">أبلغ التاجر عن دفع ترقية معلّقة؛ انتظر تأكيد التحويل أو رفضه قبل تغيير الباقة.</span><span lang="en">The merchant reported paying a pending upgrade; confirm or reject the transfer before changing the plan.</span></p></div></div>
+    </div>
+
+    <aside class="api-note">
+      <strong>API</strong>
+      <ul>
+        <li><code>GET /platform/stores/{id}</code> (PlatformStoreDetail) · <code>GET /platform/stores/{id}/billing</code> · <code>GET /platform/entitlements</code> · <code>GET /platform/admin/addons</code></li>
+        <li><code>PATCH /platform/stores/{id}</code> <span lang="ar">(السبب مطلوب مع الحالة والباقة والأسعار والمدة والتجربة والسياسة والإعفاء؛ الباقة/المدة/التجربة/الأسعار تتطلب billing)</span><span lang="en">(reason required with status, plan, prices, paid time, trial, policy and exemption; plan/paid time/trial/prices need billing)</span> · <code>POST …/billing/run</code></li>
+        <li><code>POST|DELETE …/overrides</code> · <code>POST|DELETE …/addons</code> <span lang="ar">(DELETE مع ?reason=؛ 409 entitlement_ended)</span><span lang="en">(DELETE with ?reason=; 409 entitlement_ended)</span> · <code>POST …/owner</code> · <code>POST …/close</code> · <code>POST …/reopen</code> · <code>POST …/users/{userId}/2fa/reset</code></li>
+        <li><span lang="ar">لا يدعم مسار المنصة Idempotency-Key: عطّل الزر أثناء الإرسال.</span><span lang="en">Platform routes take no Idempotency-Key: disable the button while sending.</span></li>
+      </ul>
+    </aside>
+
+  </main>
+</div>
+</div>
+</body>
+</html>
