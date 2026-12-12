@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Size budget (spec §8): the JavaScript a page loads from /_next/static and its theme stylesheet, gzipped, against a
+// limit. Runs against a started production server:
+//   node tooling/check-budgets.mjs http://localhost:3123/
+import { gzipSync } from 'node:zlib'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+export const BUDGETS = { jsKb: 90, cssKb: 25 }
+
+const attr = (html, tag, name) =>
+  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*\\b${name}="([^"]+)"`, 'g'))].map((m) => m[1].replaceAll('&amp;', '&'))
+
+/** @param {string} html @param {(path: string) => Promise<string>} fetcher @param {{jsKb:number, cssKb:number}} budgets */
+export async function measure(html, fetcher, budgets = BUDGETS) {
+  const js = [...new Set(attr(html, 'script', 'src').filter((s) => s.startsWith('/_next/static/')))]
+  const css = [...new Set(attr(html, 'link', 'href').filter((s) => s.startsWith('/themes/') && s.endsWith('.css')))]
+  const size = async (files) => {
+    let bytes = 0
+    for (const file of files) bytes += gzipSync(Buffer.from(await fetcher(file))).length
+    return Math.round((bytes / 1024) * 10) / 10
+  }
+  const jsKb = await size(js)
+  const cssKb = await size(css)
+  return {
+    js: { files: js, gzipKb: jsKb, budgetKb: budgets.jsKb },
+    css: { files: css, gzipKb: cssKb, budgetKb: budgets.cssKb },
+    ok: jsKb <= budgets.jsKb && cssKb <= budgets.cssKb,
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const base = new URL(process.argv[2] ?? 'http://localhost:3123/')
+  const html = await (await fetch(base)).text()
+  const result = await measure(html, async (p) => (await fetch(new URL(p, base))).text())
+  console.log(`JS  ${result.js.gzipKb} KB gzip (budget ${result.js.budgetKb}) in ${result.js.files.length} files`)
+  console.log(`CSS ${result.css.gzipKb} KB gzip (budget ${result.css.budgetKb}) in ${result.css.files.length} files`)
+  if (!result.ok) {
+    console.error('✘ over budget')
+    process.exit(1)
+  }
+  console.log('✔ within budget')
+}

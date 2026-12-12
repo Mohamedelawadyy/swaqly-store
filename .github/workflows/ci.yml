@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_URL: https://mock.invalid/api/v1
+      DEV_STORE: demo
+      STOREFRONT_REVALIDATE_SECRET: ci-secret-ci-secret-ci-secret-ci-0001
+      API_MOCKING: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - name: Size budget
+        run: |
+          (cd apps/storefront && node node_modules/next/dist/bin/next start -p 3123 &)
+          npx wait-on -t 60000 http://localhost:3123/icon.svg
+          pnpm budgets http://localhost:3123/
+      - run: pnpm --filter @souqly/storefront exec playwright install --with-deps chromium
+      - run: pnpm e2e

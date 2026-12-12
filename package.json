@@ -15,7 +15,9 @@
     "contract:gen": "node tooling/contract.mjs",
     "check:contract": "node tooling/contract.mjs --check",
     "check": "pnpm check:contract && pnpm build:themes && pnpm lint && pnpm typecheck && vitest run",
-    "build:themes": "pnpm -r --if-present build:css"
+    "build:themes": "pnpm -r --if-present build:css",
+    "e2e": "pnpm --filter @souqly/storefront e2e",
+    "budgets": "node tooling/check-budgets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
