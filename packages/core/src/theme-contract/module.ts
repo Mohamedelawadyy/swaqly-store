@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type {
+  Category,
   PublicStore,
   StorefrontRender,
   StorefrontRenderData,
@@ -18,6 +19,8 @@ export interface SectionProps<S = Record<string, unknown>> {
   media: Record<string, ThemeMediaEntry>
   store: PublicStore
   locale: Locale
+  /** Top-level categories for navigation: given to header and footer sections only. */
+  nav?: Category[]
 }
 
 export type SectionComponent = (props: SectionProps<any>) => ReactNode
@@ -31,6 +34,8 @@ export interface TemplateProps {
 export interface LayoutProps {
   theme: StorefrontTheme
   store: PublicStore
+  /** GET /storefront/categories, active ones; the layout picks the top level. */
+  categories: Category[]
   locale: Locale
   children: ReactNode
 }

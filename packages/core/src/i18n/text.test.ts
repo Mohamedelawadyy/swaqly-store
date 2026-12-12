@@ -12,3 +12,8 @@ describe('pickText', () => {
     expect(pickText(undefined, 'ar')).toBeNull()
   })
 })
+
+describe('pickText with partial translations', () => {
+  it('a missing language falls back', () => expect(pickText({ en: 'Hi' }, 'ar')).toBe('Hi'))
+  it('null entries are empty', () => expect(pickText({ ar: null, en: null }, 'ar')).toBeNull())
+})

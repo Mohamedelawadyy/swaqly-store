@@ -1,0 +1,88 @@
+[
+  {
+    "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+    "parent_id": null,
+    "name": {
+      "ar": "رجالي",
+      "en": "Men"
+    },
+    "name_text": "رجالي",
+    "slug": "men",
+    "image_url": null,
+    "position": 1,
+    "is_active": true,
+    "status": "active",
+    "archived_at": null,
+    "archived_by": {
+      "type": "none",
+      "id": null,
+      "name": ""
+    },
+    "archived_note": "",
+    "template_suffix": "default",
+    "seo": {
+      "title": {
+        "ar": "رجالي",
+        "en": "Men"
+      },
+      "description": {
+        "ar": "رجالي",
+        "en": "Men"
+      },
+      "source": {
+        "title": {
+          "ar": "fallback",
+          "en": "fallback"
+        },
+        "description": {
+          "ar": "fallback",
+          "en": "fallback"
+        }
+      }
+    },
+    "products_count": 3
+  },
+  {
+    "id": "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb",
+    "parent_id": null,
+    "name": {
+      "ar": "حريمي",
+      "en": "Women"
+    },
+    "name_text": "حريمي",
+    "slug": "women",
+    "image_url": null,
+    "position": 2,
+    "is_active": true,
+    "status": "active",
+    "archived_at": null,
+    "archived_by": {
+      "type": "none",
+      "id": null,
+      "name": ""
+    },
+    "archived_note": "",
+    "template_suffix": "default",
+    "seo": {
+      "title": {
+        "ar": "حريمي",
+        "en": "Women"
+      },
+      "description": {
+        "ar": "حريمي",
+        "en": "Women"
+      },
+      "source": {
+        "title": {
+          "ar": "fallback",
+          "en": "fallback"
+        },
+        "description": {
+          "ar": "fallback",
+          "en": "fallback"
+        }
+      }
+    },
+    "products_count": 3
+  }
+]

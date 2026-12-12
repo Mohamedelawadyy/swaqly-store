@@ -10,7 +10,8 @@
     "build:css": "node ../../tooling/build-theme-css.mjs ."
   },
   "dependencies": {
-    "@souqly/core": "workspace:*"
+    "@souqly/core": "workspace:*",
+    "radix-ui": "^1.8.4"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",

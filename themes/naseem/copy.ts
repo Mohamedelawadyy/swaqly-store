@@ -1,0 +1,43 @@
+import type { Locale } from '@souqly/core'
+
+/** Naseem's own words. Merchant text comes from the documents; these are the theme's labels. */
+export const copy = {
+  ar: {
+    menu: 'القائمة',
+    closeMenu: 'إغلاق القائمة',
+    search: 'بحث',
+    searchPlaceholder: 'ابحث عن منتج',
+    account: 'حسابي',
+    cart: 'السلة',
+    categories: 'الأقسام',
+    allCategories: 'كل الأقسام',
+    viewAll: 'عرض الكل',
+    help: 'مساعدة',
+    track: 'تتبّع طلبك',
+    contact: 'تواصل معنا',
+    whatsapp: 'واتساب',
+    payment: 'الدفع',
+    cod: 'الدفع عند الاستلام',
+    subscribe: 'اشترك',
+    products: (n: number) => `${n} منتج`,
+  },
+  en: {
+    menu: 'Menu',
+    closeMenu: 'Close menu',
+    search: 'Search',
+    searchPlaceholder: 'Search products',
+    account: 'My account',
+    cart: 'Cart',
+    categories: 'Categories',
+    allCategories: 'All categories',
+    viewAll: 'View all',
+    help: 'Help',
+    track: 'Track your order',
+    contact: 'Contact us',
+    whatsapp: 'WhatsApp',
+    payment: 'Payment',
+    cod: 'Cash on delivery',
+    subscribe: 'Subscribe',
+    products: (n: number) => `${n} products`,
+  },
+} satisfies Record<Locale, unknown>
