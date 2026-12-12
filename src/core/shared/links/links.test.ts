@@ -19,6 +19,9 @@ describe('linkHref', () => {
   it('only safe urls', () => {
     expect(linkHref({ type: 'url', url: 'javascript:alert(1)' }, data, 'ar')).toBeNull()
     expect(linkHref({ type: 'url', url: '//evil.test' }, data, 'ar')).toBeNull()
+    expect(linkHref({ type: 'url', url: '/\\evil.test' }, data, 'ar')).toBeNull()
+    expect(linkHref({ type: 'url', url: '\\\\evil.test' }, data, 'ar')).toBeNull()
+    expect(linkHref({ type: 'url', url: '/\tevil.test' }, data, 'ar')).toBeNull()
     expect(linkHref({ type: 'url', url: 'https://wa.me/20100' }, data, 'ar')).toBe('https://wa.me/20100')
     expect(linkHref({ type: 'url', url: '/pages/about' }, data, 'en')).toBe('/en/pages/about')
   })

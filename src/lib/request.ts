@@ -31,6 +31,11 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   const store = LOCAL_HOSTS.has(hostname) && env.DEV_STORE ? env.DEV_STORE : hostname
   if (!HOST.test(store)) throw new Error(`unusable host: ${incoming.host}`)
 
+  try {
+    decodeURI(incoming.pathname)
+  } catch {
+    throw new Error(`malformed path: ${incoming.pathname}`)
+  }
   const { locale, path } = splitLocalePath(incoming.pathname)
   const rewriteTo = `/${locale}/${store}${path === '/' ? '' : path}`
   const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE) ? [] : [[DEVICE_COOKIE, newDeviceId()]]

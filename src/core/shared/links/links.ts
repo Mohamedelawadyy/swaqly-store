@@ -12,7 +12,7 @@ export function linkHref(link: ThemeLinkValue | null, data: StorefrontRenderData
     case 'url': {
       const url = link.url.trim()
       if (SAFE_ABSOLUTE.test(url)) return url
-      if (url.startsWith('/') && !url.startsWith('//')) return localizedHref(locale, url)
+      if (url.startsWith('/') && !url.startsWith('//') && isPlainPath(url)) return localizedHref(locale, url)
       return null
     }
     case 'product': {
@@ -28,4 +28,13 @@ export function linkHref(link: ThemeLinkValue | null, data: StorefrontRenderData
       return slug ? localizedHref(locale, `/pages/${slug}`) : null
     }
   }
+}
+
+/** Browsers read a backslash as `/` and drop tabs and newlines, so "/" + backslash + "evil.test" would leave the store. */
+function isPlainPath(url: string): boolean {
+  for (const char of url) {
+    const code = char.charCodeAt(0)
+    if (char === '\\' || code < 0x20 || code === 0x7f) return false
+  }
+  return true
 }

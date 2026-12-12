@@ -56,7 +56,10 @@ test.describe('phone', () => {
 
   test('the desktop navigation is hidden', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('navigation', { name: 'الأقسام' }).first()).toBeHidden()
+    // includeHidden: a hidden nav is not in the accessibility tree, and without it first() picks the footer's.
+    const headerNav = page.locator('header').getByRole('navigation', { name: 'الأقسام', includeHidden: true })
+    await expect(headerNav).toHaveCount(1)
+    await expect(headerNav).toBeHidden()
   })
 })
 
@@ -66,6 +69,12 @@ test.describe('stores, errors and search engines', () => {
       const res = await request.get(path)
       expect(res.status(), path).toBe(404)
       expect(await res.text(), path).not.toContain('متجر النيل')
+    }
+  })
+
+  test('a path with a malformed escape is not found, not a server error', async ({ request }) => {
+    for (const path of ['/products/%', '/products/%E0%A4%A']) {
+      expect((await request.get(path)).status(), path).toBe(404)
     }
   })
 

@@ -47,4 +47,11 @@ describe('POST /api/revalidate', () => {
     expect(res.status).toBe(200)
     expect(revalidateTag).toHaveBeenCalledTimes(1)
   })
+
+  it('a body over 64 KB is refused before anything is read into a tag', async () => {
+    const body = JSON.stringify({ tags: ['store:s'], pad: 'x'.repeat(70 * 1024) })
+    const res = await POST(request(body))
+    expect(res.status).toBe(413)
+    expect(revalidateTag).not.toHaveBeenCalled()
+  })
 })

@@ -41,4 +41,10 @@ describe('resolveIncoming', () => {
   it('a host that is not a plain host name is refused', () => {
     expect(() => resolveIncoming(incoming('bad host/..', '/'), env)).toThrow()
   })
+
+  it('a path with a malformed escape is refused (Next itself answers those with a 500)', () => {
+    expect(() => resolveIncoming(incoming('shop.test', '/products/%'), env)).toThrow()
+    expect(() => resolveIncoming(incoming('shop.test', '/products/%E0%A4%A'), env)).toThrow()
+    expect(resolveIncoming(incoming('shop.test', '/products/%D8%AA'), env).path).toBe('/products/%D8%AA')
+  })
 })

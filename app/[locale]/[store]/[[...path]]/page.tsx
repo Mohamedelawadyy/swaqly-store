@@ -1,8 +1,10 @@
 import { localizedHref } from '@/core'
 import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import { localeParam } from '@/lib/locale-param'
 import { Suspense } from 'react'
 import { loadRender, loadStoreBundle } from '@/lib/data'
+import { decodeSegments } from '@/lib/path'
 import { loadTheme } from '@/themes/registry'
 
 type Params = Promise<{ locale: string; store: string; path?: string[] }>
@@ -19,7 +21,9 @@ async function PageContent({ params }: { params: Params }) {
   const { locale: raw, store: rawStore, path: segments } = await params
   const locale = localeParam(raw)
   const store = decodeURIComponent(rawStore)
-  const path = '/' + (segments ?? []).map(decodeURIComponent).join('/')
+  const path = decodeSegments(segments)
+  // A malformed escape such as `/products/%` names no page; without this it is a 500.
+  if (path === null) notFound()
   const [loadedBundle, loadedRender] = await Promise.all([loadStoreBundle(store, locale), loadRender(store, locale, path)])
   // The store layout shows the platform's page for these.
   if (!loadedBundle.ok || !loadedRender.ok) return null
