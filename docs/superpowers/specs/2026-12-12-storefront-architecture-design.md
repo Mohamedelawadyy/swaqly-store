@@ -192,7 +192,7 @@ export interface StorefrontTheme {
 ### 10.2 إشعار تحديث الكاش (من `docs/frontend/README.en.md`)
 
 - **الـ headers:** `X-Souqly-Timestamp` (ثواني Unix)، و`X-Souqly-Signature: sha256=<hex>`.
-- **التوقيع:** `hex = HMAC-SHA256(STOREFRONT_REVALIDATE_SECRET, "{timestamp}\n{body}")`.
+- **التوقيع:** `hex = HMAC-SHA256(STOREFRONT_REVALIDATE_SECRET, "{timestamp}.{body}")`.
 - **الـ body (`StorefrontRevalidateBody`):** `{ id, event, store_id, tags, payload, sent_at }`.
 - **الترتيب:** التوقيع بيتشيّك الأول، والمقارنة بوقت ثابت (constant-time)، والطلبات القديمة بتترفض. بعدها `revalidateTag` لكل tag.
 - **`X-Store`:** الباك إند بيقبل الدومين زي ما هو، والتعامل مع `www` والدومينات الخاصة عنده (اتأكد 12 ديسمبر).
@@ -225,3 +225,7 @@ export interface StorefrontTheme {
 - `fetch` بدل axios في المتجر، على السيرفر والمتصفح.
 - MSW وfixtures عشان نشتغل من غير باك إند.
 - الريبو لسه مش git: أول خطوة في خطة التنفيذ هتبقى `git init` وربطه بريبو جديد على GitHub.
+- **ميزانية الحجم:** JavaScript لحد 170 KB وCSS لحد 25 KB (gzip) على الرئيسية، من غير ملفات `noModule` لأن المتصفحات الحديثة مش بتنزّلها. React والـ router بتوع Next لوحدهم حوالي 125 KB، والصفحة الرئيسية في M1 بتحمّل 154 KB.
+- **الكاش:** الـ API client مش بيستخدم كاش الـ fetch بتاع Next. الكاش كله في `'use cache'` بالـ `cache_tags` اللي راجعة من الباك إند، عشان `revalidateTag` يمسح النسخة القديمة فعلًا. المتجر اللي مش موجود أو مش متاح بيتكاش ثواني بس.
+- **صفحة "المتجر غير موجود" أو "غير متاح":** صفحة من المنصة من غير ثيم وبـ `noindex`. بترجع HTTP 200 مش 404/503، لأن الصفحة بتتبعت على أجزاء (streaming)، زي الصفحة اللي مش موجودة.
+- **الصور:** أي صورة من دومين مش في `IMAGE_HOSTS` أو دومين الـ API بتتحمّل زي ما هي من غير ما تعدّي على الـ image optimizer.

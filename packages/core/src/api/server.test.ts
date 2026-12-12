@@ -90,6 +90,15 @@ describe('storefrontGet', () => {
     expect(spy.mock.calls[0]?.[1]).toMatchObject({ cache: 'no-store' })
   })
 
+  it("leaves caching to the caller's 'use cache' by default (no stale fetch-cache copy outliving revalidateTag)", async () => {
+    const spy = vi.spyOn(globalThis, 'fetch')
+    server.use(http.get(`${API}/storefront/theme`, () => ok(theme)))
+    await getTheme(ctx)
+    const init = spy.mock.calls[0]?.[1] as RequestInit & { next?: unknown }
+    expect(init.next).toBeUndefined()
+    expect(init.cache).toBeUndefined()
+  })
+
   it('tags cached answers', async () => {
     const spy = vi.spyOn(globalThis, 'fetch')
     server.use(http.get(`${API}/storefront/theme`, () => ok(theme)))

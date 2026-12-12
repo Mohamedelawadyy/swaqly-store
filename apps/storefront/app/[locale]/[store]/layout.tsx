@@ -1,7 +1,9 @@
-import { cssVarsToStyleTag, type Locale } from '@souqly/core'
+import { cssVarsToStyleTag } from '@souqly/core'
+import { localeParam } from '../../../lib/locale-param'
 import { Suspense, type ReactNode } from 'react'
 import { loadStoreBundle } from '../../../lib/data'
 import { loadTheme } from '../../../lib/theme-registry'
+import { StoreUnavailable } from './store-unavailable'
 
 type Params = Promise<{ locale: string; store: string }>
 
@@ -16,8 +18,11 @@ export default function StoreLayout({ children, params }: { children: ReactNode;
 
 async function ThemedShell({ children, params }: { children: ReactNode; params: Params }) {
   const { locale: raw, store } = await params
-  const locale: Locale = raw === 'en' ? 'en' : 'ar'
-  const bundle = await loadStoreBundle(decodeURIComponent(store), locale)
+  const locale = localeParam(raw)
+  const loaded = await loadStoreBundle(decodeURIComponent(store), locale)
+  // An unknown, suspended or closed store, or the backend down: the platform's page instead of the store's.
+  if (!loaded.ok) return <StoreUnavailable problem={loaded.problem} locale={locale} />
+  const bundle = loaded.value
   const mod = await loadTheme(bundle.theme.theme.key)
   const { Layout } = mod
   return (

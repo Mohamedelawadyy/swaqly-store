@@ -14,7 +14,7 @@ const request = (body: string, { ts = Math.floor(Date.now() / 1000), signature }
     body,
     headers: {
       'X-Souqly-Timestamp': String(ts),
-      'X-Souqly-Signature': signature ?? 'sha256=' + createHmac('sha256', secret).update(`${ts}\n${body}`).digest('hex'),
+      'X-Souqly-Signature': signature ?? 'sha256=' + createHmac('sha256', secret).update(`${ts}.${body}`).digest('hex'),
     },
   })
 

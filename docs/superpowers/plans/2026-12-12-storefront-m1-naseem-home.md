@@ -359,7 +359,7 @@ apps/storefront/
 - Produces: `function verifySignature(secret: string, timestamp: string, rawBody: string, header: string, nowSec: number): 'ok' | 'bad_signature' | 'stale' | 'malformed'`.
   - السماح: ±300 ثانية.
   - المقارنة بـ `crypto.timingSafeEqual`.
-  - الرسالة الموقّعة `"{timestamp}\n{body}"`.
+  - الرسالة الموقّعة `"{timestamp}.{body}"`.
 
 - [ ] **Step 1: اختبارات فاشلة:**
   - توقيع صحيح بـ secret معروف (احسبه في الاختبار بـ `createHmac`): `'ok'`.

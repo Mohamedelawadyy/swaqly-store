@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import fixture from '../../../packages/core/test/fixtures/render-index.demo.json'
 import { Button } from './button'
 import { Input } from './input'
+import { Media } from './media'
 import { ProductCard } from './product-card'
 
 const shirt = Object.values(fixture.data.products).find((p) => p.price.compare_at_amount === 60000) as unknown as StorefrontProduct
@@ -64,5 +65,19 @@ describe('Input', () => {
   it('always has a real label, even hidden', () => {
     render(<Input label="البريد الإلكتروني" hideLabel type="email" />)
     expect(screen.getByLabelText('البريد الإلكتروني')).toHaveAttribute('type', 'email')
+  })
+})
+
+describe('Media', () => {
+  it('sends pictures from an allowed host through the optimizer', () => {
+    process.env.NEXT_PUBLIC_IMAGE_HOSTS = 'api.example.com'
+    const { container } = render(<Media src="https://api.example.com/storage/a.jpg" alt="a" ratio="1/1" sizes="100vw" />)
+    expect(container.querySelector('img')?.getAttribute('src')).toMatch(/^\/_next\/image\?url=/)
+  })
+
+  it('loads a picture from any other https host as is, instead of a broken optimizer link', () => {
+    process.env.NEXT_PUBLIC_IMAGE_HOSTS = 'api.example.com'
+    const { container } = render(<Media src="https://cdn.elsewhere.com/b.jpg" alt="b" ratio="1/1" sizes="100vw" />)
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://cdn.elsewhere.com/b.jpg')
   })
 })

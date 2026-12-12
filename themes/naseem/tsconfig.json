@@ -1,1 +1,6 @@
-{ "extends": "../../tsconfig.base.json", "include": ["**/*.ts", "**/*.tsx"], "exclude": ["node_modules", "dist"] }
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist"]
+}

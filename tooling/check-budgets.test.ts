@@ -24,6 +24,12 @@ describe('measure', () => {
     expect(result.ok).toBe(true)
   })
 
+  it('does not count noModule scripts: only browsers without modules download them', async () => {
+    const withLegacy = html.replace('</head>', '<script src="/_next/static/chunks/polyfills.js" noModule=""></script></head>')
+    const result = await measure(withLegacy, fetcher, { jsKb: 90, cssKb: 25 })
+    expect(result.js.files).toEqual(['/_next/static/chunks/a.js', '/_next/static/chunks/b.js'])
+  })
+
   it('fails when over budget', async () => {
     const result = await measure(html, fetcher, { jsKb: 0.001, cssKb: 25 })
     expect(result.ok).toBe(false)

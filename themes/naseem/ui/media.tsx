@@ -18,6 +18,20 @@ interface MediaProps {
   className?: string
 }
 
+/**
+ * Only hosts the app lets the image optimizer fetch (NEXT_PUBLIC_IMAGE_HOSTS, set by next.config from the API host and
+ * IMAGE_HOSTS) go through it; a picture anywhere else (the backend accepts any https link) loads as is instead of breaking.
+ */
+function optimizable(src: string): boolean {
+  if (src.startsWith('/')) return true
+  const allowed = (process.env.NEXT_PUBLIC_IMAGE_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean)
+  try {
+    return allowed.includes(new URL(src).hostname)
+  } catch {
+    return false
+  }
+}
+
 /** A picture in a box of fixed proportions (no layout shift); a quiet placeholder when there is none. */
 export function Media({ src, alt, ratio, sizes, priority, className }: MediaProps) {
   const box = cn('nsm:relative nsm:overflow-hidden nsm:bg-soft', ratioClass[ratio], className)
@@ -34,7 +48,7 @@ export function Media({ src, alt, ratio, sizes, priority, className }: MediaProp
   }
   return (
     <div className={box}>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="nsm:object-cover" />
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={!optimizable(src)} className="nsm:object-cover" />
     </div>
   )
 }

@@ -19,8 +19,6 @@ interface Envelope<T> {
   code: string | null
 }
 
-const DEFAULT_REVALIDATE = 3600
-
 /** Next's fetch extension; typed here so core needs no Next types. */
 type NextFetchInit = RequestInit & { next?: { tags?: string[]; revalidate?: number | false } }
 
@@ -41,9 +39,13 @@ export async function storefrontGet<T>(
   }
   if (ctx.deviceId) headers['X-Device-Id'] = ctx.deviceId
 
+  // No fetch-cache options by default: the caller's 'use cache' owns caching, under the answer's cache_tags. A fetch
+  // cache entry under its own tags would outlive revalidateTag(product:…) and be cached again.
   const init: NextFetchInit = { headers }
   if (ctx.previewToken || opts.noStore) init.cache = 'no-store'
-  else init.next = { tags: opts.tags ?? [`store:${ctx.store}`], revalidate: opts.revalidate ?? DEFAULT_REVALIDATE }
+  else if (opts.tags || opts.revalidate !== undefined) {
+    init.next = { ...(opts.tags ? { tags: opts.tags } : {}), ...(opts.revalidate !== undefined ? { revalidate: opts.revalidate } : {}) }
+  }
 
   let response: Response
   try {
