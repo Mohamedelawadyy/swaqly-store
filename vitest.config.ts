@@ -1,20 +1,23 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  esbuild: { jsx: 'automatic' },
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     projects: [
-      { test: { name: 'tooling', include: ['tooling/**/*.test.ts'], environment: 'node' } },
-      { test: { name: 'core', include: ['packages/core/**/*.test.ts'], environment: 'node' } },
       {
-        esbuild: { jsx: 'automatic' },
-        test: { name: 'storefront', include: ['apps/storefront/**/*.test.{ts,tsx}'], exclude: ['apps/storefront/e2e/**', '**/node_modules/**'], environment: 'node' },
+        extends: true,
+        test: {
+          name: 'node',
+          include: ['tooling/**/*.test.ts', 'src/core/**/*.test.ts', 'src/lib/**/*.test.ts', 'src/themes/registry.test.ts', 'app/**/*.test.{ts,tsx}'],
+          environment: 'node',
+        },
       },
       {
-        esbuild: { jsx: 'automatic' },
+        extends: true,
         test: {
-          name: 'naseem',
-          include: ['themes/naseem/**/*.test.{ts,tsx}'],
+          name: 'themes',
+          include: ['src/themes/*/**/*.test.{ts,tsx}'],
           environment: 'jsdom',
           setupFiles: ['tooling/vitest.setup-dom.ts'],
         },

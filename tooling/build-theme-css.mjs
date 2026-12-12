@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // One stylesheet per theme (spec §8): Tailwind v4 compiled from the theme's own folder only, minified, hashed, and
-// written to apps/storefront/public/themes/<key>/<hash>.css with the theme's fonts beside it. The layout links the
-// published theme's file only, so no theme ever ships another theme's CSS.
-//   node tooling/build-theme-css.mjs themes/naseem
+// written to public/themes/<key>/<hash>.css with the theme's fonts beside it. The layout links the published theme's
+// file only, so no theme ever ships another theme's CSS.
+//   node tooling/build-theme-css.mjs                       every theme in src/themes
+//   node tooling/build-theme-css.mjs src/themes/naseem     one theme
 import { compile, optimize } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
 import crypto from 'node:crypto'
@@ -13,7 +14,9 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 
-const DEFAULT_PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../apps/storefront/public')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const DEFAULT_PUBLIC = path.join(ROOT, 'public')
+const THEMES = path.join(ROOT, 'src', 'themes')
 
 /** @param {{ themeDir: string, publicDir?: string }} options */
 export async function buildThemeCss({ themeDir, publicDir = DEFAULT_PUBLIC }) {
@@ -56,7 +59,11 @@ export async function buildThemeCss({ themeDir, publicDir = DEFAULT_PUBLIC }) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const themeDir = path.resolve(process.argv[2] ?? '.')
-  const { href, file } = await buildThemeCss({ themeDir })
-  console.log(`✔ ${href} (${(fs.statSync(file).size / 1024).toFixed(1)} KB)`)
+  const dirs = process.argv.length > 2
+    ? process.argv.slice(2).map((d) => path.resolve(d))
+    : fs.readdirSync(THEMES).map((d) => path.join(THEMES, d)).filter((d) => fs.existsSync(path.join(d, 'manifest.json')))
+  for (const themeDir of dirs) {
+    const { href, file } = await buildThemeCss({ themeDir })
+    console.log(`✔ ${href} (${(fs.statSync(file).size / 1024).toFixed(1)} KB)`)
+  }
 }

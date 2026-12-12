@@ -25,8 +25,8 @@ jobs:
       - run: pnpm build
       - name: Size budget
         run: |
-          (cd apps/storefront && node node_modules/next/dist/bin/next start -p 3123 &)
+          (node node_modules/next/dist/bin/next start -p 3123 &)
           npx wait-on -t 60000 http://localhost:3123/icon.svg
           pnpm budgets http://localhost:3123/
-      - run: pnpm --filter @souqly/storefront exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e

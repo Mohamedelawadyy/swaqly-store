@@ -1,0 +1,14 @@
+/**
+ * What themes and the app use from core. Shared helpers and the theme contract live here; the backend calls are in
+ * their modules (@/core/modules/<name>), so a theme's client code never pulls them in by accident.
+ */
+export { ApiError, type RequestContext } from './shared/http'
+export * from './shared/i18n'
+export * from './shared/money'
+export * from './shared/links'
+export * from './modules/catalog/catalog.rules'
+export * from './theme-contract/css-vars'
+export * from './theme-contract/document'
+export type * from './theme-contract/module'
+export * from './theme-contract/render-sections'
+export type * from './contract'

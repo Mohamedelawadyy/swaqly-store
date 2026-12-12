@@ -1,26 +1,44 @@
+import fs from 'node:fs'
 import js from '@eslint/js'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-/** Package boundaries (spec §5): a theme talks to @souqly/core only; core has no UI. */
-const themeBoundary = {
-  patterns: [
-    { group: ['@souqly/storefront', '@souqly/storefront/*'], message: 'A theme may not import the app.' },
-    { group: ['@souqly/theme-*', '@souqly/theme-*/*'], message: 'A theme may not import another theme.' },
-    { group: ['@souqly/platform-ui', '@souqly/platform-ui/*'], message: 'A theme may not import platform-ui.' },
-  ],
+/** Code boundaries (spec §5): a theme talks to @/core only; core has no UI and knows nothing above it. */
+const appCode = ['@/lib', '@/lib/*', '@/app', '@/app/*', '@/env']
+
+/** The theme folders, so each theme's rule can name the others (a relative '../atelier/x' too). */
+const themeNames = (dir) =>
+  fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : []
+
+function themeBoundary(name, all) {
+  const others = all.filter((n) => n !== name)
+  return {
+    patterns: [
+      { group: appCode, message: 'A theme may not import the app: it talks to @/core only.' },
+      { group: ['@/themes', '@/themes/*'], message: 'A theme may not import another theme or the registry.' },
+      ...(others.length ? [{ regex: `^\\.\\.?/(?:\\.\\./)*(?:${others.join('|')})(?:/|$)`, message: 'A theme may not import another theme.' }] : []),
+    ],
+  }
+}
+
+const themeBlocks = (root) => {
+  const names = themeNames(root)
+  return names.map((name) => ({
+    files: [`${root}/${name}/**/*.{ts,tsx}`],
+    rules: { 'no-restricted-imports': ['error', themeBoundary(name, names)] },
+  }))
 }
 
 const coreBoundary = {
   patterns: [
     { group: ['react', 'react-dom', 'react/*', 'react-dom/*', 'next', 'next/*'], message: 'core has no UI (type imports are fine).', allowTypeImports: true },
     { group: ['*.css'], message: 'core has no CSS.' },
-    { group: ['@souqly/theme-*', '@souqly/storefront', '@souqly/storefront/*'], message: 'core imports nothing above it.' },
+    { group: [...appCode, '@/themes', '@/themes/*'], message: 'core imports nothing above it.' },
   ],
 }
 
-/** Inside core (spec §5.1): a module uses another module through its index only; shared code uses no module. */
+/** Inside core (spec §5): a module uses another module through its index only; shared code uses no module. */
 const moduleBoundary = {
   patterns: [
     ...coreBoundary.patterns,
@@ -40,10 +58,10 @@ export default tseslint.config(
       '**/dist/**',
       'docs/**',
       'tooling/lint-fixtures/**',
-      'packages/core/src/contract/schema.d.ts',
-      'packages/core/src/contract/curated.ts',
-      'apps/storefront/public/**',
-      'apps/storefront/next-env.d.ts',
+      'src/core/contract/schema.d.ts',
+      'src/core/contract/curated.ts',
+      'public/**',
+      'next-env.d.ts',
     ],
   },
   js.configs.recommended,
@@ -57,20 +75,18 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
+  ...themeBlocks('src/themes'),
+  ...themeBlocks('tooling/lint-fixtures/src/themes'),
   {
-    files: ['themes/**/*.{ts,tsx}', 'tooling/lint-fixtures/themes/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', themeBoundary] },
-  },
-  {
-    files: ['packages/core/**/*.ts', 'tooling/lint-fixtures/packages/core/**/*.ts'],
+    files: ['src/core/**/*.ts', 'tooling/lint-fixtures/src/core/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', coreBoundary] },
   },
   {
-    files: ['packages/core/src/modules/**/*.ts', 'tooling/lint-fixtures/packages/core/modules/**/*.ts'],
+    files: ['src/core/modules/**/*.ts', 'tooling/lint-fixtures/src/core/modules/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', moduleBoundary] },
   },
   {
-    files: ['packages/core/src/shared/**/*.ts', 'tooling/lint-fixtures/packages/core/shared/**/*.ts'],
+    files: ['src/core/shared/**/*.ts', 'tooling/lint-fixtures/src/core/shared/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', sharedBoundary] },
   },
 )

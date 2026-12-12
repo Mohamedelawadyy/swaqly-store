@@ -1,0 +1,73 @@
+import { localizedHref, type SectionProps, type StorefrontTheme } from '@/core'
+import { copy } from '../copy'
+import { MobileNav } from '../layout/mobile-nav'
+import { navLinks } from '../layout/nav-links'
+import { Container } from '../ui/container'
+import { cn } from '../ui/cn'
+
+type Settings = { sticky?: boolean; show_search?: boolean; transparent?: boolean }
+
+const icon = 'nsm:grid nsm:size-11 nsm:place-items-center nsm:rounded-theme nsm:border nsm:border-line nsm:hover:bg-soft'
+
+export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Settings> & { brand?: StorefrontTheme['brand'] }) {
+  const t = copy[locale]
+  const links = navLinks(nav, locale)
+  const logo = brand?.logo?.status === 'active' && brand.logo.url ? brand.logo.url : null
+  const home = localizedHref(locale, '/')
+
+  return (
+    <header
+      className={cn(
+        'nsm:z-30 nsm:border-b nsm:border-line',
+        section.settings.transparent ? 'nsm:bg-transparent' : 'nsm:bg-surface',
+        section.settings.sticky !== false && 'nsm:sticky nsm:top-0',
+      )}
+    >
+      <Container className="nsm:flex nsm:flex-wrap nsm:items-center nsm:gap-x-6 nsm:gap-y-3 nsm:py-4">
+        {links.length > 0 ? <MobileNav label={t.menu} closeLabel={t.closeMenu} links={links} /> : null}
+        <a href={home} className="nsm:text-2xl nsm:font-bold">
+          {logo ? <img src={logo} alt={store.name} height={40} className="nsm:h-10 nsm:w-auto" /> : store.name}
+        </a>
+        {links.length > 0 ? (
+          <nav aria-label={t.categories} className="nsm:hidden nsm:nav:block">
+            <ul className="nsm:flex nsm:gap-6 nsm:text-[15px] nsm:font-medium">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="nsm:hover:text-primary">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+        <div className="nsm:ms-auto nsm:flex nsm:items-center nsm:gap-2.5">
+          {section.settings.show_search !== false ? (
+            <form role="search" action={localizedHref(locale, '/search')} className="nsm:hidden nsm:md:block">
+              <label className="nsm:flex nsm:h-11 nsm:min-w-56 nsm:items-center nsm:gap-2 nsm:rounded-theme nsm:border nsm:border-line nsm:bg-bg nsm:px-3.5 nsm:text-muted">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <span className="nsm:sr-only">{t.search}</span>
+                <input type="search" name="q" placeholder={t.searchPlaceholder} className="nsm:w-full nsm:bg-transparent nsm:text-ink nsm:outline-none" />
+              </label>
+            </form>
+          ) : null}
+          <a href={localizedHref(locale, '/account')} aria-label={t.account} className={icon}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+            </svg>
+          </a>
+          <a href={localizedHref(locale, '/cart')} aria-label={t.cart} className={icon}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M5 7h14l-1.5 12h-11z" />
+              <path d="M9 7a3 3 0 0 1 6 0" />
+            </svg>
+          </a>
+        </div>
+      </Container>
+    </header>
+  )
+}

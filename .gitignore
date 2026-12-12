@@ -9,5 +9,5 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
-apps/storefront/public/themes/
+public/themes/
 .playwright-mcp/

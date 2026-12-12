@@ -56,48 +56,57 @@
 
 ## 5. شكل الريبو
 
+تطبيق Next.js واحد بـ `package.json` واحد. مفيش workspace ومفيش باكدجات: الثيم فولدر، والباك إند بيبعت مفتاحه، والـ registry بيعمله `import()` ديناميكي، فكود الثيم بيبقى chunk لوحده ومش بيتحمّل غير للمتجر اللي بيستخدمه.
+
 ```
 store-swaqly/
-├─ apps/storefront/                 Next.js (App Router)
-│  ├─ app/
-│  │  ├─ [locale]/
-│  │  │  ├─ layout.tsx              يقرا الثيم، يحط الـ CSS والخطوط والـ tokens
-│  │  │  ├─ (theme)/[[...path]]/page.tsx   أي مسار عرض → render → قالب الثيم
-│  │  │  └─ (platform)/cart|checkout|account|orders|unsubscribe/…
-│  │  ├─ api/revalidate/route.ts    يتحقق من HMAC ويمسح الكاش بالـ tags
-│  │  └─ api/capabilities/route.ts  قايمة الـ sections لكل ثيم
-│  ├─ middleware.ts                 الدومين → المتجر، اللغة، كوكي المعاينة، device id
-│  └─ public/themes/<key>/<hash>.css   ناتج build الـ CSS لكل ثيم
-├─ packages/
-│  ├─ core/src/                     مفيش UI هنا
+├─ app/                             Next.js (App Router)
+│  ├─ [locale]/
+│  │  ├─ layout.tsx                 اللغة والاتجاه
+│  │  ├─ error.tsx                  آخر حل لو صفحة وقعت
+│  │  └─ [store]/
+│  │     ├─ layout.tsx              يقرا الثيم، يحط الـ CSS والخطوط والـ tokens، أو صفحة "المتجر غير متاح"
+│  │     └─ [[...path]]/page.tsx    أي مسار عرض → render → قالب الثيم
+│  │     (بعدين: (platform)/cart|checkout|account|orders|unsubscribe/…)
+│  └─ api/revalidate/route.ts       يتحقق من HMAC ويمسح الكاش بالـ tags   (بعدين: api/capabilities)
+├─ src/
+│  ├─ core/                         مفيش UI هنا
 │  │  ├─ modules/<ميزة>/            المنطق بس، زي modules الداشبورد:
-│  │  │     <ميزة>.api.ts · .types.ts · .rules.ts · .schemas.ts · .mocks.ts · index.ts
-│  │  │     store (المتجر والثيم) · pages (render) · catalog · cart · checkout · orders · account · reviews · shipping
+│  │  │     <ميزة>.api.ts · .types.ts · .rules.ts · .mocks.ts · index.ts
+│  │  │     store (المتجر والثيم) · pages (render) · catalog · (بعدين: cart · checkout · orders · account · reviews · shipping)
+│  │  ├─ mocks/                     بيجمع mocks الـ modules (handlers، server، http)
 │  │  ├─ shared/                    http (الـ client والأخطاء) · i18n · money · links
 │  │  ├─ contract/                  الأنواع المتولّدة
-│  │  └─ theme-contract/            شكل الثيم (interface) + Zod لمستند الصفحة والـ manifest
-│  └─ platform-ui/modules/<ميزة>/   شكل صفحات المنصة (السلة والدفع والحساب) بنفس أسماء الـ modules، بتاخد tokens بس
-├─ themes/
-│  └─ naseem/
-│     ├─ manifest.json              الإعدادات، الـ sections، القوالب الافتراضية، الـ presets
-│     ├─ index.ts                   تصدير الثيم حسب الـ theme-contract
-│     ├─ layout/                    الهيدر والفوتر وهيكل الصفحة
-│     ├─ templates/                 index، product، category، page، search، 404
-│     ├─ sections/                  hero، productGrid، categoryTiles، promoBanner…
-│     ├─ ui/                        Button، Input، Card، Badge، Price… (الـ design system بتاع الثيم)
-│     ├─ styles/                    CSS الثيم
-│     └─ tokens.ts                  إعدادات الثيم → CSS variables
-├─ tooling/                         contract-gen، build-theme-css، check-theme، eslint config
+│  │  ├─ theme-contract/            شكل الثيم (interface) + Zod لمستند الصفحة
+│  │  └─ test/                      fixtures من متجر demo، وأدوات الاختبار
+│  ├─ themes/
+│  │  ├─ registry.ts                مفتاح الباك إند → import('./<ثيم>')
+│  │  └─ naseem/                    (souqly-basic)
+│  │     ├─ manifest.json           الإعدادات، الـ sections، القوالب الافتراضية
+│  │     ├─ index.ts                تصدير الثيم حسب الـ theme-contract
+│  │     ├─ layout/ · templates/ · sections/ · blocks/
+│  │     ├─ ui/                     Button، Input، Badge، Price… (الـ design system بتاع الثيم)
+│  │     ├─ styles/ · fonts/        CSS الثيم وخطوطه
+│  │     └─ tokens.ts               إعدادات الثيم → CSS variables
+│  │  (بعدين: platform-ui/ للسلة والدفع والحساب، بنفس أسماء الـ modules)
+│  ├─ lib/                          تحميل البيانات والكاش، الطلب → المتجر، التوقيع، أخطاء المتجر
+│  └─ env.ts
+├─ proxy.ts · instrumentation.ts · next.config.ts
+├─ public/themes/<key>/<hash>.css   ناتج build الـ CSS لكل ثيم (متولّد)
+├─ e2e/                             Playwright
+├─ tooling/                         contract-gen، build-theme-css، check-budgets، اختبارات الـ lint
 └─ docs/
 ```
 
-**قواعد الاستيراد (بتتفرض بـ ESLint):**
-- `themes/*` بتستورد من `@souqly/core` بس. ممنوع من ثيم تاني، ومن `apps/`، ومن `platform-ui`.
-- `platform-ui` بتستورد من `core` بس.
-- `core` ما بتستوردش من أي حاجة فوقها.
+**ثيم جديد:** فولدر جوه `src/themes/` فيه `manifest.json`، وسطر واحد في `registry.ts`. و`pnpm build:themes` بيبني CSS كل فولدر فيه `manifest.json`.
+
+**قواعد الاستيراد (بتتفرض بـ ESLint، ومتختبرة في `tooling/lint-boundaries.test.ts`):**
+- كل الاستيراد من `src` بيبقى بـ `@/` (زي الداشبورد): `@/core`، `@/lib/…`، `@/themes/registry`.
+- الثيم بيستورد من `@/core` بس. ممنوع يستورد من `@/lib` أو `app` أو `@/env`، وممنوع من ثيم تاني، سواء بـ `@/themes/…` أو بمسار نسبي زي `../atelier/…`.
+- `core` ما بيستوردش من أي حاجة فوقه: لا `@/lib` ولا `app` ولا الثيمات. ومفيهوش React (غير الأنواع) ولا CSS.
 - جوه `core`: الـ module بيستورد من module تاني عن طريق الـ `index` بتاعه بس (`../catalog`، مش `../catalog/catalog.api`). و`shared` ما بيستوردش من أي module.
-- الـ module بيتعمل لما الميزة بتاعته تتبني، مش قبلها. في M1 موجود `store` و`pages` و`catalog` بس.
-- نداءات الباك إند بتتستورد من `@souqly/core/modules/<ميزة>`. أما `@souqly/core` نفسه فبيصدّر الأدوات المشتركة وعقد الثيم والقواعد، عشان كود الثيم اللي بيشتغل في المتصفح ما يسحبش نداءات API بالغلط.
+- الـ module بيتعمل لما الميزة بتاعته تتبني، مش قبلها.
+- نداءات الباك إند بتتستورد من `@/core/modules/<ميزة>`. أما `@/core` نفسه فبيصدّر الأدوات المشتركة وعقد الثيم والقواعد، عشان كود الثيم اللي بيشتغل في المتصفح ما يسحبش نداءات API بالغلط.
 
 ## 6. عقد الثيم (theme-contract)
 
@@ -117,7 +126,7 @@ export interface StorefrontTheme {
 }
 ```
 
-- **سجل الثيمات** في `apps/storefront`: `{ naseem: () => import('@souqly/theme-naseem') }`. المفتاح جاي من `GET /storefront/theme` (`template key`).
+- **سجل الثيمات** في `src/themes/registry.ts`: `{ 'souqly-basic': () => import('./naseem') }`. المفتاح جاي من `GET /storefront/theme` (`theme.key`).
 - **ثيم مش معروف** → الثيم الافتراضي + خطأ متسجّل ومراقَب.
 - **section مش معروف أو إصدار مش مدعوم** → بيتجاهل بأمان + خطأ متسجّل (زي ما الخطة بتقول).
 
@@ -225,6 +234,7 @@ export interface StorefrontTheme {
 - الاستضافة على Vercel، زي الداشبورد.
 - العربي على `/`، والإنجليزي على `/en`.
 - Tailwind v4 بـ build منفصل لكل ثيم، وبـ prefix، والخطوط جوه فولدر الثيم من غير `next/font`.
+- **تطبيق واحد من غير باكدجات (12 ديسمبر، بطلب صاحب المشروع):** الثيم فولدر بيتحمّل بـ `import()` بمفتاحه، بدل باكدج لكل ثيم. الحدود اللي كانت بين الباكدجات بقت قواعد lint على الفولدرات.
 - `fetch` بدل axios في المتجر، على السيرفر والمتصفح.
 - MSW وfixtures عشان نشتغل من غير باك إند.
 - الريبو لسه مش git: أول خطوة في خطة التنفيذ هتبقى `git init` وربطه بريبو جديد على GitHub.
