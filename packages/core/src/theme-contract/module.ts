@@ -1,0 +1,49 @@
+import type { ReactNode } from 'react'
+import type {
+  PublicStore,
+  StorefrontRender,
+  StorefrontRenderData,
+  StorefrontRenderType,
+  StorefrontTheme,
+  ThemeMediaEntry,
+} from '../contract'
+import type { Locale } from '../i18n/locale'
+import type { CssVars } from './css-vars'
+import type { ThemeSection } from './document'
+
+/** What every section component gets: its own document entry and the answer it came from. */
+export interface SectionProps<S = Record<string, unknown>> {
+  section: ThemeSection & { settings: S }
+  data: StorefrontRenderData
+  media: Record<string, ThemeMediaEntry>
+  store: PublicStore
+  locale: Locale
+}
+
+export type SectionComponent = (props: SectionProps<any>) => ReactNode
+
+export interface TemplateProps {
+  render: StorefrontRender
+  store: PublicStore
+  locale: Locale
+}
+
+export interface LayoutProps {
+  theme: StorefrontTheme
+  store: PublicStore
+  locale: Locale
+  children: ReactNode
+}
+
+/** A theme, as the storefront app sees it (spec §6). One per backend theme key. */
+export interface ThemeModule {
+  /** The backend's theme key, e.g. "souqly-basic". */
+  key: string
+  stylesheet: { href: string }
+  tokens(theme: StorefrontTheme): CssVars
+  fontPreloads(theme: StorefrontTheme): { href: string; type: string }[]
+  Layout: (props: LayoutProps) => ReactNode
+  templates: Partial<Record<StorefrontRenderType, (props: TemplateProps) => ReactNode>>
+  /** Keyed "type@version", e.g. "hero@1". */
+  sections: Record<string, SectionComponent>
+}
