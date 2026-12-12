@@ -1,0 +1,38 @@
+import { splitLocalePath, type Locale } from '@souqly/core'
+
+export const DEVICE_COOKIE = 'sq_did'
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+const HOST = /^[a-z0-9.-]+$/i
+
+export interface Incoming {
+  host: string
+  pathname: string
+  cookies: Map<string, string>
+}
+
+export interface Resolved {
+  store: string
+  locale: Locale
+  /** The storefront path, without the language prefix: what GET /storefront/render takes. */
+  path: string
+  /** The internal route: /{locale}/{store}{path}. */
+  rewriteTo: string
+  setCookies: Array<[string, string]>
+}
+
+function newDeviceId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(24))
+  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_')
+}
+
+/** Host → store, path → language, and a device id for the backend's per-device limits. */
+export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string }): Resolved {
+  const hostname = incoming.host.replace(/:\d+$/, '').toLowerCase()
+  const store = LOCAL_HOSTS.has(hostname) && env.DEV_STORE ? env.DEV_STORE : hostname
+  if (!HOST.test(store)) throw new Error(`unusable host: ${incoming.host}`)
+
+  const { locale, path } = splitLocalePath(incoming.pathname)
+  const rewriteTo = `/${locale}/${store}${path === '/' ? '' : path}`
+  const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE) ? [] : [[DEVICE_COOKIE, newDeviceId()]]
+  return { store, locale, path, rewriteTo, setCookies }
+}

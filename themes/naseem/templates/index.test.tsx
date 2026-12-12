@@ -77,3 +77,11 @@ describe('hero buttons', () => {
     expect(screen.queryByText('تسوق الآن')).toBeNull()
   })
 })
+
+describe('hero layout', () => {
+  it('buttons keep their own width', () => {
+    const { container } = draw(<IndexTemplate render={demo.render()} store={demo.store()} locale="ar" />)
+    const column = container.querySelector('section[data-section="hero"] h1')?.parentElement
+    expect(column?.className).toContain('nsm:items-start')
+  })
+})

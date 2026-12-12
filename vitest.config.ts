@@ -8,6 +8,10 @@ export default defineConfig({
       { test: { name: 'core', include: ['packages/core/**/*.test.ts'], environment: 'node' } },
       {
         esbuild: { jsx: 'automatic' },
+        test: { name: 'storefront', include: ['apps/storefront/**/*.test.{ts,tsx}'], exclude: ['apps/storefront/e2e/**', '**/node_modules/**'], environment: 'node' },
+      },
+      {
+        esbuild: { jsx: 'automatic' },
         test: {
           name: 'naseem',
           include: ['themes/naseem/**/*.test.{ts,tsx}'],

@@ -38,7 +38,7 @@ export function HeroV1({ section, data, media, locale }: SectionProps<Settings>)
             height,
           )}
         >
-          <div className="nsm:flex nsm:flex-col nsm:justify-center nsm:gap-5">
+          <div className="nsm:flex nsm:flex-col nsm:items-start nsm:justify-center nsm:gap-5">
             {content}
           </div>
           {imageUrl ? (

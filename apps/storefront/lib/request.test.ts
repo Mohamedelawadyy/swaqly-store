@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { resolveIncoming } from './request'
+
+const env = { DEV_STORE: 'demo' }
+const incoming = (host: string, pathname: string, cookies: Record<string, string> = {}) => ({
+  host,
+  pathname,
+  cookies: new Map(Object.entries(cookies)),
+})
+
+describe('resolveIncoming', () => {
+  it('localhost uses DEV_STORE', () => {
+    expect(resolveIncoming(incoming('localhost:3000', '/'), env).store).toBe('demo')
+    expect(resolveIncoming(incoming('127.0.0.1:3000', '/'), env).store).toBe('demo')
+  })
+
+  it('a real host is the store, without its port', () => {
+    expect(resolveIncoming(incoming('shop.example.com:443', '/'), env).store).toBe('shop.example.com')
+  })
+
+  it('English paths', () => {
+    expect(resolveIncoming(incoming('shop.example.com', '/en/products/x'), env)).toMatchObject({
+      locale: 'en',
+      path: '/products/x',
+      rewriteTo: '/en/shop.example.com/products/x',
+    })
+  })
+
+  it('Arabic home', () => {
+    expect(resolveIncoming(incoming('localhost:3000', '/'), env)).toMatchObject({ locale: 'ar', path: '/', rewriteTo: '/ar/demo' })
+  })
+
+  it('gives a new device a 32-character id, and keeps an existing one', () => {
+    const fresh = resolveIncoming(incoming('localhost', '/'), env)
+    const cookie = fresh.setCookies.find(([name]) => name === 'sq_did')
+    expect(cookie?.[1]).toMatch(/^[A-Za-z0-9_-]{32}$/)
+    const known = resolveIncoming(incoming('localhost', '/', { sq_did: 'a'.repeat(32) }), env)
+    expect(known.setCookies).toEqual([])
+  })
+
+  it('a host that is not a plain host name is refused', () => {
+    expect(() => resolveIncoming(incoming('bad host/..', '/'), env)).toThrow()
+  })
+})
