@@ -2,6 +2,7 @@
 export type { paths } from './schema'
 export type {
   Bilingual,
+  CartLine,
   Category,
   PublicStore,
   StorefrontProduct,

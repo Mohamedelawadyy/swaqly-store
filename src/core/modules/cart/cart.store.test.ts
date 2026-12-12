@@ -1,0 +1,121 @@
+import { describe, expect, it, vi } from 'vitest'
+import { addToCart, CART_EVENT, cartCount, cartKey, readCart, subscribeCart } from './cart.store'
+
+/** An in-memory Storage; `failWrites` makes setItem throw, as a full or blocked storage does. */
+function memoryStorage(failWrites = false): Storage {
+  const map = new Map<string, string>()
+  return {
+    get length() {
+      return map.size
+    },
+    clear: () => map.clear(),
+    getItem: (k) => map.get(k) ?? null,
+    key: (i) => [...map.keys()][i] ?? null,
+    removeItem: (k) => void map.delete(k),
+    setItem: (k, v) => {
+      if (failWrites) throw new Error('QuotaExceededError')
+      map.set(k, String(v))
+    },
+  }
+}
+
+const host = 'shop.test'
+
+/** A window with only what the cart uses: localStorage and events. */
+const fakeWindow = (storage = memoryStorage()) => Object.assign(new EventTarget(), { localStorage: storage }) as unknown as Window
+
+describe('cart store', () => {
+  it('adds a line', () => {
+    const s = fakeWindow()
+    expect(addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 1 })).toEqual({
+      ok: true,
+      lines: [{ product_id: 'p', variant_id: 'v', quantity: 1 }],
+    })
+    expect(readCart(s, host)).toEqual([{ product_id: 'p', variant_id: 'v', quantity: 1 }])
+  })
+
+  it('same product and variant add up', () => {
+    const s = fakeWindow()
+    addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 2 })
+    addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 3 })
+    addToCart(s, host, { product_id: 'p', variant_id: 'w', quantity: 1 })
+    expect(readCart(s, host)).toEqual([
+      { product_id: 'p', variant_id: 'v', quantity: 5 },
+      { product_id: 'p', variant_id: 'w', quantity: 1 },
+    ])
+  })
+
+  it('null and missing variant_id are the same line', () => {
+    const s = fakeWindow()
+    addToCart(s, host, { product_id: 'p', quantity: 1 })
+    addToCart(s, host, { product_id: 'p', variant_id: null, quantity: 1 })
+    expect(readCart(s, host)).toEqual([{ product_id: 'p', variant_id: null, quantity: 2 }])
+  })
+
+  it('caps a line at 99 and clamps what is added to 1..99', () => {
+    const s = fakeWindow()
+    addToCart(s, host, { product_id: 'p', quantity: 98 })
+    addToCart(s, host, { product_id: 'p', quantity: 5 })
+    expect(readCart(s, host)[0]!.quantity).toBe(99)
+    addToCart(s, host, { product_id: 'q', quantity: 0 })
+    addToCart(s, host, { product_id: 'r', quantity: 500 })
+    expect(readCart(s, host).map((l) => l.quantity)).toEqual([99, 1, 99])
+  })
+
+  it('bad JSON reads as an empty cart', () => {
+    const s = fakeWindow()
+    s.localStorage.setItem(cartKey(host), '{not json')
+    expect(readCart(s, host)).toEqual([])
+    s.localStorage.setItem(cartKey(host), '{"a":1}')
+    expect(readCart(s, host)).toEqual([])
+  })
+
+  it('lines of the wrong shape are dropped', () => {
+    const s = fakeWindow()
+    s.localStorage.setItem(cartKey(host), JSON.stringify([{ product_id: 1 }, { product_id: 'a', quantity: 2 }, { product_id: 'b', quantity: -1 }, null]))
+    expect(readCart(s, host)).toEqual([{ product_id: 'a', variant_id: null, quantity: 2 }])
+  })
+
+  it('each store has its own key', () => {
+    const s = fakeWindow()
+    addToCart(s, 'a.test', { product_id: 'p', quantity: 1 })
+    expect(cartKey('a.test')).toBe('souqly:cart:a.test')
+    expect(readCart(s, 'b.test')).toEqual([])
+  })
+
+  it('a storage that throws on setItem is ok:false and the event is not sent', () => {
+    const heard = vi.fn()
+    const win = fakeWindow(memoryStorage(true))
+    win.addEventListener(CART_EVENT, heard)
+    expect(addToCart(win, host, { product_id: 'p', quantity: 1 })).toEqual({ ok: false })
+    expect(heard).not.toHaveBeenCalled()
+  })
+
+  it('subscribeCart hears the event and other tabs storage events, and stops after unsubscribe', () => {
+    const win = fakeWindow()
+    const seen: number[] = []
+    const stop = subscribeCart(win, host, (lines) => seen.push(cartCount(lines)))
+    addToCart(win, host, { product_id: 'p', quantity: 2 })
+    const other = Object.assign(new Event('storage'), { key: cartKey(host) })
+    win.dispatchEvent(other)
+    win.dispatchEvent(Object.assign(new Event('storage'), { key: 'something-else' }))
+    stop()
+    win.dispatchEvent(new Event(CART_EVENT))
+    expect(seen).toEqual([2, 2])
+  })
+
+  it('cartCount sums quantities', () => {
+    expect(cartCount([{ product_id: 'a', quantity: 2 }, { product_id: 'b', quantity: 3 }])).toBe(5)
+    expect(cartCount([])).toBe(0)
+  })
+
+  it('a window whose localStorage itself throws (blocked storage) reads empty and adds ok:false', () => {
+    const win = Object.defineProperty(new EventTarget(), 'localStorage', {
+      get() {
+        throw new Error('SecurityError')
+      },
+    }) as unknown as Window
+    expect(readCart(win, host)).toEqual([])
+    expect(addToCart(win, host, { product_id: 'p', quantity: 1 })).toEqual({ ok: false })
+  })
+})
