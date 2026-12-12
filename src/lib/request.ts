@@ -3,6 +3,8 @@ import { splitLocalePath, type Locale } from '@/core'
 export const DEVICE_COOKIE = 'sq_did'
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 const HOST = /^[a-z0-9.-]+$/i
+/** GET /storefront/render refuses a longer path with 422 validation_failed, which would draw a blank page. */
+export const MAX_PATH = 500
 
 export interface Incoming {
   host: string
@@ -37,6 +39,7 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
     throw new Error(`malformed path: ${incoming.pathname}`)
   }
   const { locale, path } = splitLocalePath(incoming.pathname)
+  if (decodeURI(path).length > MAX_PATH) throw new Error(`path over ${MAX_PATH} characters`)
   const rewriteTo = `/${locale}/${store}${path === '/' ? '' : path}`
   const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE) ? [] : [[DEVICE_COOKIE, newDeviceId()]]
   return { store, locale, path, rewriteTo, setCookies }

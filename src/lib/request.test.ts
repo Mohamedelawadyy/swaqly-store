@@ -47,4 +47,11 @@ describe('resolveIncoming', () => {
     expect(() => resolveIncoming(incoming('shop.test', '/products/%E0%A4%A'), env)).toThrow()
     expect(resolveIncoming(incoming('shop.test', '/products/%D8%AA'), env).path).toBe('/products/%D8%AA')
   })
+
+  it('a path longer than the backend accepts (500) is refused', () => {
+    expect(() => resolveIncoming(incoming('shop.test', '/' + 'a'.repeat(500)), env)).toThrow()
+    expect(resolveIncoming(incoming('shop.test', '/' + 'a'.repeat(499)), env).path).toHaveLength(500)
+    // counted decoded: 200 Arabic letters are 1200 characters encoded, 201 decoded with the slash
+    expect(resolveIncoming(incoming('shop.test', '/' + '%D8%AA'.repeat(200)), env).locale).toBe('ar')
+  })
 })

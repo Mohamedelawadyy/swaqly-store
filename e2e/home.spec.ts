@@ -78,6 +78,10 @@ test.describe('stores, errors and search engines', () => {
     }
   })
 
+  test('a path longer than the backend accepts is not found', async ({ request }) => {
+    expect((await request.get('/' + 'a'.repeat(600))).status()).toBe(404)
+  })
+
   test('an unknown store shows the platform "store not found" page, not indexed', async ({ request }) => {
     const html = await (await request.get('/', { headers: { host: 'ghost-shop.test' } })).text()
     expect(html).toContain('المتجر غير موجود')
