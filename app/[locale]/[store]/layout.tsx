@@ -1,4 +1,4 @@
-import { cssVarsToStyleTag } from '@/core'
+import { cssVarsToStyleTag, styleKey } from '@/core'
 import { localeParam } from '@/lib/locale-param'
 import { Suspense, type ReactNode } from 'react'
 import { loadStoreBundle } from '@/lib/data'
@@ -25,14 +25,15 @@ async function ThemedShell({ children, params }: { children: ReactNode; params: 
   const bundle = loaded.value
   const mod = await loadTheme(bundle.theme.theme.key)
   const { Layout } = mod
+  const tokens = cssVarsToStyleTag(mod.tokens(bundle.theme))
   return (
     <>
       <link rel="stylesheet" href={mod.stylesheet.href} precedence="theme" />
       {mod.fontPreloads(bundle.theme).map((font) => (
         <link key={font.href} rel="preload" as="font" type={font.type} href={font.href} crossOrigin="" />
       ))}
-      <style precedence="theme-tokens" href={`tokens-${bundle.theme.revision}`}>
-        {cssVarsToStyleTag(mod.tokens(bundle.theme))}
+      <style precedence="theme-tokens" href={`tokens-${styleKey(tokens)}`}>
+        {tokens}
       </style>
       <Layout theme={bundle.theme} store={bundle.store} categories={bundle.categories} locale={locale}>
         {children}

@@ -29,3 +29,16 @@ export function cssVarsToStyleTag(vars: CssVars): string {
   })
   return `:root{${body.join(';')}}`
 }
+
+/**
+ * A short key for a style tag's contents (FNV-1a). React keeps one <style> per href, so keying the
+ * tokens by revision alone would keep old colours when they change without a new revision.
+ */
+export function styleKey(css: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < css.length; i++) {
+    hash ^= css.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return (hash >>> 0).toString(36)
+}

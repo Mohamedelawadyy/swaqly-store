@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cssVarsToStyleTag, safe } from './css-vars'
+import { cssVarsToStyleTag, safe, styleKey } from './css-vars'
 
 describe('safe values', () => {
   it('colours', () => {
@@ -30,5 +30,15 @@ describe('cssVarsToStyleTag', () => {
       expect(() => cssVarsToStyleTag({ '--x': bad })).toThrow()
     }
     expect(() => cssVarsToStyleTag({ '--x y': '1' } as never)).toThrow()
+  })
+})
+
+describe('styleKey', () => {
+  it('is the same for the same css and changes when a value changes', () => {
+    const a = cssVarsToStyleTag({ '--accent': '#0F766E' })
+    const b = cssVarsToStyleTag({ '--accent': '#B91C1C' })
+    expect(styleKey(a)).toBe(styleKey(a))
+    expect(styleKey(a)).not.toBe(styleKey(b))
+    expect(styleKey(a)).toMatch(/^[a-z0-9]+$/)
   })
 })

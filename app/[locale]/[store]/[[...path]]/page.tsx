@@ -29,7 +29,9 @@ async function PageContent({ params }: { params: Params }) {
   if (!loadedBundle.ok || !loadedRender.ok) return null
   const bundle = loadedBundle.value
   const render = loadedRender.value
-  const mod = await loadTheme(render.theme.key)
+  // The layout's answer, not render's: both may come from caches of different ages mid-publish,
+  // and a template must match the stylesheet and shell the layout drew.
+  const mod = await loadTheme(bundle.theme.theme.key)
   const own = mod.templates[render.type]
   const Template = own ?? mod.templates.not_found
   if (!Template) return null
