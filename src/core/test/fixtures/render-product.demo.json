@@ -1,0 +1,583 @@
+{
+  "path": "/products/white-cotton-shirt",
+  "type": "product",
+  "http_status": 200,
+  "theme": {
+    "store_theme_id": "01a20f95-7b6f-70d9-8750-f5425d7f56a4",
+    "key": "souqly-basic",
+    "name": {
+      "ar": "سوقلي الأساسي",
+      "en": "Souqly Basic"
+    },
+    "version": "1.1.0",
+    "settings_revision": 1
+  },
+  "template": {
+    "id": "01a20f95-7b7b-7568-84a8-c8944e3f24f6",
+    "type": "product",
+    "suffix": "default",
+    "handle": "product",
+    "requested_suffix": "default",
+    "fallback": false,
+    "fallback_reason": "none"
+  },
+  "document": {
+    "sections": [
+      {
+        "id": "main",
+        "type": "productMain",
+        "blocks": [],
+        "locked": true,
+        "version": 1,
+        "disabled": false,
+        "settings": {
+          "show_share": true,
+          "show_quantity": true
+        }
+      },
+      {
+        "id": "related-1",
+        "type": "productGrid",
+        "blocks": [],
+        "locked": false,
+        "version": 1,
+        "disabled": false,
+        "settings": {
+          "limit": 4,
+          "title": {
+            "ar": "قد يعجبك أيضًا",
+            "en": "You may also like"
+          },
+          "source": null,
+          "columns": 4
+        }
+      }
+    ],
+    "schemaVersion": 1
+  },
+  "document_source": "published",
+  "revision": {
+    "id": "01a20f95-7b7d-7989-ad49-a54986bb541f",
+    "number": 3
+  },
+  "entity": {
+    "type": "product",
+    "id": "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+    "slug": "white-cotton-shirt",
+    "name": "قميص قطن أبيض",
+    "description": "وصف قميص قطن أبيض.",
+    "description_format": "text",
+    "description_text": "وصف قميص قطن أبيض.",
+    "brand": null,
+    "input_fields": [],
+    "category": {
+      "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+      "slug": "men",
+      "name": "رجالي"
+    },
+    "price": {
+      "amount": 45000,
+      "compare_at_amount": 60000,
+      "currency": "EGP"
+    },
+    "images": [],
+    "rating_status": "enabled",
+    "rating": {
+      "average": 0,
+      "count": 0,
+      "breakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      }
+    },
+    "in_stock": true,
+    "purchasable": true,
+    "purchase_block": "none",
+    "stock_tracking": "per_variant",
+    "requires_shipping": true,
+    "custom_fields": {
+      "material": "cotton"
+    },
+    "offers_state": "none",
+    "offers": [],
+    "linked_products": {
+      "state": "empty",
+      "frequently_bought_together": [],
+      "related": []
+    },
+    "template_suffix": "default",
+    "seo": {
+      "title": {
+        "ar": "قميص قطن أبيض",
+        "en": "White cotton shirt"
+      },
+      "description": {
+        "ar": "وصف قميص قطن أبيض.",
+        "en": "Description of the White cotton shirt."
+      },
+      "source": {
+        "title": {
+          "ar": "fallback",
+          "en": "fallback"
+        },
+        "description": {
+          "ar": "fallback",
+          "en": "fallback"
+        }
+      }
+    },
+    "variants": [
+      {
+        "id": "01a20f95-7ce1-7b7c-837f-21a10e7ab98b",
+        "options": {
+          "size": "S"
+        },
+        "price_amount": 45000,
+        "price_source": "product",
+        "compare_at_amount": 60000,
+        "in_stock": true,
+        "stock_tracking": "tracked"
+      },
+      {
+        "id": "01a20f95-7ce4-734f-8e76-433d658afc0e",
+        "options": {
+          "size": "M"
+        },
+        "price_amount": 45000,
+        "price_source": "product",
+        "compare_at_amount": 60000,
+        "in_stock": true,
+        "stock_tracking": "tracked"
+      },
+      {
+        "id": "01a20f95-7ce6-71eb-a4e9-c9fa2deb7ed0",
+        "options": {
+          "size": "L"
+        },
+        "price_amount": 45000,
+        "price_source": "product",
+        "compare_at_amount": 60000,
+        "in_stock": false,
+        "stock_tracking": "tracked"
+      }
+    ]
+  },
+  "data": {
+    "products": {
+      "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2": {
+        "id": "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+        "type": "physical",
+        "slug": "white-cotton-shirt",
+        "name": "قميص قطن أبيض",
+        "description": "وصف قميص قطن أبيض.",
+        "description_format": "text",
+        "description_text": "وصف قميص قطن أبيض.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "slug": "men",
+          "name": "رجالي"
+        },
+        "price": {
+          "amount": 45000,
+          "compare_at_amount": 60000,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "per_variant",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "cotton"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "قميص قطن أبيض",
+            "en": "White cotton shirt"
+          },
+          "description": {
+            "ar": "وصف قميص قطن أبيض.",
+            "en": "Description of the White cotton shirt."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": [
+          {
+            "id": "01a20f95-7ce1-7b7c-837f-21a10e7ab98b",
+            "options": {
+              "size": "S"
+            },
+            "price_amount": 45000,
+            "price_source": "product",
+            "compare_at_amount": 60000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7ce4-734f-8e76-433d658afc0e",
+            "options": {
+              "size": "M"
+            },
+            "price_amount": 45000,
+            "price_source": "product",
+            "compare_at_amount": 60000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7ce6-71eb-a4e9-c9fa2deb7ed0",
+            "options": {
+              "size": "L"
+            },
+            "price_amount": 45000,
+            "price_source": "product",
+            "compare_at_amount": 60000,
+            "in_stock": false,
+            "stock_tracking": "tracked"
+          }
+        ]
+      },
+      "01a20f95-7ce9-727e-9ca5-e3bfb101939e": {
+        "id": "01a20f95-7ce9-727e-9ca5-e3bfb101939e",
+        "type": "physical",
+        "slug": "beige-linen-trousers",
+        "name": "بنطلون كتان بيج",
+        "description": "وصف بنطلون كتان بيج.",
+        "description_format": "text",
+        "description_text": "وصف بنطلون كتان بيج.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "slug": "men",
+          "name": "رجالي"
+        },
+        "price": {
+          "amount": 65000,
+          "compare_at_amount": null,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "per_variant",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "linen"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "بنطلون كتان بيج",
+            "en": "Beige linen trousers"
+          },
+          "description": {
+            "ar": "وصف بنطلون كتان بيج.",
+            "en": "Description of the Beige linen trousers."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": [
+          {
+            "id": "01a20f95-7cec-7f43-8be0-be9af3d9eeb9",
+            "options": {
+              "size": "S"
+            },
+            "price_amount": 65000,
+            "price_source": "product",
+            "compare_at_amount": null,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cee-7d95-aa6f-7a86c7458aa3",
+            "options": {
+              "size": "M"
+            },
+            "price_amount": 65000,
+            "price_source": "product",
+            "compare_at_amount": null,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cf0-7aa3-8eb9-7a604419b6fe",
+            "options": {
+              "size": "L"
+            },
+            "price_amount": 65000,
+            "price_source": "product",
+            "compare_at_amount": null,
+            "in_stock": false,
+            "stock_tracking": "tracked"
+          }
+        ]
+      },
+      "01a20f95-7cf7-7d91-b62f-14191bc388a9": {
+        "id": "01a20f95-7cf7-7d91-b62f-14191bc388a9",
+        "type": "physical",
+        "slug": "summer-dress",
+        "name": "فستان صيفي",
+        "description": "وصف فستان صيفي.",
+        "description_format": "text",
+        "description_text": "وصف فستان صيفي.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7cd1-72f9-8d0d-6ffcbab6f2cb",
+          "slug": "women",
+          "name": "حريمي"
+        },
+        "price": {
+          "amount": 89000,
+          "compare_at_amount": 110000,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "per_variant",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "linen"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "فستان صيفي",
+            "en": "Summer dress"
+          },
+          "description": {
+            "ar": "وصف فستان صيفي.",
+            "en": "Description of the Summer dress."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": [
+          {
+            "id": "01a20f95-7cfb-771e-9610-bf303f5ea34e",
+            "options": {
+              "size": "S"
+            },
+            "price_amount": 89000,
+            "price_source": "product",
+            "compare_at_amount": 110000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cfd-726e-aff7-d61d8c1b6753",
+            "options": {
+              "size": "M"
+            },
+            "price_amount": 89000,
+            "price_source": "product",
+            "compare_at_amount": 110000,
+            "in_stock": true,
+            "stock_tracking": "tracked"
+          },
+          {
+            "id": "01a20f95-7cfe-7f3b-9865-cec8774ffb4e",
+            "options": {
+              "size": "L"
+            },
+            "price_amount": 89000,
+            "price_source": "product",
+            "compare_at_amount": 110000,
+            "in_stock": false,
+            "stock_tracking": "tracked"
+          }
+        ]
+      },
+      "01a20f95-7cf3-7683-b4e4-5cf632aa8008": {
+        "id": "01a20f95-7cf3-7683-b4e4-5cf632aa8008",
+        "type": "physical",
+        "slug": "basic-t-shirt",
+        "name": "تيشيرت أساسي",
+        "description": "وصف تيشيرت أساسي.",
+        "description_format": "text",
+        "description_text": "وصف تيشيرت أساسي.",
+        "brand": null,
+        "input_fields": [],
+        "category": {
+          "id": "01a20f95-7ccd-7512-ab6b-c662b409cdac",
+          "slug": "men",
+          "name": "رجالي"
+        },
+        "price": {
+          "amount": 22000,
+          "compare_at_amount": null,
+          "currency": "EGP"
+        },
+        "images": [],
+        "rating_status": "enabled",
+        "rating": {
+          "average": 0,
+          "count": 0,
+          "breakdown": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "in_stock": true,
+        "purchasable": true,
+        "purchase_block": "none",
+        "stock_tracking": "tracked",
+        "requires_shipping": true,
+        "custom_fields": {
+          "material": "cotton"
+        },
+        "offers_state": "none",
+        "offers": [],
+        "linked_products": {
+          "state": "detail_only",
+          "frequently_bought_together": [],
+          "related": []
+        },
+        "template_suffix": "default",
+        "seo": {
+          "title": {
+            "ar": "تيشيرت أساسي",
+            "en": "Basic t-shirt"
+          },
+          "description": {
+            "ar": "وصف تيشيرت أساسي.",
+            "en": "Description of the Basic t-shirt."
+          },
+          "source": {
+            "title": {
+              "ar": "fallback",
+              "en": "fallback"
+            },
+            "description": {
+              "ar": "fallback",
+              "en": "fallback"
+            }
+          }
+        },
+        "variants": []
+      }
+    },
+    "categories": {},
+    "pages": {},
+    "media": {},
+    "sections": {
+      "related-1": {
+        "products": [
+          "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+          "01a20f95-7ce9-727e-9ca5-e3bfb101939e",
+          "01a20f95-7cf3-7683-b4e4-5cf632aa8008",
+          "01a20f95-7cf7-7d91-b62f-14191bc388a9"
+        ]
+      }
+    }
+  },
+  "cache_tags": [
+    "store:01a20f95-7a4a-7800-8aa0-fe663dc4950b",
+    "theme:01a20f95-7b6f-70d9-8750-f5425d7f56a4",
+    "template:01a20f95-7b7b-7568-84a8-c8944e3f24f6",
+    "product:01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+    "grid:store",
+    "product:01a20f95-7ce9-727e-9ca5-e3bfb101939e",
+    "product:01a20f95-7cf7-7d91-b62f-14191bc388a9",
+    "product:01a20f95-7cf3-7683-b4e4-5cf632aa8008"
+  ],
+  "preview": false,
+  "preview_kind": "none"
+}

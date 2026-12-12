@@ -105,7 +105,7 @@ test.describe('stores, errors and search engines', () => {
   })
 
   test('a page this theme has no template for yet is not indexed', async ({ page }) => {
-    await page.goto('/products/some-shirt')
+    await page.goto('/categories/men')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('الصفحة دي مش موجودة')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   })

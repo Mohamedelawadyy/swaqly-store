@@ -15,3 +15,4 @@ export type {
   ThemeSettingValues,
   MediaRef,
 } from './curated'
+export { isProductEntity, type ProductEntity, type PurchaseBlock, type StorefrontProductLive } from './live-extensions'

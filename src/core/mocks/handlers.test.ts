@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { isProductEntity } from '../contract'
 import { getCategories } from '../modules/catalog'
 import { renderPath } from '../modules/pages'
 import { getStore, getTheme } from '../modules/store'
@@ -17,8 +18,16 @@ describe('dev mocks', () => {
     expect((await renderPath(ctx, '/')).type).toBe('index')
   })
 
-  it('a product page answers type product; any other path is not found', async () => {
-    expect((await renderPath(ctx, '/products/x')).type).toBe('product')
+  it('the three demo products answer type product; an unknown product or path is not found', async () => {
+    for (const slug of ['white-cotton-shirt', 'basic-t-shirt', 'sold-out']) {
+      const page = await renderPath(ctx, `/products/${slug}`)
+      expect(page.type, slug).toBe('product')
+      expect(isProductEntity(page.entity), slug).toBe(true)
+    }
+    expect((await renderPath(ctx, '/products/basic-t-shirt')).entity).toMatchObject({ slug: 'basic-t-shirt', variants: [] })
+    expect((await renderPath(ctx, '/products/sold-out')).entity).toMatchObject({ in_stock: false })
+    expect((await renderPath(ctx, '/categories/men')).type).toBe('category')
+    expect((await renderPath(ctx, '/products/x')).http_status).toBe(404)
     expect((await renderPath(ctx, '/x')).http_status).toBe(404)
   })
 

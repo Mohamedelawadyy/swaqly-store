@@ -19,6 +19,8 @@ export interface SectionProps<S = Record<string, unknown>> {
   media: Record<string, ThemeMediaEntry>
   store: PublicStore
   locale: Locale
+  /** What the page is about (the product, category or page); given by templates that have one. */
+  entity?: StorefrontRender['entity']
   /** Top-level categories for navigation: given to header and footer sections only. */
   nav?: Category[]
 }
