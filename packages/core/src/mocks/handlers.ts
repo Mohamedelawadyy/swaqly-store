@@ -1,0 +1,12 @@
+import type { HttpHandler } from 'msw'
+import { catalogHandlers } from '../modules/catalog/catalog.mocks'
+import { pagesHandlers } from '../modules/pages/pages.mocks'
+import { storeHandlers } from '../modules/store/store.mocks'
+
+/** Every module's MSW handlers: the dev server (API_MOCKING=true), the e2e tests and the unit tests use the same ones. */
+export const handlers: HttpHandler[] = [
+  // First: its error stores answer every storefront call.
+  ...storeHandlers,
+  ...catalogHandlers,
+  ...pagesHandlers,
+]
