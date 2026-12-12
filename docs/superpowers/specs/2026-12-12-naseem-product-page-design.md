@@ -152,7 +152,7 @@
   - **المواصفات:** `<dl>` من `store.product_fields` و`custom_fields`. الـ boolean بيظهر نعم/لا، والـ select بيظهر label الاختيار.
   - **الوصف:**
     - `text`: فقرات مقسومة على الأسطر الفاضية.
-    - `html`: `sanitizeRichText` ثم `dangerouslySetInnerHTML`. ده الاستخدام الوحيد لـ `dangerouslySetInnerHTML` في المشروع، ونسيبه في مكان واحد (`ui/rich-text.tsx`).
+    - `html`: `sanitizeRichText` ثم `dangerouslySetInnerHTML`. ده الاستخدام الوحيد لـ `dangerouslySetInnerHTML` في الثيم، ونسيبه في مكان واحد (`ui/rich-text.tsx`). الاستثناء التاني الوحيد في المشروع هو سكريبت الـ JSON-LD في `app/`، ومحتواه بيتعمله escape لـ `<` (§6.5).
 - **الموبايل (أقل من 820px):** شريط ثابت تحت الشاشة فيه السعر و«أضف للسلة». ده زرار `form="…"` لنفس الفورم، مش نسخة منه. ومساحته محجوزة في أسفل الصفحة علشان ما يغطّيش المحتوى.
 - **`sections/header.v2.tsx`:** أيقونة السلة جوّاها `ui/cart-count.tsx` (client):
   - بيقرا `cartCount` بعد ما الصفحة تحمّل، ويشترك في `subscribeCart`.
