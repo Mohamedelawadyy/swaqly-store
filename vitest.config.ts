@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     // The on-disk module cache (node_modules/.vitest-cache) made the first run after a test file changed fail with
     // "Vitest failed to find the current suite" in the jsdom setup file, then pass unchanged. Off: correct beats fast.
+    // Off only stops new writes: entries already in that folder are still read and keep failing. Delete the folder once.
     fsModuleCache: false,
     projects: [
       {
