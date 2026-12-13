@@ -1,12 +1,24 @@
-import { discountPercent, formatMoney, isProductEntity, localizedHref, type ProductEntity, type SectionProps, type StorefrontRender } from '@/core'
+import {
+  discountPercent,
+  formatMoney,
+  isProductEntity,
+  localizedHref,
+  type ProductEntity,
+  type SectionProps,
+  type StorefrontRender,
+} from '@/core'
 import { sanitizeRichText } from '@/core/shared/rich-text'
 import { copy } from '../copy'
 import { optionGroups, purchaseState, type PurchaseState } from '../rules/purchase'
+import { AddToCart } from '../ui/add-to-cart'
 import { Badge } from '../ui/badge'
 import { Container } from '../ui/container'
 import { Gallery } from '../ui/gallery'
 import { OptionPicker } from '../ui/option-picker'
 import { Price } from '../ui/price'
+import { QuantityStepper } from '../ui/quantity-stepper'
+import { ShareButton } from '../ui/share-button'
+import { VariantPrice } from '../ui/variant-price'
 import { ProductSpecs, productSpecs } from '../ui/product-specs'
 import { Rating } from '../ui/rating'
 import { RichText } from '../ui/rich-text'
@@ -24,6 +36,8 @@ function blockedReason(state: PurchaseState, t: (typeof copy)['ar']): string | n
   return null
 }
 
+const optionKeys = (product: ProductEntity) => optionGroups(product.variants).map((g) => g.key)
+
 function ProductPrice({ product, locale }: { product: ProductEntity; locale: 'ar' | 'en' }) {
   const t = copy[locale]
   const { currency } = product.price
@@ -33,11 +47,24 @@ function ProductPrice({ product, locale }: { product: ProductEntity; locale: 'ar
   return (
     <div className="nsm:flex nsm:items-center nsm:gap-3">
       <div data-nsm-price="">
-        {varies ? (
-          <b className="nsm:text-lg">{t.from(formatMoney(Math.min(...prices), currency, locale))}</b>
-        ) : (
-          <Price amount={product.price.amount} compareAt={product.price.compare_at_amount} currency={currency} locale={locale} />
-        )}
+        <VariantPrice
+          formId={PRODUCT_FORM_ID}
+          variants={product.variants}
+          optionKeys={optionKeys(product)}
+          currency={currency}
+          locale={locale}
+        >
+          {varies ? (
+            <b className="nsm:text-lg">{t.from(formatMoney(Math.min(...prices), currency, locale))}</b>
+          ) : (
+            <Price
+              amount={product.price.amount}
+              compareAt={product.price.compare_at_amount}
+              currency={currency}
+              locale={locale}
+            />
+          )}
+        </VariantPrice>
       </div>
       {off ? <Badge>{`-${off}%`}</Badge> : null}
     </div>
@@ -69,16 +96,28 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
   const reason = blockedReason(state, t)
   const specs = productSpecs(product, store.product_fields, t)
   const showQuantity = section.settings.show_quantity !== false
+  // Plain data only: these props cross into client code.
+  const buy = {
+    formId: PRODUCT_FORM_ID,
+    productId: product.id,
+    variants: product.variants.map(({ id, options, in_stock }) => ({ id, options, in_stock })),
+    optionKeys: optionKeys(product),
+    optionNames: t.optionNames,
+    labels: { add: t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave },
+  }
 
   return (
-    <section className="nsm:py-6 nsm:md:py-10">
+    <section className={reason ? 'nsm:py-6 nsm:md:py-10' : 'nsm:pt-6 nsm:pb-24 nsm:md:pt-10 nsm:nav:pb-10'}>
       <Container className="nsm:grid nsm:gap-8 nsm:nav:grid-cols-2 nsm:nav:gap-12">
         <Gallery images={product.images} name={product.name} labels={t} />
 
         <div className="nsm:flex nsm:flex-col nsm:gap-5">
           <div className="nsm:flex nsm:flex-col nsm:gap-2">
             {product.category ? (
-              <a href={localizedHref(locale, `/categories/${product.category.slug}`)} className="nsm:text-sm nsm:text-muted nsm:hover:text-primary">
+              <a
+                href={localizedHref(locale, `/categories/${product.category.slug}`)}
+                className="nsm:text-sm nsm:text-muted nsm:hover:text-primary"
+              >
                 {product.category.name}
               </a>
             ) : null}
@@ -93,18 +132,21 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
             <input type="hidden" name="product_id" value={product.id} />
             <OptionPicker groups={optionGroups(product.variants)} names={t.optionNames} soldOut={t.soldOutOption} />
             {showQuantity && !reason ? (
-              <label className="nsm:flex nsm:items-center nsm:gap-3 nsm:text-sm nsm:font-bold">
-                {t.quantity}
-                <input
-                  type="number"
-                  name="quantity"
-                  min={1}
-                  max={99}
-                  defaultValue={1}
-                  inputMode="numeric"
-                  className="nsm:h-11 nsm:w-20 nsm:rounded-theme nsm:border-[1.5px] nsm:border-line nsm:bg-surface nsm:text-center"
-                />
-              </label>
+              <div className="nsm:flex nsm:items-center nsm:gap-3">
+                <label className="nsm:flex nsm:items-center nsm:gap-3 nsm:text-sm nsm:font-bold">
+                  {t.quantity}
+                  <input
+                    type="number"
+                    name="quantity"
+                    min={1}
+                    max={99}
+                    defaultValue={1}
+                    inputMode="numeric"
+                    className="nsm:h-11 nsm:w-20 nsm:rounded-theme nsm:border-[1.5px] nsm:border-line nsm:bg-surface nsm:text-center"
+                  />
+                </label>
+                <QuantityStepper formId={PRODUCT_FORM_ID} labels={{ increase: t.increase, decrease: t.decrease }} />
+              </div>
             ) : null}
             {reason ? (
               <button
@@ -115,12 +157,18 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
                 {reason}
               </button>
             ) : (
-              <div data-nsm-buy="" />
+              <AddToCart {...buy} />
             )}
           </form>
+          {section.settings.show_share !== false ? (
+            <ShareButton title={product.name} labels={{ share: t.share, linkCopied: t.linkCopied }} />
+          ) : null}
 
           {specs.length > 0 ? (
-            <section aria-labelledby="nsm-specs" className="nsm:flex nsm:flex-col nsm:gap-3 nsm:border-t nsm:border-line nsm:pt-5">
+            <section
+              aria-labelledby="nsm-specs"
+              className="nsm:flex nsm:flex-col nsm:gap-3 nsm:border-t nsm:border-line nsm:pt-5"
+            >
               <h2 id="nsm-specs" className="nsm:font-bold">
                 {t.specs}
               </h2>
@@ -129,7 +177,10 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
           ) : null}
 
           {product.description?.trim() ? (
-            <section aria-labelledby="nsm-description" className="nsm:flex nsm:flex-col nsm:gap-3 nsm:border-t nsm:border-line nsm:pt-5">
+            <section
+              aria-labelledby="nsm-description"
+              className="nsm:flex nsm:flex-col nsm:gap-3 nsm:border-t nsm:border-line nsm:pt-5"
+            >
               <h2 id="nsm-description" className="nsm:font-bold">
                 {t.description}
               </h2>
@@ -138,6 +189,15 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
           ) : null}
         </div>
       </Container>
+      {reason ? null : (
+        // Phones: the button stays in reach. It adds through the same form; the space under the page is kept for it.
+        <div
+          data-nsm-sticky-buy=""
+          className="nsm:fixed nsm:inset-x-0 nsm:bottom-0 nsm:z-20 nsm:border-t nsm:border-line nsm:bg-surface nsm:px-5 nsm:py-3 nsm:nav:hidden"
+        >
+          <AddToCart {...buy} compact />
+        </div>
+      )}
     </section>
   )
 }

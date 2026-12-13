@@ -1,0 +1,158 @@
+import { act, fireEvent, render as draw, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { addToCart, cartKey, readCart } from '@/core'
+import { AddToCart } from './add-to-cart'
+import { CartCount } from './cart-count'
+import { QuantityStepper } from './quantity-stepper'
+import { ShareButton } from './share-button'
+import { VariantPrice } from './variant-price'
+
+const FORM = 'f'
+const labels = { add: 'أضف للسلة', added: 'اتضاف للسلة ✓', pickOption: 'اختار {name}', cantSave: 'مش قادرين نحفظ السلة' }
+const sizes = [
+  { id: 'vS', options: { size: 'S' }, in_stock: true, price_amount: 45000, compare_at_amount: null },
+  { id: 'vM', options: { size: 'M' }, in_stock: true, price_amount: 50000, compare_at_amount: null },
+  { id: 'vL', options: { size: 'L' }, in_stock: false, price_amount: 45000, compare_at_amount: null },
+]
+
+/** The server's form: radios S, M and L (L sold out) and a quantity input. */
+function Form({ children }: { children?: React.ReactNode }) {
+  return (
+    <form id={FORM}>
+      <fieldset>
+        <legend>المقاس</legend>
+        {sizes.map((v) => (
+          <label key={v.id}>
+            <input type="radio" name="size" value={v.options.size} disabled={!v.in_stock} />
+            {v.options.size}
+          </label>
+        ))}
+      </fieldset>
+      <input type="number" name="quantity" defaultValue={1} aria-label="الكمية" />
+      {children}
+    </form>
+  )
+}
+
+const addButton = (variants = sizes, optionKeys = ['size']) => (
+  <AddToCart formId={FORM} productId="p" variants={variants} optionKeys={optionKeys} optionNames={{ size: 'المقاس', color: 'اللون' }} labels={labels} />
+)
+
+beforeEach(() => localStorage.clear())
+afterEach(() => vi.restoreAllMocks())
+
+describe('AddToCart', () => {
+  it('no size chosen: a message and focus on the first size', () => {
+    draw(<Form>{addButton()}</Form>)
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('اختار المقاس')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'S' })).toHaveFocus()
+    expect(readCart(window, location.host)).toEqual([])
+  })
+
+  it('S chosen, quantity 2: one cart line, then the added message', () => {
+    draw(<Form>{addButton()}</Form>)
+    fireEvent.click(screen.getByRole('radio', { name: 'S' }))
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية' }), { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: 'vS', quantity: 2 }])
+    expect(screen.getByText('اتضاف للسلة ✓')).toBeInTheDocument()
+  })
+
+  it('a variant missing one of the chosen keys is not picked', () => {
+    const colored = [{ id: 'v1', options: { size: 'S', color: 'red' }, in_stock: true, price_amount: 1, compare_at_amount: null }]
+    draw(<Form>{addButton(colored, ['size', 'color'])}</Form>)
+    fireEvent.click(screen.getByRole('radio', { name: 'S' }))
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('اختار اللون')).toBeInTheDocument()
+    expect(readCart(window, location.host)).toEqual([])
+  })
+
+  it('a product with no variants adds variant_id null', () => {
+    draw(<Form>{addButton([], [])}</Form>)
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: null, quantity: 1 }])
+  })
+
+  it("setItem throwing shows the can't-save message, never the added one", () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota')
+    })
+    draw(<Form>{addButton([], [])}</Form>)
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('مش قادرين نحفظ السلة')).toBeInTheDocument()
+    expect(screen.queryByText('اتضاف للسلة ✓')).toBeNull()
+  })
+})
+
+describe('QuantityStepper', () => {
+  it('clamps to 1..99', () => {
+    draw(
+      <Form>
+        <QuantityStepper formId={FORM} labels={{ increase: 'زيادة', decrease: 'تقليل' }} />
+      </Form>,
+    )
+    const input = screen.getByRole('spinbutton', { name: 'الكمية' })
+    fireEvent.click(screen.getByRole('button', { name: 'تقليل' }))
+    expect(input).toHaveValue(1)
+    fireEvent.click(screen.getByRole('button', { name: 'زيادة' }))
+    expect(input).toHaveValue(2)
+    fireEvent.change(input, { target: { value: '99' } })
+    fireEvent.click(screen.getByRole('button', { name: 'زيادة' }))
+    expect(input).toHaveValue(99)
+  })
+})
+
+describe('VariantPrice', () => {
+  it("shows M's price after choosing M", () => {
+    draw(
+      <Form>
+        <div data-nsm-price="">
+          <VariantPrice formId={FORM} variants={sizes} optionKeys={['size']} currency="EGP" locale="en">
+            server price
+          </VariantPrice>
+        </div>
+      </Form>,
+    )
+    expect(document.querySelector('[data-nsm-price]')).toHaveTextContent('server price')
+    fireEvent.click(screen.getByRole('radio', { name: 'M' }))
+    expect(document.querySelector('[data-nsm-price]')).toHaveTextContent('500')
+  })
+})
+
+describe('CartCount', () => {
+  const count = () => (
+    <a href="/cart" aria-label="السلة">
+      <CartCount label="السلة" labelWithCount="السلة ({n})" />
+    </a>
+  )
+
+  it('starts hidden, shows 3 after adding 3, and keeps its space', () => {
+    draw(count())
+    const badge = document.querySelector('[data-nsm-cart-count]') as HTMLElement
+    expect(badge.style.visibility).toBe('hidden')
+    act(() => void addToCart(window, location.host, { product_id: 'p', quantity: 3 }))
+    expect(badge).toHaveTextContent('3')
+    expect(badge.style.visibility).toBe('visible')
+    expect(screen.getByRole('link')).toHaveAttribute('aria-label', 'السلة (3)')
+  })
+
+  it('updates on a storage event from another tab', () => {
+    draw(count())
+    localStorage.setItem(cartKey(location.host), JSON.stringify([{ product_id: 'p', quantity: 4 }]))
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: cartKey(location.host) })))
+    expect(document.querySelector('[data-nsm-cart-count]')).toHaveTextContent('4')
+  })
+})
+
+describe('ShareButton', () => {
+  it('falls back to copying the link', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    draw(<ShareButton title="قميص" labels={{ share: 'مشاركة', linkCopied: 'اتنسخ الرابط' }} />)
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'مشاركة' })))
+    expect(writeText).toHaveBeenCalledWith(location.href)
+    expect(screen.getByText('اتنسخ الرابط')).toBeInTheDocument()
+  })
+})
