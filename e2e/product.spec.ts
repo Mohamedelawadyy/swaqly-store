@@ -6,6 +6,14 @@ const cartBadge = (page: Page) => page.locator('header [data-nsm-cart-count]')
 const addButton = (page: Page) => page.getByRole('button', { name: 'أضف للسلة' }).first()
 
 test.describe('product page', () => {
+  test('the page is drawn once, on a first visit and after', async ({ page }) => {
+    // Counted once the page has settled: a doubled page shows up after hydration, not in the first HTML.
+    await page.goto(SHIRT, { waitUntil: 'networkidle' })
+    expect(await page.locator('main').count()).toBe(1)
+    await page.reload({ waitUntil: 'networkidle' })
+    expect(await page.locator('main').count()).toBe(1)
+  })
+
   test('a product card on the home page opens the product page', async ({ page }) => {
     const errors: string[] = []
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
@@ -124,7 +132,15 @@ test.describe('product page on a phone', () => {
 
   test('the sticky bar never covers the end of the page', async ({ page }) => {
     await page.goto(SHIRT)
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    // Until the page has really reached its end: right after load, a scroll can be undone by late layout.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight)
+          return Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight
+        }),
+      )
+      .toBe(true)
     const bar = await page.locator('[data-nsm-sticky-buy]').boundingBox()
     const footer = await page.locator('footer').boundingBox()
     expect(bar && footer).toBeTruthy()

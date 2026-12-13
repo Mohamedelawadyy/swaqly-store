@@ -1,6 +1,6 @@
 import type { CartLine, StorefrontRender } from '../../contract'
-import productRender from '@/core/test/fixtures/render-product.demo.json'
-import quoteFixture from '@/core/test/fixtures/quote.demo.json'
+import productRender from '@/core/test/fixtures/render-product.demo.json' with { type: 'json' }
+import quoteFixture from '@/core/test/fixtures/quote.demo.json' with { type: 'json' }
 
 /*
  * The fake quote the dev server, the unit tests and the e2e tests share (no MSW here, so Playwright can use it too).
