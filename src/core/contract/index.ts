@@ -5,6 +5,7 @@ export type {
   CartLine,
   Category,
   PublicStore,
+  Quote,
   StorefrontProduct,
   StorefrontRender,
   StorefrontRenderData,
@@ -16,4 +17,12 @@ export type {
   ThemeSettingValues,
   MediaRef,
 } from './curated'
-export { isProductEntity, type ProductEntity, type PurchaseBlock, type StorefrontProductLive } from './live-extensions'
+export {
+  isProductEntity,
+  isQuoteLive,
+  type ProductEntity,
+  type PurchaseBlock,
+  type QuoteLive,
+  type QuoteRemaining,
+  type StorefrontProductLive,
+} from './live-extensions'

@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "product_id": "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+      "variant_id": "01a20f95-7ce1-7b7c-837f-21a10e7ab98b",
+      "name": "قميص قطن أبيض",
+      "options": {
+        "size": "S"
+      },
+      "image": null,
+      "unit_amount": 45000,
+      "quantity": 2,
+      "total_amount": 90000,
+      "offer_id": null,
+      "offer_quantity": 0,
+      "offer_given_quantity": 0,
+      "offer_discount_amount": 0,
+      "inputs": [],
+      "inputs_extra_amount": 0
+    }
+  ],
+  "subtotal_amount": 90000,
+  "discount_amount": 0,
+  "discount_lines": [],
+  "offer_discount_amount": 0,
+  "offers_state": "none",
+  "code_state": "none",
+  "code_reason": "none",
+  "manual_discount_amount": 0,
+  "shipping_amount": 5000,
+  "normal_shipping_amount": 5000,
+  "normal_shipping_source": "checkout",
+  "total_amount": 95000,
+  "currency": "EGP",
+  "requires_shipping": true,
+  "shipping": {
+    "basis": "flat",
+    "region": "unknown",
+    "zone": {
+      "id": null,
+      "name": null,
+      "name_text": null
+    },
+    "method": {
+      "id": null,
+      "kind": "delivery",
+      "name": null,
+      "name_text": null,
+      "pickup_point": null
+    },
+    "cod": "allowed",
+    "eta": {
+      "mode": "none",
+      "min": 0,
+      "max": 0
+    }
+  },
+  "coupon_code": null,
+  "referral_code": null,
+  "credit_amount": 0,
+  "due_amount": 95000,
+  "credit_balance": null,
+  "points_to_earn": 90,
+  "email_requirement": {
+    "state": "optional",
+    "reason": "form"
+  },
+  "exit_offer": {
+    "state": "none",
+    "reason": "none",
+    "offer_id": null,
+    "label": {},
+    "label_text": "",
+    "amount": 0,
+    "expires_at": null
+  },
+  "min_order_remaining": {
+    "state": "not_applicable",
+    "amount": 0
+  },
+  "free_shipping_remaining": {
+    "state": "remaining",
+    "amount": 60000
+  },
+  "can_place": true,
+  "can_place_reason": "none",
+  "frequently_bought_together": []
+}

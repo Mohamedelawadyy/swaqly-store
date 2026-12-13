@@ -1,4 +1,4 @@
-import type { Bilingual, StorefrontProduct, StorefrontRender } from './curated'
+import type { Bilingual, Quote, StorefrontProduct, StorefrontRender } from './curated'
 
 /*
  * Sent by the live backend (checked 12 Dec 2026 on GET /storefront/render) but not yet in docs/frontend/types.ts or
@@ -26,11 +26,38 @@ export interface StorefrontProductLive extends StorefrontProduct {
 export type ProductEntity = { type: 'product' } & Omit<StorefrontProductLive, 'type'>
 
 /** A product page's entity, with the live fields; false for a backend without them (drawn as not found, not a crash). */
-export function isProductEntity(entity: StorefrontRender['entity'] | ProductEntity | undefined): entity is ProductEntity {
+export function isProductEntity(
+  entity: StorefrontRender['entity'] | ProductEntity | undefined,
+): entity is ProductEntity {
   return (
     entity != null &&
     (entity as { type?: unknown }).type === 'product' &&
     typeof (entity as unknown as Partial<StorefrontProductLive>).purchasable === 'boolean' &&
     Array.isArray((entity as unknown as Partial<StorefrontProductLive>).input_fields)
+  )
+}
+
+/** Seen on POST /storefront/checkout/quote (14 Dec 2026): state 'remaining' or 'not_applicable' so far. */
+export interface QuoteRemaining {
+  state: 'remaining' | (string & {})
+  amount: number
+}
+
+export interface QuoteLive extends Quote {
+  free_shipping_remaining: QuoteRemaining
+  min_order_remaining: QuoteRemaining
+  can_place: boolean
+  can_place_reason: string
+}
+
+/** A quote answer we can draw: the lines and the three amounts the summary needs. */
+export function isQuoteLive(value: unknown): value is QuoteLive {
+  if (typeof value !== 'object' || value === null) return false
+  const q = value as Record<string, unknown>
+  return (
+    Array.isArray(q.items) &&
+    typeof q.subtotal_amount === 'number' &&
+    typeof q.total_amount === 'number' &&
+    typeof q.shipping_amount === 'number'
   )
 }
