@@ -9,7 +9,8 @@
     { "type": "footer", "version": 1, "templates": ["footer"] },
     { "type": "hero", "version": 1, "templates": ["index", "page", "category"], "blocks": { "allowed": ["heading", "button"], "max": 6 } },
     { "type": "categoryList", "version": 1, "templates": ["index", "page"] },
-    { "type": "productGrid", "version": 1, "templates": ["index", "page", "category"] },
+    { "type": "productMain", "version": 1, "templates": ["product"] },
+    { "type": "productGrid", "version": 1, "templates": ["index", "page", "category", "product"] },
     { "type": "newsletter", "version": 1, "templates": ["index", "page"] }
   ],
   "fonts": ["ibm-plex-sans-arabic"]
