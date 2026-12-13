@@ -1,5 +1,19 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addToCart, CART_EVENT, cartCount, cartKey, readCart, subscribeCart } from './cart.store'
+import {
+  addToCart,
+  CART_EVENT,
+  cartCount,
+  cartKey,
+  clearCoupon,
+  couponKey,
+  lineKey,
+  readCart,
+  readCoupon,
+  removeLines,
+  saveCoupon,
+  setLineQuantity,
+  subscribeCart,
+} from './cart.store'
 
 /** An in-memory Storage; `failWrites` makes setItem throw, as a full or blocked storage does. */
 function memoryStorage(failWrites = false): Storage {
@@ -22,7 +36,8 @@ function memoryStorage(failWrites = false): Storage {
 const host = 'shop.test'
 
 /** A window with only what the cart uses: localStorage and events. */
-const fakeWindow = (storage = memoryStorage()) => Object.assign(new EventTarget(), { localStorage: storage }) as unknown as Window
+const fakeWindow = (storage = memoryStorage()) =>
+  Object.assign(new EventTarget(), { localStorage: storage }) as unknown as Window
 
 describe('cart store', () => {
   it('adds a line', () => {
@@ -72,7 +87,10 @@ describe('cart store', () => {
 
   it('lines of the wrong shape are dropped', () => {
     const s = fakeWindow()
-    s.localStorage.setItem(cartKey(host), JSON.stringify([{ product_id: 1 }, { product_id: 'a', quantity: 2 }, { product_id: 'b', quantity: -1 }, null]))
+    s.localStorage.setItem(
+      cartKey(host),
+      JSON.stringify([{ product_id: 1 }, { product_id: 'a', quantity: 2 }, { product_id: 'b', quantity: -1 }, null]),
+    )
     expect(readCart(s, host)).toEqual([{ product_id: 'a', variant_id: null, quantity: 2 }])
   })
 
@@ -105,7 +123,12 @@ describe('cart store', () => {
   })
 
   it('cartCount sums quantities', () => {
-    expect(cartCount([{ product_id: 'a', quantity: 2 }, { product_id: 'b', quantity: 3 }])).toBe(5)
+    expect(
+      cartCount([
+        { product_id: 'a', quantity: 2 },
+        { product_id: 'b', quantity: 3 },
+      ]),
+    ).toBe(5)
     expect(cartCount([])).toBe(0)
   })
 
@@ -117,5 +140,92 @@ describe('cart store', () => {
     }) as unknown as Window
     expect(readCart(win, host)).toEqual([])
     expect(addToCart(win, host, { product_id: 'p', quantity: 1 })).toEqual({ ok: false })
+  })
+})
+
+describe('changing lines', () => {
+  const seed = () => {
+    const w = fakeWindow()
+    addToCart(w, host, { product_id: 'p', variant_id: 's', quantity: 1 })
+    addToCart(w, host, { product_id: 'p', variant_id: 'm', quantity: 2 })
+    addToCart(w, host, { product_id: 'q', variant_id: null, quantity: 3 })
+    return w
+  }
+
+  it('lineKey joins product and variant', () => {
+    expect(lineKey({ product_id: 'p', variant_id: 's' })).toBe('p:s')
+    expect(lineKey({ product_id: 'q', variant_id: null, quantity: 1 })).toBe('q:')
+  })
+
+  it('setLineQuantity changes only the matching line', () => {
+    const w = seed()
+    expect(setLineQuantity(w, host, { product_id: 'p', variant_id: 's' }, 5)).toMatchObject({ ok: true })
+    expect(readCart(w, host).map((l) => l.quantity)).toEqual([5, 2, 3])
+  })
+
+  it('setLineQuantity clamps to 1…99', () => {
+    const w = seed()
+    setLineQuantity(w, host, { product_id: 'p', variant_id: 's' }, 0)
+    setLineQuantity(w, host, { product_id: 'p', variant_id: 'm' }, 150)
+    expect(readCart(w, host).map((l) => l.quantity)).toEqual([1, 99, 3])
+  })
+
+  it('setLineQuantity ignores NaN', () => {
+    const w = seed()
+    setLineQuantity(w, host, { product_id: 'q', variant_id: null }, Number.NaN)
+    expect(readCart(w, host)[2]!.quantity).toBe(3)
+  })
+
+  it('setLineQuantity on a missing line changes nothing', () => {
+    const w = seed()
+    expect(setLineQuantity(w, host, { product_id: 'x', variant_id: null }, 4)).toMatchObject({ ok: true })
+    expect(readCart(w, host).map((l) => l.quantity)).toEqual([1, 2, 3])
+  })
+
+  it('removeLines removes several lines in one write and one event', () => {
+    const w = seed()
+    const onChange = vi.fn()
+    w.addEventListener(CART_EVENT, onChange)
+    const result = removeLines(w, host, [
+      { product_id: 'p', variant_id: 's' },
+      { product_id: 'q', variant_id: null },
+    ])
+    expect(result).toEqual({ ok: true, lines: [{ product_id: 'p', variant_id: 'm', quantity: 2 }] })
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('refused writes report ok:false and keep the saved cart', () => {
+    const storage = memoryStorage()
+    const w = fakeWindow(storage)
+    addToCart(w, host, { product_id: 'p', variant_id: 's', quantity: 1 })
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError')
+    }
+    expect(setLineQuantity(w, host, { product_id: 'p', variant_id: 's' }, 4)).toEqual({ ok: false })
+    expect(removeLines(w, host, [{ product_id: 'p', variant_id: 's' }])).toEqual({ ok: false })
+    expect(readCart(w, host)).toEqual([{ product_id: 'p', variant_id: 's', quantity: 1 }])
+  })
+})
+
+describe('saved coupon', () => {
+  it('round-trips, trimmed, per store', () => {
+    const w = fakeWindow()
+    expect(saveCoupon(w, host, '  SAVE10 ')).toBe(true)
+    expect(readCoupon(w, host)).toBe('SAVE10')
+    expect(w.localStorage.getItem(couponKey(host))).toBe('SAVE10')
+    expect(readCoupon(w, 'other.test')).toBeNull()
+  })
+
+  it('clearCoupon and an empty code give null', () => {
+    const w = fakeWindow()
+    saveCoupon(w, host, 'SAVE10')
+    clearCoupon(w, host)
+    expect(readCoupon(w, host)).toBeNull()
+    w.localStorage.setItem(couponKey(host), '   ')
+    expect(readCoupon(w, host)).toBeNull()
+  })
+
+  it('saveCoupon reports a refused write', () => {
+    expect(saveCoupon(fakeWindow(memoryStorage(true)), host, 'SAVE10')).toBe(false)
   })
 })
