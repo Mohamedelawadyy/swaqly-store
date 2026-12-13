@@ -15,6 +15,7 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
 
   return (
     <footer className="nsm:mt-10 nsm:bg-ink nsm:text-bg">
+      <div aria-hidden="true" className="nsm:h-1 nsm:bg-brand-line" />
       <Container className="nsm:grid nsm:grid-cols-2 nsm:gap-8 nsm:py-12 nsm:text-sm nsm:md:grid-cols-4">
         <div className="nsm:col-span-2 nsm:flex nsm:flex-col nsm:gap-2 nsm:md:col-span-1">
           <div className="nsm:text-2xl nsm:font-bold">{store.name}</div>

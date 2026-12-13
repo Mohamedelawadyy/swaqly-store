@@ -84,6 +84,24 @@ function mix(top: string, base: string, amount: number): string {
   return toHex(a.map((c, i) => c * amount + (b[i] ?? 0) * (1 - amount)) as Rgb)
 }
 
+/**
+ * The second stop of the brand gradient: primary turned ~26° round the hue wheel (OKLab), nudged away from the text
+ * that sits on it. Text on primary must read on every point of the gradient, so a stop that would not keep 4.5:1
+ * falls back to primary itself (a flat fill is better than an unreadable one).
+ */
+function gradientPartner(primary: string, onPrimary: string): string {
+  const [L, a, b] = toOklab(primary)
+  const angle = 0.45
+  const a2 = a * Math.cos(angle) - b * Math.sin(angle)
+  const b2 = a * Math.sin(angle) + b * Math.cos(angle)
+  const towards = onPrimary === LIGHT_TEXT ? -1 : 1
+  for (const step of [0.06, 0.03, 0]) {
+    const candidate = fromOklab([L + towards * step, a2, b2])
+    if (contrastRatio(onPrimary, candidate) >= 4.5) return candidate
+  }
+  return primary
+}
+
 export function naseemTokens(theme: StorefrontTheme): CssVars {
   const s = theme.settings
   const primary = safe.color(theme.brand?.color_primary?.value, DEFAULTS.primary)
@@ -92,9 +110,12 @@ export function naseemTokens(theme: StorefrontTheme): CssVars {
   const bg = safe.color(s.color_background, DEFAULTS.bg)
   const container = safe.oneOf(s.container_width, ['narrow', 'normal', 'wide'] as const, 'normal')
 
+  const onPrimary = contrastRatio(LIGHT_TEXT, primary) >= 4.5 ? LIGHT_TEXT : DARK_TEXT
+
   return {
     '--primary': primary,
-    '--on-primary': contrastRatio(LIGHT_TEXT, primary) >= 4.5 ? LIGHT_TEXT : DARK_TEXT,
+    '--primary-2': gradientPartner(primary, onPrimary),
+    '--on-primary': onPrimary,
     '--accent': accent,
     '--on-accent': contrastRatio(DARK_TEXT, accent) >= contrastRatio(LIGHT_TEXT, accent) ? DARK_TEXT : LIGHT_TEXT,
     '--accent-text': readableOn(accent, bg),

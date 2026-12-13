@@ -7,7 +7,7 @@ export function AnnouncementBarV1({ section, data, locale }: SectionProps<Settin
   if (!text) return null
   const href = linkHref(section.settings.link ?? null, data, locale)
   return (
-    <div className="nsm:bg-primary nsm:px-4 nsm:py-2.5 nsm:text-center nsm:text-sm nsm:text-on-primary">
+    <div className="nsm:bg-brand nsm:px-4 nsm:py-2.5 nsm:text-center nsm:text-sm nsm:font-medium nsm:text-on-primary">
       {href ? (
         <a href={href} className="nsm:underline nsm:underline-offset-4">
           {text}

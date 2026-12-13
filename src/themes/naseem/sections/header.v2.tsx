@@ -8,7 +8,8 @@ import { cn } from '../ui/cn'
 
 type Settings = { sticky?: boolean; show_search?: boolean; transparent?: boolean }
 
-const icon = 'nsm:grid nsm:size-11 nsm:place-items-center nsm:rounded-theme nsm:border nsm:border-line nsm:hover:bg-soft'
+const icon =
+  'nsm:grid nsm:size-11 nsm:place-items-center nsm:rounded-theme nsm:border nsm:border-line nsm:bg-surface nsm:shadow-soft nsm:transition nsm:hover:border-primary nsm:hover:text-primary'
 
 export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Settings> & { brand?: StorefrontTheme['brand'] }) {
   const t = copy[locale]
@@ -19,8 +20,8 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
   return (
     <header
       className={cn(
-        'nsm:z-30 nsm:border-b nsm:border-line',
-        section.settings.transparent ? 'nsm:bg-transparent' : 'nsm:bg-surface',
+        'nsm:z-30 nsm:border-b nsm:border-line/70',
+        section.settings.transparent ? 'nsm:bg-transparent' : 'nsm:bg-surface/80 nsm:shadow-soft nsm:backdrop-blur-xl',
         section.settings.sticky !== false && 'nsm:sticky nsm:top-0',
       )}
     >
@@ -34,7 +35,7 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
             <ul className="nsm:flex nsm:gap-6 nsm:text-[15px] nsm:font-medium">
               {links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="nsm:hover:text-primary">
+                  <a href={link.href} className="nsm:relative nsm:py-1 nsm:transition-colors nsm:hover:text-primary nsm:after:absolute nsm:after:inset-x-0 nsm:after:-bottom-0.5 nsm:after:h-0.5 nsm:after:origin-center nsm:after:scale-x-0 nsm:after:rounded-full nsm:after:bg-brand-line nsm:after:transition-transform nsm:hover:after:scale-x-100">
                     {link.label}
                   </a>
                 </li>
@@ -45,7 +46,7 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
         <div className="nsm:ms-auto nsm:flex nsm:items-center nsm:gap-2.5">
           {section.settings.show_search !== false ? (
             <form role="search" action={localizedHref(locale, '/search')} className="nsm:hidden nsm:md:block">
-              <label className="nsm:flex nsm:h-11 nsm:min-w-56 nsm:items-center nsm:gap-2 nsm:rounded-theme nsm:border nsm:border-line nsm:bg-bg nsm:px-3.5 nsm:text-muted">
+              <label className="nsm:flex nsm:h-11 nsm:min-w-56 nsm:items-center nsm:gap-2 nsm:rounded-full nsm:border nsm:border-line nsm:bg-bg nsm:px-4 nsm:text-muted nsm:shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--ink)_6%,transparent)] nsm:transition nsm:focus-within:border-primary nsm:focus-within:ring-4 nsm:focus-within:ring-primary/15">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />
