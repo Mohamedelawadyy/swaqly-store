@@ -1,5 +1,5 @@
 import type { CartLine, QuoteLive } from '../../contract'
-import { lineKey } from '../cart/cart.store'
+import { lineKey } from '../cart'
 import type { QuoteRequest, QuoteResult } from './quote.api'
 
 /*
