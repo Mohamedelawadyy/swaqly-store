@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Size budget (spec §8): the JavaScript a page loads from /_next/static and its theme stylesheet, gzipped, against a
 // limit. Runs against a started production server:
-//   node tooling/check-budgets.mjs http://localhost:3123/
+//   node tooling/check-budgets.mjs [url ...]   (default: / and /products/white-cotton-shirt on :3123)
 import { gzipSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -34,12 +34,19 @@ export async function measure(html, fetcher, budgets = BUDGETS) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const base = new URL(process.argv[2] ?? 'http://localhost:3123/')
-  const html = await (await fetch(base)).text()
-  const result = await measure(html, async (p) => (await fetch(new URL(p, base))).text())
-  console.log(`JS  ${result.js.gzipKb} KB gzip (budget ${result.js.budgetKb}) in ${result.js.files.length} files`)
-  console.log(`CSS ${result.css.gzipKb} KB gzip (budget ${result.css.budgetKb}) in ${result.css.files.length} files`)
-  if (!result.ok) {
+  // One or more pages; by default the home page and the demo product page.
+  const urls = process.argv.length > 2 ? process.argv.slice(2) : ['http://localhost:3123/', 'http://localhost:3123/products/white-cotton-shirt']
+  let ok = true
+  for (const url of urls) {
+    const base = new URL(url)
+    const html = await (await fetch(base)).text()
+    const result = await measure(html, async (p) => (await fetch(new URL(p, base))).text())
+    console.log(base.pathname)
+    console.log(`  JS  ${result.js.gzipKb} KB gzip (budget ${result.js.budgetKb}) in ${result.js.files.length} files`)
+    console.log(`  CSS ${result.css.gzipKb} KB gzip (budget ${result.css.budgetKb}) in ${result.css.files.length} files`)
+    ok &&= result.ok
+  }
+  if (!ok) {
     console.error('✘ over budget')
     process.exit(1)
   }

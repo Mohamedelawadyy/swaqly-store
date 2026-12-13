@@ -1,6 +1,6 @@
 'use client'
 
-import { addToCart } from '@/core'
+import { addToCart } from '@/core/modules/cart'
 import { useEffect, useState } from 'react'
 import { cn } from './cn'
 

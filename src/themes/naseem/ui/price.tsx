@@ -1,4 +1,5 @@
-import { formatMoney, type Locale } from '@/core'
+import type { Locale } from '@/core'
+import { formatMoney } from '@/core/shared/money'
 
 interface PriceProps {
   amount: number

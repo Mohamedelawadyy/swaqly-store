@@ -1,6 +1,6 @@
 'use client'
 
-import { MAX_LINE_QUANTITY } from '@/core'
+import { MAX_LINE_QUANTITY } from '@/core/modules/cart'
 
 interface QuantityStepperProps {
   /** The form whose quantity input (drawn on the server, usable without JS) these buttons change. */

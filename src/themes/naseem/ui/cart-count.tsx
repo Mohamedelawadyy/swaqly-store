@@ -1,6 +1,6 @@
 'use client'
 
-import { cartCount, readCart, subscribeCart } from '@/core'
+import { cartCount, readCart, subscribeCart } from '@/core/modules/cart'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 /**
