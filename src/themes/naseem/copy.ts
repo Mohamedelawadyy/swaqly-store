@@ -34,6 +34,7 @@ export const copy = {
     /** {name} is the option's name: a template, because it reaches client code as a plain string. */
     pickOption: 'اختار {name}',
     cantSave: 'مش قادرين نحفظ السلة على المتصفح ده',
+    unavailableChoice: 'الاختيار ده خلص، جرّب اختيار تاني',
     quantity: 'الكمية',
     increase: 'زيادة',
     decrease: 'تقليل',
@@ -79,6 +80,7 @@ export const copy = {
     added: 'Added to cart ✓',
     pickOption: 'Choose a {name}',
     cantSave: "We can't save the cart in this browser",
+    unavailableChoice: 'That choice is sold out, try another',
     quantity: 'Quantity',
     increase: 'Increase',
     decrease: 'Decrease',

@@ -103,11 +103,11 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
     variants: product.variants.map(({ id, options, in_stock }) => ({ id, options, in_stock })),
     optionKeys: optionKeys(product),
     optionNames: t.optionNames,
-    labels: { add: t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave },
+    labels: { add: t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice },
   }
 
   return (
-    <section className={reason ? 'nsm:py-6 nsm:md:py-10' : 'nsm:pt-6 nsm:pb-24 nsm:md:pt-10 nsm:nav:pb-10'}>
+    <section className="nsm:py-6 nsm:md:py-10">
       <Container className="nsm:grid nsm:gap-8 nsm:nav:grid-cols-2 nsm:nav:gap-12">
         <Gallery images={product.images} name={product.name} labels={t} />
 
@@ -190,12 +190,17 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
         </div>
       </Container>
       {reason ? null : (
-        // Phones: the button stays in reach. It adds through the same form; the space under the page is kept for it.
+        // Phones: the price and button stay in reach. It adds through the same form; theme.css keeps the page's end clear of it.
         <div
           data-nsm-sticky-buy=""
-          className="nsm:fixed nsm:inset-x-0 nsm:bottom-0 nsm:z-20 nsm:border-t nsm:border-line nsm:bg-surface nsm:px-5 nsm:py-3 nsm:nav:hidden"
+          className="nsm:fixed nsm:inset-x-0 nsm:bottom-0 nsm:z-20 nsm:flex nsm:items-end nsm:gap-4 nsm:border-t nsm:border-line nsm:bg-surface nsm:px-5 nsm:py-3 nsm:nav:hidden"
         >
-          <AddToCart {...buy} compact />
+          <div className="nsm:pb-3">
+            <ProductPrice product={product} locale={locale} />
+          </div>
+          <div className="nsm:flex-1">
+            <AddToCart {...buy} compact />
+          </div>
         </div>
       )}
     </section>

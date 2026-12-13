@@ -54,6 +54,16 @@ test.describe('product page', () => {
     await expect(cartBadge(page)).toHaveText('1')
   })
 
+  test('Enter in the quantity box adds, without reloading the page', async ({ page }) => {
+    await page.goto(SHIRT)
+    await page.getByText('M', { exact: true }).click()
+    const quantity = page.getByRole('spinbutton', { name: 'الكمية' })
+    await quantity.fill('3')
+    await quantity.press('Enter')
+    await expect(cartBadge(page)).toHaveText('3')
+    await expect(page).toHaveURL(new RegExp(`${SHIRT}$`))
+  })
+
   test('the JSON-LD says InStock at 450.00 EGP', async ({ page }) => {
     await page.goto(SHIRT)
     const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
@@ -110,5 +120,23 @@ test.describe('product page on a phone', () => {
     await page.getByText('M', { exact: true }).click()
     await bar.getByRole('button', { name: 'أضف للسلة' }).click()
     await expect(cartBadge(page)).toHaveText('1')
+  })
+
+  test('the sticky bar never covers the end of the page', async ({ page }) => {
+    await page.goto(SHIRT)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const bar = await page.locator('[data-nsm-sticky-buy]').boundingBox()
+    const footer = await page.locator('footer').boundingBox()
+    expect(bar && footer).toBeTruthy()
+    expect(footer!.y + footer!.height).toBeLessThanOrEqual(bar!.y + 1)
+  })
+
+  test('an error from the sticky button can be seen', async ({ page }) => {
+    await page.goto(SHIRT)
+    await page.locator('[data-nsm-sticky-buy]').getByRole('button', { name: 'أضف للسلة' }).click()
+    const message = page.locator('[data-nsm-sticky-buy]').getByText('اختار المقاس')
+    await expect(message).toBeVisible()
+    // visible to the eye, not only to screen readers (sr-only is 1px)
+    expect((await message.boundingBox())!.width).toBeGreaterThan(20)
   })
 })

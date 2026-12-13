@@ -8,7 +8,7 @@ import { ShareButton } from './share-button'
 import { VariantPrice } from './variant-price'
 
 const FORM = 'f'
-const labels = { add: 'أضف للسلة', added: 'اتضاف للسلة ✓', pickOption: 'اختار {name}', cantSave: 'مش قادرين نحفظ السلة' }
+const labels = { add: 'أضف للسلة', added: 'اتضاف للسلة ✓', pickOption: 'اختار {name}', cantSave: 'مش قادرين نحفظ السلة', unavailableChoice: 'الاختيار ده خلص' }
 const sizes = [
   { id: 'vS', options: { size: 'S' }, in_stock: true, price_amount: 45000, compare_at_amount: null },
   { id: 'vM', options: { size: 'M' }, in_stock: true, price_amount: 50000, compare_at_amount: null },
@@ -82,6 +82,73 @@ describe('AddToCart', () => {
     fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
     expect(screen.getByText('مش قادرين نحفظ السلة')).toBeInTheDocument()
     expect(screen.queryByText('اتضاف للسلة ✓')).toBeNull()
+  })
+})
+
+describe('AddToCart, review fixes', () => {
+  it('Enter in the quantity box (a form submit) adds instead of reloading the page', () => {
+    draw(<Form>{addButton()}</Form>)
+    fireEvent.click(screen.getByRole('radio', { name: 'M' }))
+    const submit = new Event('submit', { bubbles: true, cancelable: true })
+    document.getElementById(FORM)!.dispatchEvent(submit)
+    expect(submit.defaultPrevented).toBe(true)
+    expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: 'vM', quantity: 1 }])
+  })
+
+  it('every option chosen but that combination is sold out: says so, not "choose the size"', () => {
+    const combos = [
+      { id: 'a', options: { size: 'S', color: 'red' }, in_stock: true, price_amount: 1, compare_at_amount: null },
+      { id: 'b', options: { size: 'S', color: 'blue' }, in_stock: false, price_amount: 1, compare_at_amount: null },
+    ]
+    draw(
+      <form id={FORM}>
+        <input type="radio" name="size" value="S" defaultChecked aria-label="S" />
+        <input type="radio" name="color" value="blue" defaultChecked aria-label="blue" />
+        {addButton(combos, ['size', 'color'])}
+      </form>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('الاختيار ده خلص')).toBeInTheDocument()
+    expect(screen.queryByText(/اختار/)).toBeNull()
+    expect(readCart(window, location.host)).toEqual([])
+  })
+
+  it('a variant with fewer keys is bought when its own options are chosen', () => {
+    const mixed = [
+      { id: 'a', options: { size: 'S', color: 'red' }, in_stock: true, price_amount: 1, compare_at_amount: null },
+      { id: 'b', options: { size: 'M' }, in_stock: true, price_amount: 1, compare_at_amount: null },
+    ]
+    draw(
+      <form id={FORM}>
+        <input type="radio" name="size" value="M" defaultChecked aria-label="M" />
+        <input type="radio" name="color" value="red" defaultChecked aria-label="red" />
+        {addButton(mixed, ['size', 'color'])}
+      </form>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: 'b', quantity: 1 }])
+  })
+
+  it("the phone's compact button shows its error where it can be seen", () => {
+    draw(
+      <Form>
+        <AddToCart formId={FORM} productId="p" variants={sizes} optionKeys={['size']} optionNames={{ size: 'المقاس' }} labels={labels} compact />
+      </Form>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('اختار المقاس').className).not.toContain('sr-only')
+  })
+
+  it('the compact button does not also catch the form submit (one add per Enter)', () => {
+    draw(
+      <Form>
+        {addButton()}
+        <AddToCart formId={FORM} productId="p" variants={sizes} optionKeys={['size']} optionNames={{ size: 'المقاس' }} labels={labels} compact />
+      </Form>,
+    )
+    fireEvent.click(screen.getByRole('radio', { name: 'S' }))
+    document.getElementById(FORM)!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: 'vS', quantity: 1 }])
   })
 })
 

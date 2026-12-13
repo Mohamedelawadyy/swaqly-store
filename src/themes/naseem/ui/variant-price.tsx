@@ -2,10 +2,12 @@
 
 import type { Locale } from '@/core'
 import { useEffect, useState, type ReactNode } from 'react'
+import { findVariant } from '../rules/purchase'
 import { Price } from './price'
 
 interface PricedVariant {
   options: Record<string, string>
+  in_stock: boolean
   price_amount: number
   compare_at_amount: number | null
 }
@@ -29,10 +31,12 @@ export function VariantPrice({ formId, variants, optionKeys, currency, locale, c
     if (!(form instanceof HTMLFormElement)) return
     const update = () => {
       const data = new FormData(form)
-      const match = variants.find(
-        (v) => Object.keys(v.options).length === optionKeys.length && optionKeys.every((k) => v.options[k] === data.get(k)),
-      )
-      setChosen(match ?? null)
+      const chosenValues: Record<string, string> = {}
+      for (const key of optionKeys) {
+        const value = data.get(key)
+        if (typeof value === 'string') chosenValues[key] = value
+      }
+      setChosen(findVariant(variants, chosenValues, false))
     }
     update()
     form.addEventListener('change', update)

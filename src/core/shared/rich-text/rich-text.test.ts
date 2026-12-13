@@ -43,6 +43,10 @@ describe('sanitizeRichText', () => {
 
   it('an unknown tag keeps its text', () => {
     expect(ar('<marquee>hi</marquee>')).toBe('hi')
-    expect(ar('<div><span>a</span></div>')).toBe('a')
+    expect(ar('<span>a</span>')).toBe('a')
+  })
+
+  it('one line per <div>, as editors write them, stays one paragraph per line', () => {
+    expect(ar('<div>a</div><div>b</div>')).toBe('<p>a</p><p>b</p>')
   })
 })

@@ -88,4 +88,10 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+  /* A page with the phone's sticky add-to-cart bar keeps its end (the footer) clear of it: bar 72px, 100px with a message. */
+  @media (width < 52rem) {
+    body:has([data-nsm-sticky-buy]) {
+      padding-bottom: 6.5rem;
+    }
+  }
 }

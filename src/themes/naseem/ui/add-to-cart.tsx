@@ -1,7 +1,8 @@
 'use client'
 
 import { addToCart } from '@/core/modules/cart'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { findVariant } from '../rules/purchase'
 import { cn } from './cn'
 
 interface Variant {
@@ -19,21 +20,12 @@ interface AddToCartProps {
   optionKeys: string[]
   optionNames: Record<string, string>
   /** pickOption is a template: {name} is replaced with the option's name. */
-  labels: { add: string; added: string; pickOption: string; cantSave: string }
-  /** The phone's sticky bar: same button, no message line of its own. */
+  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string }
+  /** The phone's sticky bar: the same add, its message above the button; the in-page one handles the form's submit. */
   compact?: boolean
 }
 
 type Status = { tone: 'ok' | 'error'; text: string } | null
-
-/** The variant whose options are exactly the chosen ones, and in stock; never a near match. */
-function findVariant(variants: Variant[], chosen: Record<string, string>, keys: string[]): Variant | null {
-  return (
-    variants.find(
-      (v) => v.in_stock && Object.keys(v.options).length === keys.length && keys.every((k) => v.options[k] === chosen[k]),
-    ) ?? null
-  )
-}
 
 /** Reads the product form, checks every option is chosen, and saves the line to the browser's cart. */
 export function AddToCart({ formId, productId, variants, optionKeys, optionNames, labels, compact }: AddToCartProps) {
@@ -54,12 +46,16 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
       const value = data.get(key)
       if (typeof value === 'string' && value !== '') chosen[key] = value
     }
-    const missing = optionKeys.find((k) => !(k in chosen))
-    const variant = variants.length > 0 ? findVariant(variants, chosen, optionKeys) : null
-    if (missing !== undefined || (variants.length > 0 && !variant)) {
-      const key = missing ?? optionKeys[0] ?? ''
-      setStatus({ tone: 'error', text: labels.pickOption.replace('{name}', optionNames[key] ?? key) })
-      form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(key)}"]:not(:disabled)`)?.focus()
+    const variant = variants.length > 0 ? findVariant(variants, chosen) : null
+    if (variants.length > 0 && !variant) {
+      const missing = optionKeys.find((k) => !(k in chosen))
+      if (missing === undefined) {
+        // Everything is chosen, but that combination is sold out: asking to choose again would be wrong.
+        setStatus({ tone: 'error', text: labels.unavailableChoice })
+        return
+      }
+      setStatus({ tone: 'error', text: labels.pickOption.replace('{name}', optionNames[missing] ?? missing) })
+      form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(missing)}"]:not(:disabled)`)?.focus()
       return
     }
     const quantity = Number(data.get('quantity')) || 1
@@ -67,8 +63,39 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
     setStatus(saved.ok ? { tone: 'ok', text: labels.added } : { tone: 'error', text: labels.cantSave })
   }
 
+  // Enter in the quantity box submits the form: add instead of letting the browser reload the page with a query.
+  const addRef = useRef(add)
+  useEffect(() => {
+    addRef.current = add
+  })
+  useEffect(() => {
+    if (compact) return
+    const form = document.getElementById(formId)
+    if (!(form instanceof HTMLFormElement)) return
+    const onSubmit = (event: SubmitEvent) => {
+      event.preventDefault()
+      addRef.current()
+    }
+    form.addEventListener('submit', onSubmit)
+    return () => form.removeEventListener('submit', onSubmit)
+  }, [formId, compact])
+
+  const message = (
+    <p
+      aria-live="polite"
+      className={cn(
+        'nsm:text-sm',
+        status?.tone === 'error' ? 'nsm:text-accent-text' : 'nsm:text-primary',
+        compact ? !status && 'nsm:sr-only' : 'nsm:min-h-5',
+      )}
+    >
+      {status?.text}
+    </p>
+  )
+
   return (
     <div className="nsm:flex nsm:flex-col nsm:gap-2">
+      {compact ? message : null}
       <button
         type="button"
         onClick={add}
@@ -79,9 +106,7 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
       >
         {labels.add}
       </button>
-      <p aria-live="polite" className={cn('nsm:min-h-5 nsm:text-sm', status?.tone === 'error' ? 'nsm:text-accent-text' : 'nsm:text-primary', compact && 'nsm:sr-only')}>
-        {status?.text}
-      </p>
+      {compact ? null : message}
     </div>
   )
 }

@@ -21,6 +21,8 @@ export function sanitizeRichText(html: string, locale: Locale): string {
     allowProtocolRelative: false,
     disallowedTagsMode: 'discard',
     transformTags: {
+      // Editors write one <div> per line: dropping the tag would run the lines together.
+      div: 'p',
       a: (_tag, attribs): sanitizeHtml.Tag => {
         const href = linkHref({ type: 'url', url: attribs.href ?? '' }, NO_DATA, locale)
         if (href === null) return { tagName: UNWRAP, attribs: {} }

@@ -21,7 +21,8 @@ describe('Naseem productMain', () => {
     drawProduct()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('قميص قطن أبيض')
     expect(document.querySelector('[data-nsm-price]')).toHaveTextContent(formatMoney(45000, 'EGP', 'ar').replace(/\s+/g, ' '))
-    expect(screen.getByText('-25%')).toBeInTheDocument()
+    // once in the page, once in the phone's sticky bar
+    expect(screen.getAllByText('-25%')).toHaveLength(2)
     expect(screen.getByRole('link', { name: 'رجالي' })).toHaveAttribute('href', '/categories/men')
   })
 
