@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveIncoming } from './request'
+import { forwardedCookieHeader, resolveIncoming } from './request'
 
 const env = { DEV_STORE: 'demo' }
 const incoming = (host: string, pathname: string, cookies: Record<string, string> = {}) => ({
@@ -53,5 +53,19 @@ describe('resolveIncoming', () => {
     expect(resolveIncoming(incoming('shop.test', '/' + 'a'.repeat(499)), env).path).toHaveLength(500)
     // counted decoded: 200 Arabic letters are 1200 characters encoded, 201 decoded with the slash
     expect(resolveIncoming(incoming('shop.test', '/' + '%D8%AA'.repeat(200)), env).locale).toBe('ar')
+  })
+})
+
+describe('forwardedCookieHeader', () => {
+  it('a first visit: the new device cookie is the whole header', () => {
+    expect(forwardedCookieHeader(null, [['sq_did', 'abc']])).toBe('sq_did=abc')
+  })
+
+  it('appends to the cookies the browser sent', () => {
+    expect(forwardedCookieHeader('a=1', [['sq_did', 'abc']])).toBe('a=1; sq_did=abc')
+  })
+
+  it('nothing new: the header as it was', () => {
+    expect(forwardedCookieHeader('a=1', [])).toBe('a=1')
   })
 })

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { DEVICE_COOKIE, resolveIncoming } from '@/lib/request'
+import { DEVICE_COOKIE, forwardedCookieHeader, resolveIncoming } from '@/lib/request'
 
 /** Host → store and path → language, as an internal rewrite to /{locale}/{store}{path}. */
 export function proxy(request: NextRequest) {
@@ -18,7 +18,10 @@ export function proxy(request: NextRequest) {
   }
   const url = request.nextUrl.clone()
   url.pathname = resolved.rewriteTo
-  const response = NextResponse.rewrite(url)
+  // A new device cookie goes on the forwarded request too, so the page (the cart's quote) has it on the first visit.
+  const headers = new Headers(request.headers)
+  if (resolved.setCookies.length) headers.set('cookie', forwardedCookieHeader(request.headers.get('cookie'), resolved.setCookies))
+  const response = NextResponse.rewrite(url, { request: { headers } })
   for (const [name, value] of resolved.setCookies) {
     if (name === DEVICE_COOKIE) {
       response.cookies.set(name, value, { httpOnly: true, sameSite: 'lax', secure: true, path: '/', maxAge: 60 * 60 * 24 * 365 })

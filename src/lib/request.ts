@@ -44,3 +44,11 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE) ? [] : [[DEVICE_COOKIE, newDeviceId()]]
   return { store, locale, path, rewriteTo, setCookies }
 }
+
+/**
+ * The Cookie header for the rewritten request: what the browser sent plus the cookies set on this response, so the
+ * page sees a device id made on this very visit (the browser only sends it from the next request on).
+ */
+export function forwardedCookieHeader(original: string | null, set: Array<[string, string]>): string {
+  return [original, ...set.map(([name, value]) => `${name}=${value}`)].filter(Boolean).join('; ')
+}
