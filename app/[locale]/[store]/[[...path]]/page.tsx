@@ -1,10 +1,11 @@
-import { localizedHref } from '@/core'
+import { isProductEntity, localizedHref, type ProductEntity, type StorefrontRender } from '@/core'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { localeParam } from '@/lib/locale-param'
 import { Suspense } from 'react'
 import { loadRender, loadStoreBundle } from '@/lib/data'
 import { decodeSegments } from '@/lib/path'
+import { pageMeta, productJsonLd } from '@/lib/seo'
 import { loadTheme } from '@/themes/registry'
 
 type Params = Promise<{ locale: string; store: string; path?: string[] }>
@@ -36,11 +37,19 @@ async function PageContent({ params }: { params: Params }) {
   const Template = own ?? mod.templates.not_found
   if (!Template) return null
   const origin = await requestOrigin()
+  const meta = pageMeta(render, bundle.store.name, locale)
+  const entity: StorefrontRender['entity'] | ProductEntity = render.entity
+  const product = own && isProductEntity(entity) ? entity : null
   return (
     <>
       {/* A 404, or a page this theme cannot draw yet (shown as not found): kept out of search engines. */}
       {render.http_status === 404 || !own ? <meta name="robots" content="noindex" /> : null}
-      <title>{bundle.store.name}</title>
+      <title>{meta.title}</title>
+      {meta.description ? <meta name="description" content={meta.description} /> : null}
+      {product ? (
+        // The one place outside the theme's rich text that writes raw HTML: productJsonLd escapes every "<".
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLd(product, origin + localizedHref(locale, path)) }} />
+      ) : null}
       <link rel="alternate" hrefLang="ar" href={origin + localizedHref('ar', path)} />
       <link rel="alternate" hrefLang="en" href={origin + localizedHref('en', path)} />
       <link rel="alternate" hrefLang="x-default" href={origin + localizedHref('ar', path)} />
