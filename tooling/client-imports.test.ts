@@ -3,6 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const THEMES = path.resolve('src/themes')
+const PLATFORM_UI = path.resolve('src/platform-ui')
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -37,7 +38,7 @@ function resolveLocal(from: string, spec: string): string | null {
  */
 describe('client code', () => {
   it('never imports a value from the @/core barrel, directly or through the theme files it uses', () => {
-    const clientFiles = files(THEMES).filter((f) => /^\s*['"]use client['"]/.test(readFileSync(f, 'utf8')))
+    const clientFiles = [...files(THEMES), ...files(PLATFORM_UI)].filter((f) => /^\s*['"]use client['"]/.test(readFileSync(f, 'utf8')))
     expect(clientFiles.length).toBeGreaterThan(0)
     const offenders: string[] = []
     const seen = new Set<string>()

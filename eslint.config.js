@@ -76,6 +76,21 @@ export default tseslint.config(
     },
   },
   ...themeBlocks('src/themes'),
+  {
+    // Platform pages' UI: like a theme, it talks to @/core only (the app hands it what it needs).
+    files: ['src/platform-ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: appCode, message: 'platform-ui may not import the app: it talks to @/core only.' },
+            { group: ['@/themes', '@/themes/*'], message: 'platform-ui is the same for every theme: it imports none.' },
+          ],
+        },
+      ],
+    },
+  },
   ...themeBlocks('tooling/lint-fixtures/src/themes'),
   {
     files: ['src/core/**/*.ts', 'tooling/lint-fixtures/src/core/**/*.ts'],

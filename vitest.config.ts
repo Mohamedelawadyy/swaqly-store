@@ -27,7 +27,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'themes',
-          include: ['src/themes/*/**/*.test.{ts,tsx}'],
+          include: ['src/themes/*/**/*.test.{ts,tsx}', 'src/platform-ui/**/*.test.{ts,tsx}'],
           environment: 'jsdom',
           setupFiles: ['tooling/vitest.setup-dom.ts'],
         },
