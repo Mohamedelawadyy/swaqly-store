@@ -25,7 +25,7 @@ async function ThemedShell({ children, params }: { children: ReactNode; params: 
   const bundle = loaded.value
   const mod = await loadTheme(bundle.theme.theme.key)
   const { Layout } = mod
-  const tokens = cssVarsToStyleTag(mod.tokens(bundle.theme))
+  const tokens = cssVarsToStyleTag({ ...mod.tokens(bundle.theme), ...mod.platformTokens(bundle.theme) })
   return (
     <>
       <link rel="stylesheet" href={mod.stylesheet.href} precedence="theme" />

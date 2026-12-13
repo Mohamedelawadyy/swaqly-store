@@ -11,6 +11,7 @@ import type {
 } from '../contract'
 import type { Locale } from '../shared/i18n'
 import type { CssVars } from './css-vars'
+import type { PlatformTokens } from './platform-tokens'
 import type { ThemeSection } from './document'
 
 /** What every section component gets: its own document entry and the answer it came from. */
@@ -49,6 +50,8 @@ export interface ThemeModule {
   key: string
   stylesheet: { href: string }
   tokens(theme: StorefrontTheme): CssVars
+  /** The --plt-* variables platform pages (the cart…) are drawn with, from this theme's settings. */
+  platformTokens(theme: StorefrontTheme): PlatformTokens
   fontPreloads(theme: StorefrontTheme): { href: string; type: string }[]
   Layout: (props: LayoutProps) => ReactNode
   templates: Partial<Record<StorefrontRenderType, (props: TemplateProps) => ReactNode>>

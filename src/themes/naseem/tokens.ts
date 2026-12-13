@@ -1,4 +1,4 @@
-import { safe, type CssVars, type StorefrontTheme } from '@/core'
+import { safe, type CssVars, type PlatformTokens, type StorefrontTheme } from '@/core'
 
 /** Naseem's defaults: used whenever a setting is missing or not a valid value. */
 const DEFAULTS = {
@@ -108,5 +108,29 @@ export function naseemTokens(theme: StorefrontTheme): CssVars {
     '--r': safe.px(s.radius, 0, 32, DEFAULTS.radius),
     '--rl': safe.px(typeof s.radius === 'number' ? s.radius * 2 : undefined, 0, 48, DEFAULTS.radius * 2),
     '--container': CONTAINER[container],
+  }
+}
+
+/** The first of these that reads at 4.5:1 on the surface; black or white always does. */
+const DANGER = ['#B42318', '#FCA5A5', '#000000', '#FFFFFF']
+
+/** Platform pages (the cart…) in Naseem's colours: taken from naseemTokens, so the two never disagree. */
+export function naseemPlatformTokens(theme: StorefrontTheme): PlatformTokens {
+  const t = naseemTokens(theme)
+  const surface = t['--surface']!
+  const danger =
+    DANGER.find((c) => contrastRatio(c, surface) >= 4.5) ??
+    DANGER.reduce((a, b) => (contrastRatio(a, surface) >= contrastRatio(b, surface) ? a : b))
+  return {
+    '--plt-bg': t['--bg'],
+    '--plt-surface': surface,
+    '--plt-text': t['--ink'],
+    '--plt-muted': t['--muted'],
+    '--plt-line': t['--line'],
+    '--plt-primary': t['--primary'],
+    '--plt-on-primary': t['--on-primary'],
+    '--plt-danger': danger,
+    '--plt-radius': t['--r'],
+    '--plt-font': 'var(--font-sans)',
   }
 }

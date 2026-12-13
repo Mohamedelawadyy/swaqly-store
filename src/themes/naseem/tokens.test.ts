@@ -1,7 +1,8 @@
 import type { StorefrontTheme } from '@/core'
 import { describe, expect, it } from 'vitest'
 import fixture from '@/core/test/fixtures/theme.demo.json'
-import { contrastRatio, naseemTokens } from './tokens'
+import { PLATFORM_TOKEN_NAMES } from '@/core'
+import { contrastRatio, naseemPlatformTokens, naseemTokens } from './tokens'
 
 const theme = fixture as unknown as StorefrontTheme
 const withSettings = (settings: Record<string, unknown>, brandColor?: string): StorefrontTheme => ({
@@ -53,5 +54,26 @@ describe('naseemTokens', () => {
     expect(t['--accent']).toBe('#F59E0B')
     expect(t['--ink']).toBe('#10201C')
     expect(t['--bg']).toBe('#F6F8F7')
+  })
+})
+
+describe('naseemPlatformTokens', () => {
+  it('fills every platform token from the theme tokens', () => {
+    const t = naseemTokens(theme)
+    const p = naseemPlatformTokens(theme)
+    expect(Object.keys(p).sort()).toEqual([...PLATFORM_TOKEN_NAMES].sort())
+    expect(p['--plt-primary']).toBe(t['--primary'])
+    expect(p['--plt-on-primary']).toBe(t['--on-primary'])
+    expect(p['--plt-text']).toBe(t['--ink'])
+    expect(p['--plt-bg']).toBe(t['--bg'])
+    expect(p['--plt-radius']).toBe(t['--r'])
+    expect(p['--plt-font']).toBe('var(--font-sans)')
+  })
+
+  it('keeps the danger colour readable, even on a dark background', () => {
+    for (const bg of ['#FFFFFF', '#111111', '#7F1D1D']) {
+      const p = naseemPlatformTokens(withSettings({ color_background: bg, color_text: '#EEEEEE' }))
+      expect(contrastRatio(p['--plt-danger']!, p['--plt-surface']!)).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
