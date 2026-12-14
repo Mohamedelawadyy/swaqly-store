@@ -68,6 +68,11 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
 
   const price = useCallback(
     async (current: CartLine[], coupon: string | null, opts: { couponJustTried?: boolean } = {}) => {
+      // A direct reprice supersedes a pending debounced one: its snapshot of lines and coupon is now old.
+      if (timer.current) {
+        clearTimeout(timer.current)
+        timer.current = null
+      }
       const id = ++requestId.current
       setBusy(true)
       const result = await priceCart(current, coupon, (body) =>
@@ -95,7 +100,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
       }
       if ((result.status === 'priced' || result.status === 'all_unavailable') && coupon) {
         if (result.couponIssue) {
-          own(() => clearCoupon(window, host()))
+          if (!own(() => clearCoupon(window, host()))) setSaveError(true)
           setAppliedCoupon(null)
           setCouponError(result.couponIssue.message)
         } else if (result.status === 'priced') {
@@ -183,14 +188,17 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
     const code = couponInput.trim()
     if (!code || !lines) return
     setCouponError(null)
-    void price(lines, code, { couponJustTried: true })
+    void price(readCart(window, host()), code, { couponJustTried: true })
   }
 
   const removeCoupon = () => {
-    own(() => clearCoupon(window, host()))
+    if (!own(() => clearCoupon(window, host()))) {
+      setSaveError(true)
+      return
+    }
     setAppliedCoupon(null)
     setCouponInput('')
-    if (lines) void price(lines, null)
+    if (lines) void price(readCart(window, host()), null)
   }
 
   const issues = priced && (priced.status === 'priced' || priced.status === 'all_unavailable') ? priced.issues : {}

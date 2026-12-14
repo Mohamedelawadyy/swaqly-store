@@ -93,8 +93,12 @@ export function removeLines(target: Window, host: string, keys: LineKey[]): Writ
 export const couponKey = (host: string) => `souqly:coupon:${host}`
 
 export function readCoupon(target: Window, host: string): string | null {
-  const code = target.localStorage.getItem(couponKey(host))?.trim()
-  return code ? code : null
+  try {
+    const code = target.localStorage.getItem(couponKey(host))?.trim()
+    return code ? code : null
+  } catch {
+    return null // storage switched off: no coupon, like no cart
+  }
 }
 
 export function saveCoupon(target: Window, host: string, code: string): boolean {
@@ -107,9 +111,15 @@ export function saveCoupon(target: Window, host: string, code: string): boolean 
   return true
 }
 
-export function clearCoupon(target: Window, host: string): void {
-  target.localStorage.removeItem(couponKey(host))
+/** False when storage refused, so the caller can say it couldn't save. */
+export function clearCoupon(target: Window, host: string): boolean {
+  try {
+    target.localStorage.removeItem(couponKey(host))
+  } catch {
+    return false
+  }
   target.dispatchEvent(new Event(CART_EVENT))
+  return true
 }
 
 export const cartCount = (lines: CartLine[]) => lines.reduce((sum, l) => sum + l.quantity, 0)

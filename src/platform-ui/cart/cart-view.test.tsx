@@ -231,6 +231,42 @@ describe('CartView', () => {
     await waitFor(() => expect(totalText()).toContain(text(egp(50000))))
   })
 
+  it('remove right after + (within the debounce) prices what is left, not the old snapshot', async () => {
+    seed([shirt(S, 1), shirt(M, 1)])
+    renderCart()
+    await waitFor(() => expect(totalText()).toContain(text(egp(95000))))
+    const [plusS] = screen.getAllByRole('button', { name: 'Increase quantity of قميص قطن أبيض' })
+    fireEvent.click(plusS!)
+    const [, removeM] = screen.getAllByRole('button', { name: 'Remove قميص قطن أبيض from the cart' })
+    fireEvent.click(removeM!)
+    await waitFor(() => expect(totalText()).toContain(text(egp(95000))))
+    await new Promise((r) => setTimeout(r, 600))
+    expect(calls.at(-1)!.items).toEqual([shirt(S, 2)])
+    expect(totalText()).toContain(text(egp(95000)))
+  })
+
+  it('removing the coupon right after + keeps it removed', async () => {
+    seed([shirt(S, 1)], 'SAVE10')
+    renderCart()
+    await screen.findByText('SAVE10', { exact: false })
+    fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of قميص قطن أبيض' }))
+    fireEvent.click(screen.getByRole('button', { name: copy.couponRemove }))
+    await new Promise((r) => setTimeout(r, 700))
+    await waitFor(() => expect(summary()).toHaveAttribute('aria-busy', 'false'))
+    expect(calls.at(-1)!.coupon_code).toBeUndefined()
+    expect(calls.at(-1)!.items).toEqual([shirt(S, 2)])
+    expect(localStorage.getItem(couponKey(location.host))).toBeNull()
+  })
+
+  it('storage that cannot even be read shows an empty cart instead of crashing', async () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+    renderCart()
+    expect(await screen.findByText(copy.empty)).toBeInTheDocument()
+    spy.mockRestore()
+  })
+
   it('a refused save says so and keeps the screen as it was', async () => {
     seed([shirt(S, 1)])
     renderCart()

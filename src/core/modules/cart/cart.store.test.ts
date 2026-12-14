@@ -225,6 +225,13 @@ describe('saved coupon', () => {
     expect(readCoupon(w, host)).toBeNull()
   })
 
+  it('storage switched off: readCoupon gives null and clearCoupon reports false, neither throws', () => {
+    const off = { ...memoryStorage(), getItem: () => { throw new Error('SecurityError') }, removeItem: () => { throw new Error('SecurityError') } } as Storage
+    const w = fakeWindow(off)
+    expect(readCoupon(w, host)).toBeNull()
+    expect(clearCoupon(w, host)).toBe(false)
+  })
+
   it('saveCoupon reports a refused write', () => {
     expect(saveCoupon(fakeWindow(memoryStorage(true)), host, 'SAVE10')).toBe(false)
   })
