@@ -1,6 +1,8 @@
 /*
  * Platform pages (the cart; later checkout and account). Drawn with the theme's --plt-* variables
  * (ThemeModule.platformTokens), each with a neutral fallback so a theme that leaves one out still works.
+ * Gradients and shadows are built here from those variables: a theme gets them without new tokens, and a theme
+ * without --plt-primary-2 gets a flat primary fill.
  */
 .plt-cart {
   --_bg: var(--plt-bg, #ffffff);
@@ -9,12 +11,23 @@
   --_muted: var(--plt-muted, #5f6368);
   --_line: var(--plt-line, #e5e7eb);
   --_primary: var(--plt-primary, #111111);
+  --_primary-2: var(--plt-primary-2, var(--_primary));
   --_on-primary: var(--plt-on-primary, #ffffff);
   --_danger: var(--plt-danger, #b42318);
   --_radius: var(--plt-radius, 8px);
+  --_radius-l: min(calc(var(--_radius) * 2), 48px);
+  --_line-soft: color-mix(in oklab, var(--_line) 60%, transparent);
+  --_soft: color-mix(in oklab, var(--_primary) 8%, var(--_surface));
+  --_brand: linear-gradient(135deg, var(--_primary) 0%, var(--_primary-2) 100%);
+  --_shadow-soft: 0 1px 2px color-mix(in oklab, var(--_text) 6%, transparent),
+    0 4px 12px -4px color-mix(in oklab, var(--_primary) 14%, transparent);
+  --_shadow-card: 0 1px 2px color-mix(in oklab, var(--_text) 5%, transparent),
+    0 10px 30px -12px color-mix(in oklab, var(--_primary) 28%, transparent);
+  --_shadow-brand: 0 10px 24px -8px color-mix(in oklab, var(--_primary) 60%, transparent),
+    inset 0 1px 0 color-mix(in oklab, #fff 22%, transparent);
   max-width: 72rem;
   margin-inline: auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 2rem 1rem 3rem;
   color: var(--_text);
   font-family: var(--plt-font, system-ui, sans-serif);
 }
@@ -25,15 +38,37 @@
   color: var(--plt-muted, #5f6368);
 }
 .plt-cart__title {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  margin: 0 0 1.25rem;
+  line-height: 1.2;
+  margin: 0 0 1.75rem;
+}
+/* A short gradient rule under the title, as under the theme's section titles. */
+.plt-cart__title::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 0.25rem;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  background: var(--_brand);
 }
 .plt-cart--empty {
   text-align: center;
   display: grid;
   justify-items: center;
   gap: 1rem;
+  margin-top: 2rem;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background:
+    radial-gradient(60% 80% at 100% 0%, color-mix(in oklab, var(--_primary-2) 12%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--_soft), var(--_surface));
+  box-shadow: var(--_shadow-card);
+}
+.plt-cart--empty .plt-cart__title::after {
+  margin-inline: auto;
 }
 .plt-cart__layout {
   display: grid;
@@ -44,22 +79,27 @@
     grid-template-columns: minmax(0, 1fr) 22rem;
     align-items: start;
   }
-  .plt-summary {
-    position: sticky;
-    top: 1rem;
-  }
 }
 .plt-cart__lines {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--_line);
+  display: grid;
+  gap: 0.875rem;
 }
 .plt-line {
   display: flex;
   gap: 1rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--_line);
+  padding: 0.875rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background: var(--_surface);
+  box-shadow: var(--_shadow-soft);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.plt-line:hover {
+  border-color: color-mix(in oklab, var(--_primary) 30%, transparent);
+  box-shadow: var(--_shadow-card);
 }
 .plt-line--off .plt-line__image,
 .plt-line--off .plt-line__name,
@@ -74,11 +114,12 @@
 }
 .plt-line__image {
   flex: none;
-  width: 5rem;
-  height: 5rem;
+  width: 5.5rem;
+  height: 5.5rem;
   border-radius: var(--_radius);
-  background: var(--_line);
+  background: var(--_soft);
   object-fit: cover;
+  box-shadow: var(--_shadow-soft);
 }
 .plt-line__body {
   flex: 1;
@@ -112,21 +153,30 @@
 .plt-line__total {
   margin-inline-start: auto;
   font-weight: 700;
+  font-size: 1.0625rem;
 }
 .plt-qty {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--_line);
-  border-radius: var(--_radius);
+  border-radius: 999px;
+  background: var(--_bg);
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--_text) 6%, transparent);
 }
 .plt-qty__btn {
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
+  border-radius: 999px;
   background: none;
   color: inherit;
   font-size: 1.125rem;
   cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.plt-qty__btn:hover:not(:disabled) {
+  background: var(--_soft);
+  color: var(--_primary);
 }
 .plt-qty__btn:disabled {
   opacity: 0.35;
@@ -135,15 +185,34 @@
 .plt-qty__value {
   min-width: 2rem;
   text-align: center;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .plt-summary {
+  position: relative;
+  overflow: hidden;
   background: var(--_surface);
-  border: 1px solid var(--_line);
-  border-radius: var(--_radius);
-  padding: 1.25rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  padding: 1.5rem 1.25rem 1.25rem;
   display: grid;
   gap: 1rem;
+  box-shadow: var(--_shadow-card);
+}
+/* The brand gradient along the summary's top edge. */
+.plt-summary::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.25rem;
+  background: var(--_brand);
+}
+/* After .plt-summary's position: relative, so sticky wins on wide screens; clear of the theme's sticky header. */
+@media (width >= 52rem) {
+  .plt-summary {
+    position: sticky;
+    top: 6rem;
+  }
 }
 .plt-summary__rows {
   margin: 0;
@@ -160,8 +229,10 @@
   font-variant-numeric: tabular-nums;
 }
 .plt-summary__total {
-  border-top: 1px solid var(--_line);
-  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--_radius);
+  background: var(--_soft);
   font-weight: 700;
   font-size: 1.125rem;
 }
@@ -189,12 +260,18 @@
   flex: 1;
   min-width: 0;
   min-height: 2.75rem;
-  padding: 0 0.75rem;
+  padding: 0 0.875rem;
   border: 1px solid var(--_line);
   border-radius: var(--_radius);
   background: var(--_bg);
   color: inherit;
   font: inherit;
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--_text) 6%, transparent);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.plt-input:focus {
+  border-color: var(--_primary);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--_primary) 15%, transparent);
 }
 .plt-button {
   display: inline-flex;
@@ -202,25 +279,48 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0 1.25rem;
-  border: 1px solid var(--_primary);
+  border: 0;
   border-radius: var(--_radius);
-  background: var(--_primary);
+  background-color: var(--_primary);
+  background-image: var(--_brand);
   color: var(--_on-primary);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: var(--_shadow-brand);
+  transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+}
+.plt-button:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
 .plt-button--quiet {
-  background: transparent;
+  border: 1px solid var(--_line);
+  background: var(--_surface);
   color: var(--_primary);
+  box-shadow: var(--_shadow-soft);
+}
+.plt-button--quiet:hover:not(:disabled) {
+  filter: none;
+  border-color: var(--_primary);
 }
 .plt-button--wide {
   width: 100%;
+  min-height: 3rem;
+  font-size: 1.0625rem;
 }
 .plt-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plt-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .plt-button:active:not(:disabled) {
+    transform: none;
+  }
 }
 .plt-link {
   justify-self: start;
@@ -232,6 +332,9 @@
   font-size: 0.875rem;
   text-decoration: underline;
   cursor: pointer;
+}
+.plt-link:hover {
+  color: var(--_danger);
 }
 .plt-cart :focus-visible {
   outline: 2px solid var(--_primary);

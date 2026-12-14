@@ -10,6 +10,7 @@ describe('PLATFORM_TOKEN_NAMES', () => {
       '--plt-muted',
       '--plt-line',
       '--plt-primary',
+      '--plt-primary-2',
       '--plt-on-primary',
       '--plt-danger',
       '--plt-radius',

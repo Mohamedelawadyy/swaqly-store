@@ -31,7 +31,7 @@ export function OptionPicker({ groups, names, soldOut }: OptionPickerProps) {
                     className="nsm:peer nsm:sr-only"
                   />
                   <span
-                    className="nsm:grid nsm:min-h-11 nsm:min-w-11 nsm:cursor-pointer nsm:place-items-center nsm:rounded-theme nsm:border-[1.5px] nsm:border-line nsm:px-3 nsm:font-medium nsm:transition nsm:peer-checked:border-ink nsm:peer-checked:bg-ink nsm:peer-checked:text-surface nsm:peer-focus-visible:outline-2 nsm:peer-focus-visible:outline-offset-2 nsm:peer-focus-visible:outline-primary nsm:peer-disabled:cursor-not-allowed nsm:peer-disabled:text-muted nsm:peer-disabled:line-through"
+                    className="nsm:grid nsm:min-h-11 nsm:min-w-11 nsm:cursor-pointer nsm:place-items-center nsm:rounded-theme nsm:border nsm:border-line nsm:bg-surface nsm:px-3 nsm:font-medium nsm:shadow-soft nsm:transition nsm:hover:border-primary nsm:peer-checked:border-transparent nsm:peer-checked:bg-brand nsm:peer-checked:text-on-primary nsm:peer-checked:shadow-brand nsm:peer-focus-visible:outline-2 nsm:peer-focus-visible:outline-offset-2 nsm:peer-focus-visible:outline-primary nsm:peer-disabled:cursor-not-allowed nsm:peer-disabled:text-muted nsm:peer-disabled:line-through"
                   >
                     {v.value}
                   </span>

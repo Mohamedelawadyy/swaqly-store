@@ -9,7 +9,7 @@ interface QuantityStepperProps {
 }
 
 const button =
-  'nsm:grid nsm:size-11 nsm:place-items-center nsm:rounded-theme nsm:border-[1.5px] nsm:border-line nsm:text-lg nsm:font-bold nsm:hover:bg-soft'
+  'nsm:grid nsm:size-11 nsm:place-items-center nsm:rounded-theme nsm:border nsm:border-line nsm:bg-surface nsm:text-lg nsm:font-bold nsm:shadow-soft nsm:transition nsm:hover:border-primary nsm:hover:text-primary'
 
 /** − and + around the server's number input, kept within 1..99. */
 export function QuantityStepper({ formId, labels }: QuantityStepperProps) {

@@ -100,10 +100,17 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
         type="button"
         onClick={add}
         className={cn(
-          'nsm:inline-flex nsm:min-h-12 nsm:items-center nsm:justify-center nsm:rounded-theme nsm:bg-primary nsm:px-7 nsm:font-bold nsm:text-on-primary nsm:transition nsm:hover:brightness-110',
+          'nsm:inline-flex nsm:min-h-12 nsm:items-center nsm:justify-center nsm:gap-2 nsm:whitespace-nowrap nsm:rounded-theme nsm:bg-brand nsm:px-7 nsm:font-bold nsm:text-on-primary nsm:shadow-brand nsm:transition nsm:duration-200 nsm:hover:brightness-110 nsm:motion-safe:hover:-translate-y-0.5 nsm:active:translate-y-0',
           compact ? 'nsm:flex-1' : 'nsm:w-full',
         )}
       >
+        {/* No icon in the phone's sticky bar: the label needs the room. */}
+        {compact ? null : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M5 7h14l-1.5 12h-11z" />
+            <path d="M9 7a3 3 0 0 1 6 0" />
+          </svg>
+        )}
         {labels.add}
       </button>
       {compact ? null : message}

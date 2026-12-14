@@ -74,6 +74,7 @@ describe('naseemPlatformTokens', () => {
     const p = naseemPlatformTokens(theme)
     expect(Object.keys(p).sort()).toEqual([...PLATFORM_TOKEN_NAMES].sort())
     expect(p['--plt-primary']).toBe(t['--primary'])
+    expect(p['--plt-primary-2']).toBe(t['--primary-2'])
     expect(p['--plt-on-primary']).toBe(t['--on-primary'])
     expect(p['--plt-text']).toBe(t['--ink'])
     expect(p['--plt-bg']).toBe(t['--bg'])

@@ -116,19 +116,21 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
             {product.category ? (
               <a
                 href={localizedHref(locale, `/categories/${product.category.slug}`)}
-                className="nsm:text-sm nsm:text-muted nsm:hover:text-primary"
+                className="nsm:w-fit nsm:rounded-full nsm:border nsm:border-line/60 nsm:bg-surface nsm:px-3 nsm:py-1 nsm:text-sm nsm:text-muted nsm:shadow-soft nsm:transition nsm:hover:border-primary nsm:hover:text-primary"
               >
                 {product.category.name}
               </a>
             ) : null}
             {product.brand ? <p className="nsm:text-sm nsm:font-bold nsm:text-accent-text">{product.brand}</p> : null}
-            <h1 className="nsm:text-2xl nsm:font-bold nsm:leading-snug nsm:md:text-3xl">{product.name}</h1>
+            <h1 className="nsm:text-2xl nsm:font-bold nsm:leading-snug nsm:tracking-tight nsm:text-balance nsm:md:text-4xl">{product.name}</h1>
             <Rating product={product} labels={t} />
           </div>
 
-          <ProductPrice product={product} locale={locale} />
+          <div className="nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-brand-soft nsm:px-5 nsm:py-4 nsm:shadow-soft">
+            <ProductPrice product={product} locale={locale} />
+          </div>
 
-          <form id={PRODUCT_FORM_ID} className="nsm:flex nsm:flex-col nsm:gap-5">
+          <form id={PRODUCT_FORM_ID} className="nsm:flex nsm:flex-col nsm:gap-5 nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-surface nsm:p-5 nsm:shadow-card">
             <input type="hidden" name="product_id" value={product.id} />
             <OptionPicker groups={optionGroups(product.variants)} names={t.optionNames} soldOut={t.soldOutOption} />
             {showQuantity && !reason ? (
@@ -142,7 +144,7 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
                     max={99}
                     defaultValue={1}
                     inputMode="numeric"
-                    className="nsm:h-11 nsm:w-20 nsm:rounded-theme nsm:border-[1.5px] nsm:border-line nsm:bg-surface nsm:text-center"
+                    className="nsm:h-11 nsm:w-20 nsm:rounded-theme nsm:border nsm:border-line nsm:bg-bg nsm:text-center nsm:shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--ink)_8%,transparent)] nsm:transition nsm:focus:border-primary nsm:focus:ring-4 nsm:focus:ring-primary/15 nsm:focus:outline-none"
                   />
                 </label>
                 <QuantityStepper formId={PRODUCT_FORM_ID} labels={{ increase: t.increase, decrease: t.decrease }} />
@@ -167,9 +169,10 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
           {specs.length > 0 ? (
             <section
               aria-labelledby="nsm-specs"
-              className="nsm:flex nsm:flex-col nsm:gap-3 nsm:border-t nsm:border-line nsm:pt-5"
+              className="nsm:flex nsm:flex-col nsm:gap-3 nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-surface nsm:p-5 nsm:shadow-soft"
             >
-              <h2 id="nsm-specs" className="nsm:font-bold">
+              <h2 id="nsm-specs" className="nsm:flex nsm:items-center nsm:gap-2.5 nsm:font-bold">
+                <span aria-hidden="true" className="nsm:h-5 nsm:w-1 nsm:rounded-full nsm:bg-brand" />
                 {t.specs}
               </h2>
               <ProductSpecs specs={specs} />
@@ -179,9 +182,10 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
           {product.description?.trim() ? (
             <section
               aria-labelledby="nsm-description"
-              className="nsm:flex nsm:flex-col nsm:gap-3 nsm:border-t nsm:border-line nsm:pt-5"
+              className="nsm:flex nsm:flex-col nsm:gap-3 nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-surface nsm:p-5 nsm:shadow-soft"
             >
-              <h2 id="nsm-description" className="nsm:font-bold">
+              <h2 id="nsm-description" className="nsm:flex nsm:items-center nsm:gap-2.5 nsm:font-bold">
+                <span aria-hidden="true" className="nsm:h-5 nsm:w-1 nsm:rounded-full nsm:bg-brand" />
                 {t.description}
               </h2>
               <Description product={product} locale={locale} />
@@ -193,7 +197,7 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
         // Phones: the price and button stay in reach. It adds through the same form; theme.css keeps the page's end clear of it.
         <div
           data-nsm-sticky-buy=""
-          className="nsm:fixed nsm:inset-x-0 nsm:bottom-0 nsm:z-20 nsm:flex nsm:items-end nsm:gap-4 nsm:border-t nsm:border-line nsm:bg-surface nsm:px-5 nsm:py-3 nsm:nav:hidden"
+          className="nsm:fixed nsm:inset-x-0 nsm:bottom-0 nsm:z-20 nsm:flex nsm:items-end nsm:gap-4 nsm:rounded-t-theme-l nsm:border-t nsm:border-line/60 nsm:bg-surface/90 nsm:px-5 nsm:py-3 nsm:shadow-[0_-10px_30px_-12px_color-mix(in_oklab,var(--primary)_35%,transparent)] nsm:backdrop-blur-xl nsm:nav:hidden"
         >
           <div className="nsm:pb-3">
             <ProductPrice product={product} locale={locale} />

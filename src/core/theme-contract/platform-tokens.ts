@@ -10,6 +10,8 @@ export const PLATFORM_TOKEN_NAMES = [
   '--plt-muted',
   '--plt-line',
   '--plt-primary',
+  /** The brand gradient's second stop. Text in --plt-on-primary must read on it as on --plt-primary; falls back to --plt-primary (a flat fill). */
+  '--plt-primary-2',
   '--plt-on-primary',
   '--plt-danger',
   '--plt-radius',

@@ -149,6 +149,7 @@ export function naseemPlatformTokens(theme: StorefrontTheme): PlatformTokens {
     '--plt-muted': t['--muted'],
     '--plt-line': t['--line'],
     '--plt-primary': t['--primary'],
+    '--plt-primary-2': t['--primary-2'],
     '--plt-on-primary': t['--on-primary'],
     '--plt-danger': danger,
     '--plt-radius': t['--r'],
