@@ -36,6 +36,8 @@
 @utility bg-brand {
   background-color: var(--primary);
   background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+  /* Through OKLCH the middle keeps its colour (sRGB goes brown-grey between far-apart hues); older browsers keep the line above. */
+  background-image: linear-gradient(135deg in oklch, var(--primary) 0%, var(--primary-2) 100%);
 }
 /* A quiet wash of the two soft tints: panels that sit behind ink text. */
 @utility bg-brand-soft {
