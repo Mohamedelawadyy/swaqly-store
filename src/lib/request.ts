@@ -2,6 +2,8 @@ import { splitLocalePath, type Locale } from '@/core'
 
 export const DEVICE_COOKIE = 'sq_did'
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+/** Vercel's own addresses (production and previews) name no store: they show DEV_STORE, like localhost. */
+const VERCEL_HOST = /\.vercel\.app$/
 const HOST = /^[a-z0-9.-]+$/i
 /** GET /storefront/render refuses a longer path with 422 validation_failed, which would draw a blank page. */
 export const MAX_PATH = 500
@@ -30,7 +32,7 @@ function newDeviceId(): string {
 /** Host → store, path → language, and a device id for the backend's per-device limits. */
 export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string }): Resolved {
   const hostname = incoming.host.replace(/:\d+$/, '').toLowerCase()
-  const store = LOCAL_HOSTS.has(hostname) && env.DEV_STORE ? env.DEV_STORE : hostname
+  const store = (LOCAL_HOSTS.has(hostname) || VERCEL_HOST.test(hostname)) && env.DEV_STORE ? env.DEV_STORE : hostname
   if (!HOST.test(store)) throw new Error(`unusable host: ${incoming.host}`)
 
   try {

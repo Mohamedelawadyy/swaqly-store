@@ -29,20 +29,23 @@ export function HeroV1({ section, data, media, locale }: SectionProps<Settings>)
   })
 
   return (
-    <section data-section="hero" className="nsm:pt-8 nsm:pb-6 nsm:md:pt-12">
+    <section data-section="hero" className="nsm:pt-6 nsm:pb-6 nsm:md:pt-10">
       <Container>
         <div
           className={cn(
-            'nsm:grid nsm:items-stretch nsm:gap-8 nsm:overflow-hidden nsm:rounded-theme-l',
-            imageUrl ? 'nsm:md:grid-cols-[1.05fr_1fr]' : 'nsm:bg-soft nsm:px-6 nsm:py-14 nsm:md:px-14',
+            'nsm:relative nsm:isolate nsm:grid nsm:items-stretch nsm:gap-8 nsm:overflow-hidden nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-brand-soft nsm:shadow-card',
+            imageUrl ? 'nsm:p-4 nsm:md:grid-cols-[1.05fr_1fr] nsm:md:p-6 nsm:md:ps-12' : 'nsm:px-6 nsm:py-14 nsm:md:px-14',
             height,
           )}
         >
-          <div className="nsm:flex nsm:flex-col nsm:items-start nsm:justify-center nsm:gap-5">
+          {/* Two blurred glows in the brand colours, behind the content: decoration only. */}
+          <div aria-hidden="true" className="nsm:pointer-events-none nsm:absolute nsm:-end-24 nsm:-top-24 nsm:-z-10 nsm:size-80 nsm:rounded-full nsm:bg-primary/25 nsm:blur-3xl" />
+          <div aria-hidden="true" className="nsm:pointer-events-none nsm:absolute nsm:-bottom-28 nsm:-start-20 nsm:-z-10 nsm:size-72 nsm:rounded-full nsm:bg-accent/25 nsm:blur-3xl" />
+          <div className="nsm:flex nsm:flex-col nsm:items-start nsm:justify-center nsm:gap-5 nsm:py-4 nsm:md:py-8">
             {content}
           </div>
           {imageUrl ? (
-            <Media src={imageUrl} alt={pickText(image?.alt, locale) ?? ''} ratio="4/5" priority sizes="(min-width: 52rem) 50vw, 100vw" className="nsm:rounded-theme-l nsm:md:aspect-auto nsm:md:h-full" />
+            <Media src={imageUrl} alt={pickText(image?.alt, locale) ?? ''} ratio="4/5" priority sizes="(min-width: 52rem) 50vw, 100vw" className="nsm:rounded-theme-l nsm:shadow-lift nsm:ring-1 nsm:ring-black/5 nsm:md:aspect-auto nsm:md:h-full" />
           ) : null}
         </div>
       </Container>

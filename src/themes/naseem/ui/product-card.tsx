@@ -15,8 +15,8 @@ export function ProductCard({ product, locale, priority }: { product: Storefront
   const rating = product.rating_status === 'enabled' && product.rating && product.rating.count > 0 ? product.rating : null
 
   return (
-    <article className="nsm:group nsm:flex nsm:flex-col nsm:gap-2.5">
-      <div className="nsm:relative nsm:overflow-hidden nsm:rounded-theme-l nsm:border nsm:border-line nsm:bg-surface">
+    <article className="nsm:group nsm:relative nsm:flex nsm:flex-col nsm:gap-2 nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-surface nsm:p-2 nsm:pb-4 nsm:shadow-soft nsm:transition nsm:duration-300 nsm:hover:border-primary/30 nsm:hover:shadow-lift nsm:motion-safe:hover:-translate-y-1">
+      <div className="nsm:relative nsm:mb-1 nsm:overflow-hidden nsm:rounded-theme nsm:bg-soft">
         <Media
           src={product.images[0]}
           alt={product.name}
@@ -25,22 +25,25 @@ export function ProductCard({ product, locale, priority }: { product: Storefront
           priority={priority}
           className="nsm:transition-transform nsm:duration-300 nsm:group-hover:scale-[1.03]"
         />
-        {off ? <Badge className="nsm:absolute nsm:start-3 nsm:top-3">{t.off(off)}</Badge> : null}
+        {off ? <Badge className="nsm:absolute nsm:start-3 nsm:top-3 nsm:shadow-soft">{t.off(off)}</Badge> : null}
       </div>
-      {product.category ? <div className="nsm:text-[13px] nsm:text-muted">{product.category.name}</div> : null}
-      <h3 className="nsm:text-[17px] nsm:font-medium nsm:leading-snug">
-        <a href={href} className="nsm:hover:text-primary">
+      {product.category ? <div className="nsm:px-1.5 nsm:text-[13px] nsm:text-muted">{product.category.name}</div> : null}
+      <h3 className="nsm:px-1.5 nsm:text-[17px] nsm:font-medium nsm:leading-snug">
+        {/* The link covers the whole card (after:inset-0), so the card is one big target. */}
+        <a href={href} className="nsm:after:absolute nsm:after:inset-0 nsm:after:rounded-theme-l nsm:hover:text-primary">
           {product.name}
         </a>
       </h3>
       {rating ? (
-        <div className="nsm:flex nsm:items-center nsm:gap-1 nsm:text-sm" aria-label={t.rating(rating.average, rating.count)} role="img">
+        <div className="nsm:flex nsm:items-center nsm:gap-1 nsm:px-1.5 nsm:text-sm" aria-label={t.rating(rating.average, rating.count)} role="img">
           <span aria-hidden="true" className="nsm:text-accent">★</span>
           <span aria-hidden="true">{rating.average}</span>
           <span aria-hidden="true" className="nsm:text-muted">({rating.count})</span>
         </div>
       ) : null}
-      <Price amount={product.price.amount} compareAt={product.price.compare_at_amount} currency={product.price.currency} locale={locale} />
+      <div className="nsm:mt-auto nsm:px-1.5">
+        <Price amount={product.price.amount} compareAt={product.price.compare_at_amount} currency={product.price.currency} locale={locale} />
+      </div>
     </article>
   )
 }

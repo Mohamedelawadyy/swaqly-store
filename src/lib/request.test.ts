@@ -14,6 +14,13 @@ describe('resolveIncoming', () => {
     expect(resolveIncoming(incoming('127.0.0.1:3000', '/'), env).store).toBe('demo')
   })
 
+  it('a Vercel address (production or preview) uses DEV_STORE, and is the store without it', () => {
+    expect(resolveIncoming(incoming('swaqly-store.vercel.app', '/'), env).store).toBe('demo')
+    expect(resolveIncoming(incoming('swaqly-store-git-main-x.vercel.app', '/'), env).store).toBe('demo')
+    expect(resolveIncoming(incoming('swaqly-store.vercel.app', '/'), {}).store).toBe('swaqly-store.vercel.app')
+    expect(resolveIncoming(incoming('vercel.app.example.com', '/'), env).store).toBe('vercel.app.example.com')
+  })
+
   it('a real host is the store, without its port', () => {
     expect(resolveIncoming(incoming('shop.example.com:443', '/'), env).store).toBe('shop.example.com')
   })

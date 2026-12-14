@@ -41,6 +41,17 @@ describe('naseemTokens', () => {
     expect(naseemTokens(withSettings({}, '#FDE68A'))['--on-primary']).toBe('#111827')
   })
 
+  it('text on primary reads on both stops of the brand gradient', () => {
+    for (const brand of ['#0F766E', '#FDE68A', '#1D4ED8', '#808080', '#000000', '#FFFFFF', '#E11D48']) {
+      const t = naseemTokens(withSettings({}, brand))
+      expect(t['--primary-2']).toMatch(/^#[0-9A-F]{6}$/)
+      expect(contrastRatio(t['--on-primary']!, t['--primary-2']!)).toBeGreaterThanOrEqual(
+        Math.min(4.5, contrastRatio(t['--on-primary']!, t['--primary']!)),
+      )
+    }
+    expect(naseemTokens(theme)['--primary-2']).not.toBe('#0F766E')
+  })
+
   it('accent text passes 4.5:1 on the background', () => {
     const t = naseemTokens(theme)
     expect(contrastRatio(t['--accent-text']!, '#FFFFFF')).toBeGreaterThanOrEqual(4.5)
