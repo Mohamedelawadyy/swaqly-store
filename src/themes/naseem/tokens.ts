@@ -85,19 +85,21 @@ function mix(top: string, base: string, amount: number): string {
 }
 
 /**
- * The second stop of the brand gradient: primary turned ~26° round the hue wheel (OKLab), nudged away from the text
- * that sits on it. Text on primary must read on every point of the gradient, so a stop that would not keep 4.5:1
- * falls back to primary itself (a flat fill is better than an unreadable one).
+ * The second stop of the brand gradient: the merchant's secondary colour. Text on primary must read on every point of
+ * the gradient, so a secondary it would not read on is moved in OKLab lightness only (hue and chroma kept) — darker
+ * under light text, lighter under dark text — until it does. If even that fails, the gradient falls back to primary
+ * (a flat fill is better than an unreadable one).
  */
-function gradientPartner(primary: string, onPrimary: string): string {
-  const [L, a, b] = toOklab(primary)
-  const angle = 0.45
-  const a2 = a * Math.cos(angle) - b * Math.sin(angle)
-  const b2 = a * Math.sin(angle) + b * Math.cos(angle)
+function gradientEnd(secondary: string, primary: string, onPrimary: string): string {
+  const target = Math.min(4.5, contrastRatio(onPrimary, primary))
+  if (contrastRatio(onPrimary, secondary) >= target) return secondary
+  const lab = toOklab(secondary)
   const towards = onPrimary === LIGHT_TEXT ? -1 : 1
-  for (const step of [0.06, 0.03, 0]) {
-    const candidate = fromOklab([L + towards * step, a2, b2])
-    if (contrastRatio(onPrimary, candidate) >= 4.5) return candidate
+  for (let i = 0; i < 50; i++) {
+    lab[0] += towards * 0.02
+    if (lab[0] < 0 || lab[0] > 1) break
+    const candidate = fromOklab(lab)
+    if (contrastRatio(onPrimary, candidate) >= target) return candidate
   }
   return primary
 }
@@ -114,7 +116,7 @@ export function naseemTokens(theme: StorefrontTheme): CssVars {
 
   return {
     '--primary': primary,
-    '--primary-2': gradientPartner(primary, onPrimary),
+    '--primary-2': gradientEnd(accent, primary, onPrimary),
     '--on-primary': onPrimary,
     '--accent': accent,
     '--on-accent': contrastRatio(DARK_TEXT, accent) >= contrastRatio(LIGHT_TEXT, accent) ? DARK_TEXT : LIGHT_TEXT,

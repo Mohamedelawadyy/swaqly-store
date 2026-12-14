@@ -52,6 +52,32 @@ describe('naseemTokens', () => {
     expect(naseemTokens(theme)['--primary-2']).not.toBe('#0F766E')
   })
 
+  describe('the brand gradient: primary to the merchant\'s secondary', () => {
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number]
+
+    it('ends on the secondary itself when the text already reads on it', () => {
+      const t = naseemTokens(withSettings({ color_secondary: '#7C3AED' }, '#0F766E'))
+      expect(t['--primary-2']).toBe('#7C3AED')
+    })
+
+    it('a secondary too light for white text is darkened, keeping its hue', () => {
+      const t = naseemTokens(theme) // teal + amber
+      expect(t['--on-primary']).toBe('#FFFFFF')
+      expect(contrastRatio('#FFFFFF', t['--primary-2']!)).toBeGreaterThanOrEqual(4.5)
+      const [r, g, b] = rgb(t['--primary-2']!)
+      expect(r).toBeGreaterThan(g) // still amber, not teal
+      expect(g).toBeGreaterThan(b)
+    })
+
+    it('a secondary too dark for dark text is lightened, keeping its hue', () => {
+      const t = naseemTokens(withSettings({ color_secondary: '#1E3A8A' }, '#FDE68A'))
+      expect(t['--on-primary']).toBe('#111827')
+      expect(contrastRatio('#111827', t['--primary-2']!)).toBeGreaterThanOrEqual(4.5)
+      const [r, , b] = rgb(t['--primary-2']!)
+      expect(b).toBeGreaterThan(r) // still blue
+    })
+  })
+
   it('accent text passes 4.5:1 on the background', () => {
     const t = naseemTokens(theme)
     expect(contrastRatio(t['--accent-text']!, '#FFFFFF')).toBeGreaterThanOrEqual(4.5)

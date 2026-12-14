@@ -14,8 +14,8 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
   const cod = section.settings.show_payment_icons !== false && (s.payment_methods ?? []).includes('cod')
 
   return (
-    <footer className="nsm:mt-10 nsm:bg-ink nsm:text-bg">
-      <div aria-hidden="true" className="nsm:h-1 nsm:bg-brand-line" />
+    // The brand gradient, with the text colour tokens.ts checks against both stops: full strength, no dimming.
+    <footer className="nsm:mt-10 nsm:bg-brand nsm:text-on-primary">
       <Container className="nsm:grid nsm:grid-cols-2 nsm:gap-8 nsm:py-12 nsm:text-sm nsm:md:grid-cols-4">
         <div className="nsm:col-span-2 nsm:flex nsm:flex-col nsm:gap-2 nsm:md:col-span-1">
           <div className="nsm:text-2xl nsm:font-bold">{store.name}</div>
@@ -24,7 +24,7 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
           <nav aria-label={t.categories} className="nsm:flex nsm:flex-col nsm:gap-1">
             <b className="nsm:mb-1">{t.categories}</b>
             {links.map((link) => (
-              <a key={link.href} href={link.href} className="nsm:py-1.5 nsm:opacity-85 nsm:hover:opacity-100">
+              <a key={link.href} href={link.href} className="nsm:py-1.5 nsm:underline-offset-4 nsm:hover:underline">
                 {link.label}
               </a>
             ))}
@@ -32,11 +32,11 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
         ) : null}
         <nav aria-label={t.help} className="nsm:flex nsm:flex-col nsm:gap-1">
           <b className="nsm:mb-1">{t.help}</b>
-          <a href={localizedHref(locale, '/orders')} className="nsm:py-1.5 nsm:opacity-85 nsm:hover:opacity-100">
+          <a href={localizedHref(locale, '/orders')} className="nsm:py-1.5 nsm:underline-offset-4 nsm:hover:underline">
             {t.track}
           </a>
           {whatsapp ? (
-            <a href={`https://wa.me/${whatsapp}`} className="nsm:py-1.5 nsm:opacity-85 nsm:hover:opacity-100">
+            <a href={`https://wa.me/${whatsapp}`} className="nsm:py-1.5 nsm:underline-offset-4 nsm:hover:underline">
               {t.whatsapp}
             </a>
           ) : null}
@@ -44,12 +44,12 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
         {cod ? (
           <div className="nsm:flex nsm:flex-col nsm:gap-1">
             <b className="nsm:mb-1">{t.payment}</b>
-            <span className="nsm:py-1.5 nsm:opacity-85">{t.cod}</span>
+            <span className="nsm:py-1.5">{t.cod}</span>
           </div>
         ) : null}
       </Container>
       {copyright ? (
-        <div data-copyright="" className="nsm:pb-6 nsm:text-center nsm:text-xs nsm:opacity-75">
+        <div data-copyright="" className="nsm:pb-6 nsm:text-center nsm:text-xs">
           {copyright}
         </div>
       ) : null}
