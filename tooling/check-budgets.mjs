@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Size budget (spec §8): the JavaScript a page loads from /_next/static and its theme stylesheet, gzipped, against a
 // limit. Runs against a started production server:
-//   node tooling/check-budgets.mjs [url ...]   (default: / and /products/white-cotton-shirt on :3123)
+//   node tooling/check-budgets.mjs [url ...]   (default: /, /products/white-cotton-shirt and /cart on :3123)
 import { gzipSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -34,8 +34,8 @@ export async function measure(html, fetcher, budgets = BUDGETS) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  // One or more pages; by default the home page and the demo product page.
-  const urls = process.argv.length > 2 ? process.argv.slice(2) : ['http://localhost:3123/', 'http://localhost:3123/products/white-cotton-shirt']
+  // One or more pages; by default the home page, the demo product page and the cart.
+  const urls = process.argv.length > 2 ? process.argv.slice(2) : ['http://localhost:3123/', 'http://localhost:3123/products/white-cotton-shirt', 'http://localhost:3123/cart']
   let ok = true
   for (const url of urls) {
     const base = new URL(url)

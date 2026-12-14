@@ -132,6 +132,9 @@ test.describe('product page on a phone', () => {
 
   test('the sticky bar never covers the end of the page', async ({ page }) => {
     await page.goto(SHIRT)
+    // Right after load the streamed page can still sit hidden (React shows Suspense content in batches), with zero size.
+    await expect(page.locator('[data-nsm-sticky-buy]')).toBeVisible()
+    await expect(page.locator('footer')).toBeVisible()
     // Until the page has really reached its end: right after load, a scroll can be undone by late layout.
     await expect
       .poll(() =>
