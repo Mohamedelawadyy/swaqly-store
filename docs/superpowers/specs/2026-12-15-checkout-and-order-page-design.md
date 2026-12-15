@@ -179,9 +179,10 @@
 ## 9. للباك إند
 1. `alternate_phone` و`national_address` و`country` وحقول `address_format` (زي `postal_code`): بيتبعتوا فين في `POST /storefront/orders`؟ مش موجودين في `PlaceOrderRequest`.
 2. `address_mode` لما ما يبقاش `structured`: العنوان النص الواحد بيتبعت في أنهي حقل؟ (لحد الرد، الصفحة بترسم الأجزاء: §7.)
-3. `custom_fields`: الـ schema بيقول `string[]`، والدوكس بيقول object بالمفتاح. أنهي الصح؟
-4. `checkout_form` مش موجود في الـ OpenAPI. ياريت يتضاف بالقيم الممكنة لكل حقل.
-5. `order_protection.turnstile` و`bot_check` و`min_fill_seconds`: لو اتشغّلوا، الصفحة لازم تبعت إيه؟
+3. `checkout_form` مش موجود في الـ OpenAPI. ياريت يتضاف بالقيم الممكنة لكل حقل.
+4. `order_protection.turnstile` و`bot_check` و`min_fill_seconds`: لو اتشغّلوا، الصفحة لازم تبعت إيه؟
+
+(سؤال `custom_fields` اتجاوب: `CustomFieldValues` في `curated.ts` بيقول object بالمفتاح، وده اللي بيتبعت.)
 
 ## 10. متساب للمنفّذ
 تقسيم الـ components والـ hooks، وأسماء الكلاسات (بـ `plt-`)، وشكل الـ skeleton، ومكان ملفات الـ copy، وأسماء مفاتيح التخزين طالما بتبدأ بـ `souqly:` وفيها الـ host.

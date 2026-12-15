@@ -61,3 +61,34 @@ export function isQuoteLive(value: unknown): value is QuoteLive {
     typeof q.shipping_amount === 'number'
   )
 }
+
+/**
+ * store.checkout_form, sent by GET /storefront/store (15 Dec 2026) but not in curated.ts: what the checkout asks for.
+ * Only the members the checkout reads are typed; label_text is in the request's language.
+ */
+export interface CheckoutFormLive {
+  address_mode: 'structured' | (string & {})
+  shipping_mode: 'flat' | 'zones' | (string & {})
+  fields: {
+    key: string
+    kind: 'built_in' | 'custom'
+    effective_visibility: 'required' | 'optional' | 'hidden'
+    applies_to: 'always' | 'shipping'
+    position: number
+    label_text: string
+  }[]
+  address_parts: {
+    key: 'city' | 'area' | 'street' | 'building' | 'notes'
+    requirement: 'required' | 'optional' | 'hidden'
+    label_text: string
+  }[]
+}
+
+/** The store's checkout form, or null when the store sends none we can read (the checkout then asks the basics). */
+export function readCheckoutForm(store: unknown): CheckoutFormLive | null {
+  if (typeof store !== 'object' || store === null) return null
+  const form = (store as { checkout_form?: unknown }).checkout_form
+  if (typeof form !== 'object' || form === null) return null
+  const f = form as Partial<CheckoutFormLive>
+  return Array.isArray(f.fields) && Array.isArray(f.address_parts) ? (form as CheckoutFormLive) : null
+}
