@@ -9,7 +9,7 @@ type Settings = { image?: MediaRef | null; height?: 'small' | 'medium' | 'large'
 
 const minHeight = { small: 'nsm:md:min-h-80', medium: 'nsm:md:min-h-[26rem]', large: 'nsm:md:min-h-[32rem]' }
 
-export function HeroV1({ section, data, media, locale }: SectionProps<Settings>) {
+export function HeroV1({ section, data, media, locale, entity }: SectionProps<Settings>) {
   const image = section.settings.image ? media[section.settings.image.mediaId] : undefined
   const imageUrl = image && image.url ? image.url : null
   const height = minHeight[section.settings.height ?? 'large'] ?? minHeight.large
@@ -20,7 +20,8 @@ export function HeroV1({ section, data, media, locale }: SectionProps<Settings>)
   const content = blocks.map((block) => {
     const s = block.settings as Record<string, any>
     if (block.type === 'heading') {
-      return <HeadingBlock key={block.id} text={s.text} locale={locale} level={block.id === firstHeading ? 1 : 2} />
+      // A page about something (a category) has its own h1 above: the hero's first heading is then an h2.
+      return <HeadingBlock key={block.id} text={s.text} locale={locale} level={block.id === firstHeading ? (entity ? 'title' : 1) : 2} />
     }
     if (block.type === 'button') {
       return <ButtonBlock key={block.id} label={s.label} link={s.link} data={data} locale={locale} primary={block.id === firstButton} />
