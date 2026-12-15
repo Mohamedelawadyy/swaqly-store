@@ -4,3 +4,16 @@ export { type CallFailure, type CallResult } from './storefront-call'
 export { answerConfirmation, placeOrder, trackOrder, type ConfirmationAnswer } from './orders.api'
 export { requestOtp, verifyOtp } from './otp.api'
 export { fetchRegions } from './regions.api'
+export { normalizePhone } from './phone'
+export {
+  attemptKey,
+  clearDraft,
+  clearPhoneProof,
+  fingerprint,
+  forgetAttempt,
+  readDraft,
+  readPhoneProof,
+  rememberOrder,
+  saveDraft,
+  savePhoneProof,
+} from './checkout.store'

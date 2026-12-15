@@ -1,5 +1,6 @@
 import type { CartLine, CustomField, CustomFieldValues, PlaceOrderInput, ShippingRegions } from '@/core/contract/curated'
 import type { CheckoutFormLive } from '@/core/contract/live-extensions'
+import { normalizePhone } from '@/core/modules/checkout/phone'
 
 /*
  * The checkout form as data: which fields the store asks for (store.checkout_form + store.checkout_fields), the order
@@ -57,7 +58,7 @@ const AUTOCOMPLETE: Partial<Record<FieldId, string>> = {
 
 const PARTS: AddressPart[] = ['city', 'area', 'street', 'building', 'notes']
 
-export const normalizePhone = (raw: string): string => raw.replace(/[\s\-()]/g, '')
+export { normalizePhone }
 
 const builtIn = (id: FieldId, label: string, required: boolean, input: FormField['input'], section: FormField['section']): FormField => {
   const field: FormField = { id, label, required, input, section }
