@@ -9,8 +9,21 @@ import { apiUrl, fail, ok } from '../../mocks/http'
  * - ghost-shop.test → 404 store_not_found
  * - closed-shop.test → 503 store_unavailable
  * - down-shop.test → network error
+ * And holiday-shop.test: the demo store on holiday, not taking orders.
  * Listed first in mocks/handlers.ts, so they answer before any other module.
  */
+const onHoliday = {
+  ...store,
+  holiday: {
+    ...store.holiday,
+    active: true,
+    stop_orders: true,
+    until: '2026-12-31',
+    message: { ar: 'راجعين بعد رأس السنة', en: 'Back after New Year' },
+    message_text: 'راجعين بعد رأس السنة',
+  },
+}
+
 export const storeHandlers: HttpHandler[] = [
   http.get(apiUrl('/*'), ({ request }) => {
     const slug = request.headers.get('X-Store')
@@ -19,6 +32,6 @@ export const storeHandlers: HttpHandler[] = [
     if (slug === 'down-shop.test') return HttpResponse.error()
     return undefined
   }),
-  http.get(apiUrl('/store'), () => ok(store)),
+  http.get(apiUrl('/store'), ({ request }) => ok(request.headers.get('X-Store') === 'holiday-shop.test' ? onHoliday : store)),
   http.get(apiUrl('/theme'), () => ok(theme)),
 ]

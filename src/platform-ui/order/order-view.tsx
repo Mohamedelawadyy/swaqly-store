@@ -52,8 +52,9 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
 
   useEffect(() => {
     const controller = new AbortController()
+    // The tracking link without ?placed=1: opened later, it should track, not thank again.
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- the page's own address is only known in the browser */
-    setLink(location.href)
+    setLink(`${location.origin}${location.pathname}`)
     void load(controller.signal)
     return () => controller.abort()
   }, [load])
@@ -66,7 +67,7 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(link || location.href)
+      await navigator.clipboard.writeText(link || `${location.origin}${location.pathname}`)
       setCopyState('copied')
     } catch {
       setCopyState('failed')

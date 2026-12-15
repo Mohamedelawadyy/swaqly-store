@@ -34,8 +34,11 @@ export async function measure(html, fetcher, budgets = BUDGETS) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  // One or more pages; by default the home page, the demo product page and the cart.
-  const urls = process.argv.length > 2 ? process.argv.slice(2) : ['http://localhost:3123/', 'http://localhost:3123/products/white-cotton-shirt', 'http://localhost:3123/cart']
+  // One or more pages; by default the home page, the demo product page, the cart, the checkout and the order page.
+  const urls =
+    process.argv.length > 2
+      ? process.argv.slice(2)
+      : ['/', '/products/white-cotton-shirt', '/cart', '/checkout', '/orders/track/demo-token'].map((p) => `http://localhost:3123${p}`)
   let ok = true
   for (const url of urls) {
     const base = new URL(url)

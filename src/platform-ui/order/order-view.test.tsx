@@ -58,6 +58,16 @@ describe('OrderView', () => {
     expect(await screen.findByText(copy.copied)).toBeInTheDocument()
   })
 
+  it('the copied link leaves out ?placed, so it reads as tracking later', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    history.pushState(null, '', '/orders/track/demo-token?placed=1')
+    renderOrder({ placed: true })
+    fireEvent.click(await screen.findByRole('button', { name: copy.copyLink }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${location.origin}/orders/track/demo-token`))
+    history.pushState(null, '', '/')
+  })
+
   it('draws the steps as a list with the current one marked', async () => {
     renderOrder()
     const steps = await screen.findByRole('list', { name: copy.stepsLabel })

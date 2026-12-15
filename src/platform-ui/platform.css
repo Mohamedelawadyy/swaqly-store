@@ -953,6 +953,31 @@
 .plt-order-steps__ended {
   justify-self: center;
 }
+/* Phones: five steps with their dates do not fit across, so they stack, each with its time beside it. */
+@media (width < 40rem) {
+  .plt-order-steps {
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+    text-align: start;
+    font-size: 0.9375rem;
+  }
+  .plt-order-steps__item {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    justify-items: start;
+    column-gap: 0.75rem;
+  }
+  .plt-order-steps__item + .plt-order-steps__item::before {
+    top: -0.875rem;
+    inset-inline-start: calc(0.75rem - 1.5px);
+    inset-inline-end: auto;
+    width: 3px;
+    height: 0.875rem;
+  }
+  .plt-order-steps__ended {
+    justify-self: start;
+  }
+}
 
 /* Loading: grey blocks the size of what comes, so nothing jumps when the order arrives. */
 .plt-skel {
