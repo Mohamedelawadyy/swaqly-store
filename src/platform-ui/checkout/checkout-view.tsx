@@ -2,15 +2,43 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine } from '@/core/contract'
-import type { CustomField, ShippingRegions } from '@/core/contract/curated'
+import type { CustomField, PhoneProof, PlaceOrderInput, ShippingRegions } from '@/core/contract/curated'
 import type { CheckoutFormLive } from '@/core/contract/live-extensions'
-import { clearCoupon, lineKey, readCart, readCoupon, saveCoupon, setLineQuantity, subscribeCart } from '@/core/modules/cart'
-import { fetchQuote, fetchRegions, priceCart, readDraft, saveDraft, type PricedCart } from '@/core/modules/checkout'
+import {
+  clearCoupon,
+  lineKey,
+  readCart,
+  readCoupon,
+  removeLines,
+  saveCoupon,
+  setLineQuantity,
+  subscribeCart,
+} from '@/core/modules/cart'
+import {
+  attemptKey,
+  clearDraft,
+  clearPhoneProof,
+  fetchQuote,
+  fetchRegions,
+  fingerprint,
+  forgetAttempt,
+  normalizePhone,
+  placeOrder,
+  priceCart,
+  readDraft,
+  readPhoneProof,
+  rememberOrder,
+  saveDraft,
+  savePhoneProof,
+  type PricedCart,
+} from '@/core/modules/checkout'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
 import type { CheckoutCopy } from './copy'
-import { Field } from './field'
-import { buildForm, type FieldId, type FormField, type FormValues } from './form-model'
+import { dialCode, Field, fieldDomId } from './field'
+import { buildForm, missingRequired, toOrderBody, type FieldId, type FormField, type FormValues } from './form-model'
+import { OtpDialog } from './otp-dialog'
+import { nextStep } from './submit'
 import { Summary } from './summary'
 
 /*
@@ -31,7 +59,20 @@ export type CheckoutShop = {
   checkoutFields: CustomField[]
 }
 
-type Props = { apiUrl: string; store: string; locale: Locale; deviceId: string | null; copy: CheckoutCopy; shop: CheckoutShop }
+type Props = {
+  apiUrl: string
+  store: string
+  locale: Locale
+  deviceId: string | null
+  copy: CheckoutCopy
+  shop: CheckoutShop
+  /** Where to go once the order is placed; replaces this page in the history. Tests pass their own. */
+  navigate?: (url: string) => void
+}
+
+type Alert = { text: string; whatsapp: boolean }
+
+const goTo = (url: string) => location.replace(url)
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
@@ -42,7 +83,7 @@ const SECTIONS: { key: FormField['section']; title: keyof CheckoutCopy }[] = [
   { key: 'extra', title: 'extra' },
 ]
 
-export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop }: Props) {
+export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navigate = goTo }: Props) {
   const [lines, setLines] = useState<CartLine[] | null>(null)
   const [priced, setPriced] = useState<PricedCart | null>(null)
   const [busy, setBusy] = useState(false)
@@ -54,7 +95,15 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop }: Pr
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
+  const [placing, setPlacing] = useState(false)
+  const [alert, setAlert] = useState<Alert | null>(null)
+  const [verifyPhone, setVerifyPhone] = useState<string | null>(null)
 
+  /** Set at once on submit (state lags a render): a second click while an order is on its way does nothing. */
+  const inFlight = useRef(false)
+  const pending = useRef<PlaceOrderInput | null>(null)
+  const trap = useRef<HTMLInputElement>(null)
+  const alertRef = useRef<HTMLDivElement>(null)
   const requestId = useRef(0)
   const ownWrite = useRef(false)
   const region = useRef<string | null>(null)
@@ -197,6 +246,144 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop }: Pr
     if (lines?.length) void price(readCart(window, host()), null)
   }
 
+  // A message from placing the order takes the focus, so it is read out.
+  useEffect(() => {
+    if (alert) alertRef.current?.focus()
+  }, [alert])
+
+  const release = () => {
+    inFlight.current = false
+    setPlacing(false)
+  }
+
+  const holidayText = () => {
+    const until = shop.holiday.until
+      ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(shop.holiday.until))
+      : null
+    return until ? fill(copy.holiday, { until }) : copy.messages.holiday
+  }
+
+  const placed = (order: { number: number; tracking_token: string; placed_at: string }) => {
+    if (draftTimer.current) clearTimeout(draftTimer.current)
+    const host = location.host
+    own(() => {
+      removeLines(
+        window,
+        host,
+        readCart(window, host).map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })),
+      )
+      clearCoupon(window, host)
+    })
+    clearDraft(window, host)
+    forgetAttempt(window, host)
+    rememberOrder(window, host, { number: order.number, tracking_token: order.tracking_token, placed_at: order.placed_at })
+    navigate(`${localizedHref(locale, `/orders/track/${encodeURIComponent(order.tracking_token)}`)}?placed=1`)
+  }
+
+  /** One attempt: the saved proof for this number if any, the attempt's key, the request, then what the answer says. */
+  const send = async (body: PlaceOrderInput, keyRenewed = false): Promise<void> => {
+    inFlight.current = true
+    setPlacing(true)
+    setAlert(null)
+    const host = location.host
+    const phone = body.customer?.phone ?? ''
+    const proof = readPhoneProof(window, host, phone)
+    const full: PlaceOrderInput = proof ? { ...body, phone_verification_token: proof } : body
+    const key = attemptKey(window, host, fingerprint(full))
+    const step = nextStep(await placeOrder(ctx, full, key), phone)
+
+    switch (step.kind) {
+      case 'done':
+        placed(step.order)
+        return // stays busy: the page is leaving
+      case 'verify':
+        pending.current = body
+        setVerifyPhone(step.phone)
+        return // stays busy while the code screen is open
+      case 'proof_expired':
+        clearPhoneProof(window, host)
+        pending.current = body
+        setVerifyPhone(phone)
+        return
+      case 'new_key':
+        forgetAttempt(window, host)
+        if (!keyRenewed) return send(body, true)
+        setAlert({ text: copy.messages.generic, whatsapp: false })
+        break
+      case 'fields': {
+        setErrors(step.byField)
+        const first = fields.find((f) => step.byField[f.id])
+        if (step.general.length || !first) setAlert({ text: step.general.join(' ') || copy.messages.generic, whatsapp: false })
+        else document.getElementById(fieldDomId(first.id))?.focus()
+        break
+      }
+      case 'reprice':
+        setAlert({ text: copy.repriced, whatsapp: false })
+        void price(readCart(window, host), appliedCoupon)
+        break
+      case 'coupon':
+        own(() => clearCoupon(window, host))
+        setAppliedCoupon(null)
+        setCouponInput('')
+        setCouponError(step.message || null)
+        setAlert({ text: step.message || copy.repriced, whatsapp: false })
+        void price(readCart(window, host), null)
+        break
+      case 'retry':
+        setAlert({ text: copy.messages.network, whatsapp: false })
+        break
+      case 'stop': {
+        const text = step.message === 'holiday' ? holidayText() : step.serverMessage || copy.messages[step.message]
+        if (step.message === 'regionInvalid' || step.message === 'regionNotServed') {
+          setErrors((before) => ({ ...before, region: copy.messages[step.message] }))
+        }
+        setAlert({ text, whatsapp: step.message === 'notAccepted' && !!shop.whatsapp })
+        break
+      }
+    }
+    release()
+  }
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    if (inFlight.current) return
+    if (trap.current?.value) {
+      // A robot filled the hidden field: look busy, send nothing.
+      inFlight.current = true
+      setPlacing(true)
+      return
+    }
+    const missing = missingRequired(fields, values)
+    if (missing.length) {
+      setErrors(Object.fromEntries(missing.map((id) => [id, copy.requiredField])))
+      document.getElementById(fieldDomId(missing[0]!))?.focus()
+      return
+    }
+    const body = toOrderBody({ fields, values, items: readCart(window, location.host), coupon: appliedCoupon })
+    void send(body)
+  }
+
+  const verified = (proof: PhoneProof) => {
+    const typed = typeof values.phone === 'string' ? normalizePhone(values.phone) : ''
+    savePhoneProof(window, location.host, { phone: proof.phone, typed, token: proof.verification_token, expires_at: proof.expires_at })
+    setVerifyPhone(null)
+    const body = pending.current
+    pending.current = null
+    if (body) void send(body)
+    else release()
+  }
+
+  const closeCode = () => {
+    setVerifyPhone(null)
+    pending.current = null
+    release()
+  }
+
+  const changePhone = () => {
+    closeCode()
+    setTimeout(() => document.getElementById(fieldDomId('phone'))?.focus(), 0)
+  }
+
   const money = (minor: number) => formatMoney(minor, quote?.currency ?? 'EGP', locale)
 
   if (closed) {
@@ -274,7 +461,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop }: Pr
       </nav>
 
       <div className="plt-cart__layout plt-checkout__layout">
-        <form id="plt-checkout-form" className="plt-checkout__form" noValidate onSubmit={(e) => e.preventDefault()}>
+        <form id="plt-checkout-form" className="plt-checkout__form" noValidate onSubmit={submit}>
           {sections.map((section, index) => {
             const number = index + 1
             return (
@@ -303,7 +490,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop }: Pr
                     <div className="plt-hp" aria-hidden="true">
                       <label>
                         Website
-                        <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                        <input ref={trap} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
                       </label>
                     </div>
                   ) : null}
@@ -365,11 +552,36 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop }: Pr
               </a>
             </div>
           ) : null}
-          <button type="submit" form="plt-checkout-form" className="plt-button plt-button--wide" disabled={!canPlace}>
-            {copy.placeOrder}
+          {alert ? (
+            <div ref={alertRef} role="alert" tabIndex={-1} className="plt-alert plt-checkout__alert">
+              <p>{alert.text}</p>
+              {alert.whatsapp && shop.whatsapp ? (
+                <a href={`https://wa.me/${shop.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
+                  {copy.whatsapp}
+                </a>
+              ) : null}
+            </div>
+          ) : null}
+          <button
+            type="submit"
+            form="plt-checkout-form"
+            className="plt-button plt-button--wide"
+            disabled={!canPlace || placing}
+            aria-busy={placing || undefined}
+          >
+            {placing ? copy.placing : copy.placeOrder}
           </button>
         </Summary>
       </div>
+      <OtpDialog
+        phone={verifyPhone}
+        dial={dialCode(shop.country)}
+        ctx={ctx}
+        copy={copy}
+        onVerified={verified}
+        onChangePhone={changePhone}
+        onClose={closeCode}
+      />
     </div>
   )
 }

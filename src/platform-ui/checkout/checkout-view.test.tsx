@@ -2,10 +2,11 @@ import { fireEvent, render as draw, screen, waitFor, within } from '@testing-lib
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { CustomField } from '@/core/contract/curated'
 import { readCheckoutForm } from '@/core/contract/live-extensions'
-import { cartKey } from '@/core/modules/cart'
+import { cartKey, readCart } from '@/core/modules/cart'
 import { checkoutHandlers } from '@/core/modules/checkout/checkout.mocks'
 import { formatMoney } from '@/core/shared/money'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
+import orderFixture from '@/core/test/fixtures/order.demo.json'
 import quoteFixture from '@/core/test/fixtures/quote.demo.json'
 import storeFixture from '@/core/test/fixtures/store.demo.json'
 import { CheckoutView, type CheckoutShop } from './checkout-view'
@@ -56,9 +57,18 @@ function answerQuotes(answer: (body: { shipping_address?: { region: string } }) 
   )
 }
 
+let navigated: string[] = []
 function renderCheckout(shop: Partial<CheckoutShop> = {}) {
   return draw(
-    <CheckoutView apiUrl={API} store="demo" locale="ar" deviceId="device-1" copy={copy} shop={{ ...baseShop, ...shop }} />,
+    <CheckoutView
+      apiUrl={API}
+      store="demo"
+      locale="ar"
+      deviceId="device-1"
+      copy={copy}
+      shop={{ ...baseShop, ...shop }}
+      navigate={(url) => navigated.push(url)}
+    />,
   )
 }
 
@@ -69,6 +79,7 @@ beforeEach(() => {
   localStorage.clear()
   sessionStorage.clear()
   quoteBodies = []
+  navigated = []
   server.use(...checkoutHandlers)
 })
 
@@ -211,5 +222,175 @@ describe('CheckoutView', () => {
     expect(trap).not.toBeNull()
     expect(trap!.tabIndex).toBe(-1)
     expect(screen.queryByRole('textbox', { name: /website/i })).toBeNull()
+  })
+})
+
+describe('placing the order', () => {
+  const ORDERS = `${API}/storefront/orders`
+  type Sent = { key: string | null; body: Record<string, unknown> }
+  let sent: Sent[] = []
+
+  /** Records every order request; answers from the script, then like the dev mocks. */
+  function answerOrders(...script: Array<(body: Record<string, unknown>) => Response | Promise<Response>>) {
+    server.use(
+      http.post(ORDERS, async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>
+        sent.push({ key: request.headers.get('idempotency-key'), body })
+        const next = script[sent.length - 1]
+        if (next) return next(body)
+        const phone = (body.customer as { phone?: string } | undefined)?.phone
+        if (phone === '01000000009' && !body.phone_verification_token) {
+          return HttpResponse.json(
+            { success: false, message: 'verify', data: null, errors: { phone: ['01000000009'] }, code: 'phone_verification_required' },
+            { status: 422 },
+          )
+        }
+        return envelope(orderFixture, 201)
+      }),
+    )
+  }
+
+  async function ready(phone = '01001234567') {
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: phone } })
+    fireEvent.change(screen.getByLabelText(/المدينة/), { target: { value: 'القاهرة' } })
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع التحرير' } })
+  }
+
+  beforeEach(() => {
+    sent = []
+  })
+
+  it('a missing field: the error under it, focus on it, and no request', async () => {
+    answerOrders()
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    fireEvent.click(confirm())
+    const name = screen.getByLabelText(/الاسم بالكامل/)
+    await waitFor(() => expect(name).toHaveFocus())
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(document.getElementById(name.getAttribute('aria-describedby')!)).toHaveTextContent(copy.requiredField)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('submits once while a request is in flight', async () => {
+    let release!: () => void
+    const held = new Promise<void>((r) => (release = r))
+    answerOrders(async () => {
+      await held
+      return envelope(orderFixture, 201)
+    })
+    await ready()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(screen.getByRole('button', { name: copy.placing })).toBeDisabled())
+    fireEvent.click(screen.getByRole('button', { name: copy.placing }))
+    fireEvent.submit(document.getElementById('plt-checkout-form')!)
+    release()
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(sent).toHaveLength(1)
+  })
+
+  it('retries a network failure with the same key', async () => {
+    answerOrders(() => HttpResponse.error())
+    await ready()
+    fireEvent.click(confirm())
+    expect(await screen.findByText(copy.messages.network)).toBeInTheDocument()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(sent).toHaveLength(2)
+    expect(sent[0]!.key).toBeTruthy()
+    expect(sent[1]!.key).toBe(sent[0]!.key)
+  })
+
+  it('a changed field after a failure is a new attempt with a new key', async () => {
+    answerOrders(() => HttpResponse.error())
+    await ready()
+    fireEvent.click(confirm())
+    await screen.findByText(copy.messages.network)
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع قصر النيل' } })
+    fireEvent.click(confirm())
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[1]!.key).not.toBe(sent[0]!.key)
+  })
+
+  it('success clears the cart, coupon, draft and attempt, remembers the order and opens it', async () => {
+    answerOrders()
+    localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
+    await ready()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(navigated).toEqual(['/orders/track/demo-token?placed=1']))
+    expect(sent[0]!.body).toMatchObject({ customer: { name: 'منى', phone: '01001234567' }, payment_method: 'cod' })
+    expect(sent[0]!.body).not.toHaveProperty('website')
+    expect(readCart(window, location.host)).toEqual([])
+    expect(localStorage.getItem(`souqly:coupon:${location.host}`)).toBeNull()
+    expect(sessionStorage.getItem(`souqly:checkout-draft:${location.host}`)).toBeNull()
+    expect(sessionStorage.getItem(`souqly:checkout-attempt:${location.host}`)).toBeNull()
+    expect(JSON.parse(localStorage.getItem(`souqly:orders:${location.host}`)!)).toEqual([
+      { number: 10482, tracking_token: 'demo-token', placed_at: orderFixture.placed_at },
+    ])
+  })
+
+  it('asks for the phone code, then sends the same attempt with the proof', async () => {
+    let codesAsked = 0
+    server.use(
+      http.post(`${API}/storefront/otp/request`, () => {
+        codesAsked++
+        return envelope({ expires_in: 300, resend_in: 60 })
+      }),
+    )
+    answerOrders()
+    await ready('01000000009')
+    fireEvent.click(confirm())
+
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(codesAsked).toBe(1))
+    const code = within(dialog).getByLabelText(copy.otpLabel)
+    expect(code).toHaveAttribute('autocomplete', 'one-time-code')
+    expect(code).toHaveAttribute('inputmode', 'numeric')
+
+    fireEvent.change(code, { target: { value: '000000' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: copy.otpSubmit }))
+    expect(await within(dialog).findByText('الكود غلط، فاضل 2 محاولات')).toBeInTheDocument()
+
+    fireEvent.change(code, { target: { value: '123456' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: copy.otpSubmit }))
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(sent).toHaveLength(2)
+    expect(sent[1]!.key).toBe(sent[0]!.key)
+    expect(sent[1]!.body.phone_verification_token).toBe('proof-+201000000009')
+    expect(JSON.parse(localStorage.getItem(`souqly:phone-proof:${location.host}`)!)).toMatchObject({
+      token: 'proof-+201000000009',
+      typed: '01000000009',
+    })
+  })
+
+  it('402: the store is not taking orders, said without plans, and the cart stays', async () => {
+    answerOrders(() =>
+      HttpResponse.json({ success: false, message: 'Upgrade your plan', data: null, errors: null, code: 'order_limit_reached' }, { status: 402 }),
+    )
+    await ready()
+    fireEvent.click(confirm())
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(copy.messages.closedLimit)
+    expect(alert).not.toHaveTextContent(/plan/i)
+    await waitFor(() => expect(alert).toHaveFocus())
+    expect(localStorage.getItem(cartKey(location.host))).not.toBeNull()
+    expect(navigated).toHaveLength(0)
+  })
+
+  it('a filled honeypot sends nothing and looks busy', async () => {
+    answerOrders()
+    const view = await ready().then(() => document.querySelector<HTMLInputElement>('input[name="website"]')!)
+    fireEvent.change(view, { target: { value: 'http://spam.example' } })
+    fireEvent.click(confirm())
+    expect(await screen.findByRole('button', { name: copy.placing })).toBeDisabled()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(sent).toHaveLength(0)
   })
 })

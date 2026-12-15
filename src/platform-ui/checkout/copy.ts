@@ -1,5 +1,6 @@
 import type { Locale } from '@/core/shared/i18n'
 import type { FallbackLabels } from './form-model'
+import type { MessageId } from './submit'
 
 /** The checkout page's words. Templates: {amount} money, {min}/{max} numbers, {until} a date, {store} the store. */
 export interface CheckoutCopy {
@@ -53,6 +54,26 @@ export interface CheckoutCopy {
   retry: string
   totalUpdated: string
   fallback: FallbackLabels
+  placing: string
+  requiredField: string
+  repriced: string
+  whatsapp: string
+  messages: Record<MessageId, string>
+  otpTitle: string
+  otpSent: string
+  otpLabel: string
+  otpSubmit: string
+  otpChecking: string
+  otpResend: string
+  otpResendIn: string
+  otpChangePhone: string
+  otpInvalid: string
+  otpExpired: string
+  otpNew: string
+  otpLimit: string
+  otpCantSend: string
+  otpBadCode: string
+  close: string
 }
 
 const ar: CheckoutCopy = {
@@ -117,6 +138,37 @@ const ar: CheckoutCopy = {
     'address.building': 'العمارة والدور والشقة',
     'address.notes': 'إرشادات للمندوب',
   },
+  placing: 'جاري التأكيد...',
+  requiredField: 'الخانة دي مطلوبة',
+  repriced: 'اتغيّر حاجة في سلتك، راجع الملخص',
+  whatsapp: 'كلّم المتجر على واتساب',
+  messages: {
+    closedLimit: 'المتجر مش بياخد طلبات دلوقتي، جرّب تاني بعدين',
+    holiday: 'المتجر في إجازة دلوقتي',
+    windingDown: 'المتجر مش بياخد طلبات جديدة دلوقتي',
+    notAccepted: 'تعذّر إتمام الطلب، تواصل مع المتجر',
+    tooMany: 'طلبات كتير، جرّب بعد شوية',
+    network: 'النت قطع. اضغط تأكيد تاني، مش هيتكرر',
+    generic: 'حصلت مشكلة ومعرفناش نأكد الطلب. جرّب تاني',
+    regionInvalid: 'اختار محافظة من القايمة',
+    regionNotServed: 'المتجر مش بيوصّل للمحافظة دي لسه',
+    codNotInZone: 'الدفع عند الاستلام مش متاح للمحافظة دي',
+  },
+  otpTitle: 'أكّد رقمك',
+  otpSent: 'بعتنا كود لـ {phone}',
+  otpLabel: 'الكود',
+  otpSubmit: 'تأكيد وإرسال الطلب',
+  otpChecking: 'بنتأكد...',
+  otpResend: 'إعادة الإرسال',
+  otpResendIn: 'إعادة الإرسال بعد {s} ثانية',
+  otpChangePhone: 'تغيير الرقم',
+  otpInvalid: 'الكود غلط، فاضل {n} محاولات',
+  otpExpired: 'الكود انتهى',
+  otpNew: 'ابعت كود جديد',
+  otpLimit: 'طلبت أكواد كتير، جرّب بعد ساعة',
+  otpCantSend: 'مش قادرين نبعت الكود دلوقتي، جرّب بعدين',
+  otpBadCode: 'اكتب الكود، من 4 لـ 8 أرقام',
+  close: 'اقفل',
 }
 
 const en: CheckoutCopy = {
@@ -181,6 +233,37 @@ const en: CheckoutCopy = {
     'address.building': 'Building, floor, flat',
     'address.notes': 'Directions for the courier',
   },
+  placing: 'Placing your order...',
+  requiredField: 'This field is required',
+  repriced: 'Something in your cart changed. Check the summary.',
+  whatsapp: 'Message the store on WhatsApp',
+  messages: {
+    closedLimit: "The store isn't taking orders right now. Try again later.",
+    holiday: 'The store is on holiday right now.',
+    windingDown: "The store isn't taking new orders right now.",
+    notAccepted: "We couldn't place this order. Please contact the store.",
+    tooMany: 'Too many attempts. Try again in a little while.',
+    network: "The connection dropped. Press place order again: it won't be placed twice.",
+    generic: "Something went wrong and the order wasn't placed. Try again.",
+    regionInvalid: 'Choose a governorate from the list.',
+    regionNotServed: "The store doesn't deliver to this governorate yet.",
+    codNotInZone: "Cash on delivery isn't available in this governorate.",
+  },
+  otpTitle: 'Confirm your number',
+  otpSent: 'We sent a code to {phone}',
+  otpLabel: 'Code',
+  otpSubmit: 'Confirm and place order',
+  otpChecking: 'Checking...',
+  otpResend: 'Resend code',
+  otpResendIn: 'Resend in {s} s',
+  otpChangePhone: 'Change number',
+  otpInvalid: 'Wrong code, {n} tries left',
+  otpExpired: 'The code expired',
+  otpNew: 'Send a new code',
+  otpLimit: 'Too many codes requested. Try again in an hour.',
+  otpCantSend: "We can't send the code right now. Try later.",
+  otpBadCode: 'Type the code: 4 to 8 digits',
+  close: 'Close',
 }
 
 export const checkoutCopy = (locale: Locale): CheckoutCopy => (locale === 'ar' ? ar : en)
