@@ -1,10 +1,12 @@
-import { localizedHref, pickText, type CatalogListing, type Category, type Locale } from '@/core'
+import { localizedHref, pickText, toProductsParams, type CatalogListing, type Category, type Locale, type TemplateProps } from '@/core'
 import type { ReactNode } from 'react'
 import { Button } from '../ui/button'
 import { ProductCard } from '../ui/product-card'
 import { catalogCopy } from './copy'
 import { FilterForm, SortForm } from './filter-form'
+import { FilterPanel } from './filter-panel'
 import { chosenCount, listHref } from './href'
+import { ShowMore } from './show-more'
 
 export interface ListingProps {
   listing: CatalogListing
@@ -18,14 +20,16 @@ export interface ListingProps {
   categories: Category[]
   /** "Category is empty" or "store is empty" for an unfiltered empty list. */
   emptyText: string
-  /** The grid and pager: the "show more" island in the app, the plain server list without it. */
-  renderList?: (list: { items: ReactNode; label: string }) => ReactNode
+  /** The category's slug for the API's next pages (null on search). */
+  categorySlug: string | null
+  /** Given: "show more" loads in place (the island); without it, a plain link to the next page. */
+  browser?: TemplateProps['browser']
 }
 
 const FILTERS_ID = 'nsm-catalog-filters'
 
 /** Filters, sort, chosen chips, the grid and the pager, with every empty and error state (spec §8). */
-export function Listing({ listing, base, locale, reviews, searching, categories, emptyText, renderList }: ListingProps) {
+export function Listing({ listing, base, locale, reviews, searching, categories, emptyText, categorySlug, browser }: ListingProps) {
   const t = catalogCopy[locale]
   const { query, products, meta, filters } = listing
   const narrowed = Boolean(query.q) || chosenCount(query) > 0
@@ -50,7 +54,7 @@ export function Listing({ listing, base, locale, reviews, searching, categories,
         <Button href={listHref(base, query)}>{t.firstPage}</Button>
       </State>
     )
-  } else if (products.length === 0 && (narrowed || query.rating)) {
+  } else if (products.length === 0 && narrowed) {
     body = (
       <State title={query.q ? t.noResultsFor(query.q) : t.noResults} hint={t.noResultsHint}>
         <Button href={listHref(base, query, { fields: {}, rating: null })}>{t.clearFilters}</Button>
@@ -64,15 +68,38 @@ export function Listing({ listing, base, locale, reviews, searching, categories,
       </State>
     )
   } else {
-    const list = renderList ? (
-      renderList({ items, label: t.products })
-    ) : (
-      <ProductList items={items} label={t.products} />
-    )
+    const seen = Math.min(meta.total, (query.page - 1) * meta.per_page + products.length)
     body = (
       <>
-        {list}
-        {renderList ? null : <Pager listing={listing} base={base} locale={locale} />}
+        {query.page > 1 ? (
+          <p className="nsm:mb-5 nsm:text-center">
+            <a href={listHref(base, query)} className="nsm:text-sm nsm:font-semibold nsm:text-primary nsm:underline-offset-4 nsm:hover:underline">
+              {t.earlier}
+            </a>
+          </p>
+        ) : null}
+        {browser ? (
+          <ShowMore
+            browser={browser}
+            locale={locale}
+            label={t.products}
+            params={toProductsParams({ ...query, page: query.page + 1 }, { category: categorySlug, filters })}
+            page={query.page}
+            lastPage={meta.last_page}
+            total={meta.total}
+            seen={seen}
+            knownIds={products.map((p) => p.id)}
+            moreHref={listHref(base, query, { page: query.page + 1 })}
+            labels={{ seen: t.seen('{n}', '{total}'), more: t.more, failed: t.moreFailed, retry: t.retry }}
+          >
+            {items}
+          </ShowMore>
+        ) : (
+          <>
+            <ProductList items={items} label={t.products} />
+            <Pager listing={listing} base={base} locale={locale} />
+          </>
+        )}
       </>
     )
   }
@@ -80,9 +107,11 @@ export function Listing({ listing, base, locale, reviews, searching, categories,
   return (
     <div className="nsm:grid nsm:gap-8 nsm:pb-14 nsm:nav:grid-cols-[15rem_1fr]">
       {hasFilters ? (
-        <aside className="nsm:nav:sticky nsm:nav:top-28 nsm:nav:self-start" data-catalog-panel="">
-          <h2 className="nsm:mb-3 nsm:text-lg nsm:font-bold">{t.filters}</h2>
-          <FilterForm id={FILTERS_ID} filters={filters!} query={query} reviews={reviews} showCounts={!(searching && query.q)} locale={locale} />
+        <aside className="nsm:nav:sticky nsm:nav:top-28 nsm:nav:self-start">
+          <FilterPanel buttonLabel={t.filterButton(chosenCount(query))} title={t.filters} closeLabel={t.close}>
+            <h2 className="nsm:mb-3 nsm:hidden nsm:text-lg nsm:font-bold nsm:nav:block">{t.filters}</h2>
+            <FilterForm id={FILTERS_ID} filters={filters!} query={query} reviews={reviews} showCounts={!(searching && query.q)} locale={locale} />
+          </FilterPanel>
         </aside>
       ) : null}
       <div className={hasFilters ? '' : 'nsm:nav:col-span-2'}>
@@ -111,18 +140,13 @@ export function ProductList({ items, label, children }: { items: ReactNode; labe
   )
 }
 
-/** «Seen n of total», «show more» as a link to the next page, and back to page 1 for a later page opened directly. */
+/** Without the island: «seen n of total» and «show more» as a plain link to the next page. */
 export function Pager({ listing, base, locale }: { listing: CatalogListing; base: string; locale: Locale }) {
   const t = catalogCopy[locale]
   const { query, products, meta } = listing
   const seen = Math.min(meta.total, (query.page - 1) * meta.per_page + products.length)
   return (
     <div className="nsm:mt-10 nsm:flex nsm:flex-col nsm:items-center nsm:gap-3">
-      {query.page > 1 ? (
-        <a href={listHref(base, query)} className="nsm:text-sm nsm:font-semibold nsm:text-primary nsm:underline-offset-4 nsm:hover:underline">
-          {t.earlier}
-        </a>
-      ) : null}
       <p className="nsm:text-sm nsm:text-muted">{t.seen(seen, meta.total)}</p>
       {query.page < meta.last_page ? (
         <Button href={listHref(base, query, { page: query.page + 1 })} variant="outline" size="lg">

@@ -1,5 +1,6 @@
 import type { CatalogQuery, CatalogSort, Locale, StorefrontFilter } from '@/core'
 import { Button } from '../ui/button'
+import { AutoSubmit } from './auto-submit'
 import { catalogCopy } from './copy'
 
 /** The query's other parts as hidden inputs, so one form changes only its own part. */
@@ -83,6 +84,7 @@ export function FilterForm({
           </label>
         </fieldset>
       ) : null}
+      <AutoSubmit always={false} />
       <div data-catalog-apply="">
         <Button type="submit" className="nsm:w-full">
           {t.apply}
@@ -113,6 +115,7 @@ export function SortForm({ query, reviews, locale }: { query: CatalogQuery; revi
           ))}
         </select>
       </label>
+      <AutoSubmit always />
       <button type="submit" data-catalog-apply="" className="nsm:min-h-11 nsm:rounded-theme nsm:border nsm:border-line nsm:px-3 nsm:text-sm nsm:font-semibold">
         {t.sortButton}
       </button>

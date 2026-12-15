@@ -11,7 +11,7 @@ import { NotFoundTemplate } from './not-found'
  * lists every product. Merchant sections only if the manifest ever allows some on search (none today).
  */
 export function SearchTemplate(props: TemplateProps) {
-  const { render, store, locale, listing, categories = [] } = props
+  const { render, store, locale, listing, browser, categories = [] } = props
   if (!listing) return <NotFoundTemplate {...props} />
   const t = catalogCopy[locale]
   const { q } = listing.query
@@ -55,6 +55,8 @@ export function SearchTemplate(props: TemplateProps) {
           reviews={store.reviews?.enabled !== false}
           searching
           categories={categories}
+          categorySlug={null}
+          browser={browser}
           emptyText={t.emptyStore}
         />
       </Container>

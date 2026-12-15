@@ -17,7 +17,7 @@ export function allowedSections(type: StorefrontRender['type']): Set<string> {
  * listing. Without a category entity or a listing, the not-found page.
  */
 export function CategoryTemplate(props: TemplateProps) {
-  const { render, store, locale, listing, categories = [] } = props
+  const { render, store, locale, listing, browser, categories = [] } = props
   const entity = render.entity
   if (!entity || entity.type !== 'category' || !listing) return <NotFoundTemplate {...props} />
   const category = entity as unknown as Category
@@ -49,6 +49,8 @@ export function CategoryTemplate(props: TemplateProps) {
           reviews={store.reviews?.enabled !== false}
           searching={false}
           categories={categories}
+          categorySlug={category.slug}
+          browser={browser}
           emptyText={t.emptyCategory}
         />
       </Container>

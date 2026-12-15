@@ -25,7 +25,7 @@ export const catalogCopy: Record<
     remove: (label: string) => string
     clearAll: string
     showing: (n: number, total: number) => string
-    seen: (n: number, total: number) => string
+    seen: (n: number | string, total: number | string) => string
     products: string
     more: string
     earlier: string

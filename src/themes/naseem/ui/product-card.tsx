@@ -1,4 +1,6 @@
-import { discountPercent, localizedHref, type Locale, type StorefrontProduct } from '@/core'
+import type { Locale, StorefrontProduct } from '@/core'
+import { discountPercent } from '@/core/modules/catalog/catalog.rules'
+import { localizedHref } from '@/core/shared/i18n'
 import { Badge } from './badge'
 import { cn } from './cn'
 import { Media } from './media'
