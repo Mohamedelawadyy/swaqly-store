@@ -9,6 +9,7 @@ import type {
   StorefrontTheme,
   ThemeMediaEntry,
 } from '../contract'
+import type { CatalogListing } from '../modules/catalog/catalog.types'
 import type { Locale } from '../shared/i18n'
 import type { CssVars } from './css-vars'
 import type { PlatformTokens } from './platform-tokens'
@@ -33,6 +34,12 @@ export interface TemplateProps {
   render: StorefrontRender
   store: PublicStore
   locale: Locale
+  /** GET /storefront/categories, active ones (crumbs and sub-category chips). Given to every template. */
+  categories?: Category[]
+  /** The products list: category and search pages only (the app loads it from the URL). */
+  listing?: CatalogListing
+  /** For islands that call the API from the browser ("show more"): category and search pages only. */
+  browser?: { apiUrl: string; store: string; deviceId: string | null }
 }
 
 export interface LayoutProps {

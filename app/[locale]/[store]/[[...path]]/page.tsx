@@ -1,24 +1,28 @@
-import { isProductEntity, localizedHref, type ProductEntity, type StorefrontRender } from '@/core'
-import { headers } from 'next/headers'
+import { isProductEntity, localizedHref, type ProductEntity, type StorefrontRender, type TemplateProps } from '@/core'
+import { parseCatalogQuery, type CatalogQuery } from '@/core/modules/catalog'
+import { cookies, headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { localeParam } from '@/lib/locale-param'
 import { Suspense } from 'react'
-import { loadRender, loadStoreBundle } from '@/lib/data'
+import { env } from '@/env'
+import { loadListing, loadRender, loadStoreBundle } from '@/lib/data'
 import { decodeSegments } from '@/lib/path'
-import { pageMeta, productJsonLd } from '@/lib/seo'
+import { DEVICE_COOKIE } from '@/lib/request'
+import { catalogRobots, pageMeta, productJsonLd } from '@/lib/seo'
 import { loadTheme } from '@/themes/registry'
 
 type Params = Promise<{ locale: string; store: string; path?: string[] }>
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-export default function StorefrontPage({ params }: { params: Params }) {
+export default function StorefrontPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <Suspense fallback={null}>
-      <PageContent params={params} />
+      <PageContent params={params} searchParams={searchParams} />
     </Suspense>
   )
 }
 
-async function PageContent({ params }: { params: Params }) {
+async function PageContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { locale: raw, store: rawStore, path: segments } = await params
   const locale = localeParam(raw)
   const store = decodeURIComponent(rawStore)
@@ -37,13 +41,27 @@ async function PageContent({ params }: { params: Params }) {
   const Template = own ?? mod.templates.not_found
   if (!Template) return null
   const origin = await requestOrigin()
-  const meta = pageMeta(render, bundle.store.name, locale)
   const entity: StorefrontRender['entity'] | ProductEntity = render.entity
   const product = own && isProductEntity(entity) ? entity : null
+
+  // Only the catalogue reads the query and the device cookie, so every other page stays as it was.
+  let catalogue: Pick<TemplateProps, 'listing' | 'browser'> = {}
+  let query: CatalogQuery | null = null
+  if (own && render.http_status === 200 && (render.type === 'category' || render.type === 'search')) {
+    query = parseCatalogQuery(await searchParams, { reviews: bundle.store.reviews?.enabled !== false })
+    const category = render.type === 'category' && entity?.type === 'category' ? entity : null
+    const [listing, jar] = await Promise.all([loadListing(store, locale, { category, query }), cookies()])
+    catalogue = { listing, browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: jar.get(DEVICE_COOKIE)?.value ?? null } }
+  }
+  const meta = pageMeta(render, bundle.store.name, locale, query)
+  const robots = catalogRobots(render, query, origin, locale)
+  const missing = render.http_status === 404 || !own
   return (
     <>
-      {/* A 404, or a page this theme cannot draw yet (shown as not found): kept out of search engines. */}
-      {render.http_status === 404 || !own ? <meta name="robots" content="noindex" /> : null}
+      {/* A 404 or a page this theme cannot draw yet (shown as not found): kept out of search engines. A search or a
+          filtered list: kept out too, its links still followed. */}
+      {missing ? <meta name="robots" content="noindex" /> : robots.noindex ? <meta name="robots" content="noindex, follow" /> : null}
+      {!missing && robots.canonical ? <link rel="canonical" href={robots.canonical} /> : null}
       <title>{meta.title}</title>
       {meta.description ? <meta name="description" content={meta.description} /> : null}
       {product ? (
@@ -53,7 +71,7 @@ async function PageContent({ params }: { params: Params }) {
       <link rel="alternate" hrefLang="ar" href={origin + localizedHref('ar', path)} />
       <link rel="alternate" hrefLang="en" href={origin + localizedHref('en', path)} />
       <link rel="alternate" hrefLang="x-default" href={origin + localizedHref('ar', path)} />
-      <Template render={render} store={bundle.store} locale={locale} />
+      <Template render={render} store={bundle.store} locale={locale} categories={bundle.categories} {...catalogue} />
     </>
   )
 }

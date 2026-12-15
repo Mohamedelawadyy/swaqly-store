@@ -56,6 +56,15 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
               </label>
             </form>
           ) : null}
+          {section.settings.show_search !== false ? (
+            // Phones: the box above is desktop-only, so a link to the search page, which has its own box.
+            <a href={localizedHref(locale, '/search')} aria-label={t.search} className={cn(icon, 'nsm:md:hidden')}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </a>
+          ) : null}
           <a href={localizedHref(locale, '/account')} aria-label={t.account} className={icon}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />

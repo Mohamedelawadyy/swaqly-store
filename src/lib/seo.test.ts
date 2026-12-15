@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { parseCatalogQuery } from '@/core/modules/catalog'
 import type { ProductEntity, StorefrontRender } from '@/core'
 import fixture from '@/core/test/fixtures/render-product.demo.json'
-import { pageMeta, productJsonLd } from './seo'
+import { catalogRobots, pageMeta, productJsonLd } from './seo'
 
 const render = fixture as unknown as StorefrontRender
 const shirt = render.entity as unknown as ProductEntity
@@ -64,5 +65,36 @@ describe('pageMeta', () => {
 
   it('a page that is not a product is the store name', () => {
     expect(pageMeta({ ...render, type: 'index', entity: null }, 'Nile', 'ar')).toEqual({ title: 'Nile', description: null })
+  })
+})
+
+describe('catalogue pages', () => {
+  const men = { id: 'c1', slug: 'men', name: { ar: 'رجالي', en: 'Men' }, name_text: 'رجالي' }
+  const category = { ...render, type: 'category', path: '/categories/men', entity: { ...men, type: 'category' } } as unknown as StorefrontRender
+  const search = { ...render, type: 'search', path: '/search', entity: null } as unknown as StorefrontRender
+  const query = (params: Record<string, string | undefined>) => parseCatalogQuery(params, { reviews: true })
+
+  it('titles', () => {
+    expect(pageMeta(category, 'Nile', 'ar').title).toBe('رجالي | Nile')
+    expect(pageMeta(category, 'Nile', 'en').title).toBe('Men | Nile')
+    expect(pageMeta(search, 'Nile', 'ar', query({ q: 'قميص' })).title).toBe('نتايج البحث عن «قميص» | Nile')
+    expect(pageMeta(search, 'Nile', 'en', query({ q: 'shirt' })).title).toBe('Search results for “shirt” | Nile')
+    expect(pageMeta(search, 'Nile', 'ar', query({})).title).toBe('كل المنتجات | Nile')
+    expect(pageMeta(search, 'Nile', 'en').title).toBe('All products | Nile')
+  })
+
+  it('a clean category is indexed with its own canonical', () => {
+    expect(catalogRobots(category, query({}), 'https://shop.test', 'en')).toEqual({ noindex: false, canonical: 'https://shop.test/en/categories/men' })
+  })
+
+  it('a filtered, sorted or paged category points at the clean one and is not indexed', () => {
+    for (const params of [{ 'f.material': 'cotton' }, { sort: 'price_asc' }, { page: '2' }, { rating: '4' }]) {
+      expect(catalogRobots(category, query(params), 'https://shop.test', 'ar')).toEqual({ noindex: true, canonical: 'https://shop.test/categories/men' })
+    }
+  })
+
+  it('search is never indexed; other pages are left alone', () => {
+    expect(catalogRobots(search, query({}), 'https://shop.test', 'ar')).toEqual({ noindex: true, canonical: null })
+    expect(catalogRobots(render, null, 'https://shop.test', 'ar')).toEqual({ noindex: false, canonical: null })
   })
 })

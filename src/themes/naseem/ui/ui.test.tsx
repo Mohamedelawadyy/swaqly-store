@@ -30,6 +30,16 @@ describe('ProductCard', () => {
     expect(container.querySelector('s')).toBeNull()
   })
 
+  it('a sold-out product says so', () => {
+    render(<ProductCard product={{ ...plain, in_stock: false }} locale="ar" />)
+    expect(screen.getByText('نفدت الكمية')).toBeInTheDocument()
+  })
+
+  it('an in-stock product has no sold-out mark', () => {
+    render(<ProductCard product={plain} locale="en" />)
+    expect(screen.queryByText('Sold out')).toBeNull()
+  })
+
   it('no images: a placeholder, no <img>', () => {
     const { container } = render(<ProductCard product={{ ...shirt, images: [] }} locale="ar" />)
     expect(container.querySelector('img')).toBeNull()

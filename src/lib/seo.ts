@@ -1,4 +1,4 @@
-import { isProductEntity, type Locale, type ProductEntity, type StorefrontRender } from '@/core'
+import { isFiltered, isProductEntity, localizedHref, pickText, type CatalogQuery, type Locale, type ProductEntity, type StorefrontRender } from '@/core'
 
 const pounds = (minor: number) => (minor / 100).toFixed(2)
 
@@ -30,12 +30,48 @@ export function productJsonLd(product: ProductEntity, url: string): string {
   return JSON.stringify(ld).replaceAll('<', '\\u003c')
 }
 
-/** The page's <title> and meta description: a product's own SEO text, else the store's name. */
-export function pageMeta(render: StorefrontRender, storeName: string, locale: Locale): { title: string; description: string | null } {
+const searchTitles = {
+  ar: { q: (q: string) => `نتايج البحث عن «${q}»`, all: 'كل المنتجات' },
+  en: { q: (q: string) => `Search results for “${q}”`, all: 'All products' },
+}
+
+/**
+ * The page's <title> and meta description: a product's own SEO text; a category's name; the search words (or "all
+ * products"); else the store's name.
+ */
+export function pageMeta(
+  render: StorefrontRender,
+  storeName: string,
+  locale: Locale,
+  query?: CatalogQuery | null,
+): { title: string; description: string | null } {
   // Widened first: curated's product member of entity is never (see live-extensions), so narrowing it gives never.
-  const product: StorefrontRender['entity'] | ProductEntity = render.entity
-  if (!isProductEntity(product)) return { title: storeName, description: null }
-  const title = product.seo.title[locale]?.trim() || product.name
-  const description = product.seo.description[locale]?.trim() || null
+  const entity: StorefrontRender['entity'] | ProductEntity = render.entity
+  if (render.type === 'search') {
+    const t = searchTitles[locale]
+    return { title: `${query?.q ? t.q(query.q) : t.all} | ${storeName}`, description: null }
+  }
+  if (render.type === 'category' && entity && entity.type === 'category') {
+    const name = pickText(entity.name, locale) ?? entity.name_text
+    return { title: `${name} | ${storeName}`, description: null }
+  }
+  if (!isProductEntity(entity)) return { title: storeName, description: null }
+  const title = entity.seo.title[locale]?.trim() || entity.name
+  const description = entity.seo.description[locale]?.trim() || null
   return { title: `${title} | ${storeName}`, description }
+}
+
+/**
+ * Search engines and the catalogue (spec §9): a clean category is indexed under its own address; with filters, sort,
+ * page or rating it is not, and points at the clean one; search is never indexed. Other pages: left alone.
+ */
+export function catalogRobots(
+  render: StorefrontRender,
+  query: CatalogQuery | null,
+  origin: string,
+  locale: Locale,
+): { noindex: boolean; canonical: string | null } {
+  if (render.type === 'search') return { noindex: true, canonical: null }
+  if (render.type !== 'category') return { noindex: false, canonical: null }
+  return { noindex: query ? isFiltered(query) : false, canonical: origin + localizedHref(locale, render.path) }
 }

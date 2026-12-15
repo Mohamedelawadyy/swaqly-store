@@ -1,11 +1,12 @@
 import { discountPercent, localizedHref, type Locale, type StorefrontProduct } from '@/core'
 import { Badge } from './badge'
+import { cn } from './cn'
 import { Media } from './media'
 import { Price } from './price'
 
 const copy = {
-  ar: { off: (n: number) => `خصم ${n}%`, rating: (avg: number, count: number) => `تقييم ${avg} من 5، ${count} تقييم` },
-  en: { off: (n: number) => `${n}% off`, rating: (avg: number, count: number) => `Rated ${avg} out of 5, ${count} reviews` },
+  ar: { soldOut: 'نفدت الكمية', off: (n: number) => `خصم ${n}%`, rating: (avg: number, count: number) => `تقييم ${avg} من 5، ${count} تقييم` },
+  en: { soldOut: 'Sold out', off: (n: number) => `${n}% off`, rating: (avg: number, count: number) => `Rated ${avg} out of 5, ${count} reviews` },
 }
 
 export function ProductCard({ product, locale, priority }: { product: StorefrontProduct; locale: Locale; priority?: boolean }) {
@@ -23,9 +24,17 @@ export function ProductCard({ product, locale, priority }: { product: Storefront
           ratio="4/5"
           sizes="(min-width: 52rem) 25vw, 50vw"
           priority={priority}
-          className="nsm:transition-transform nsm:duration-300 nsm:group-hover:scale-[1.03]"
+          className={cn(
+            'nsm:transition-transform nsm:duration-300 nsm:group-hover:scale-[1.03]',
+            !product.in_stock && 'nsm:opacity-60 nsm:grayscale-[.6]',
+          )}
         />
-        {off ? <Badge className="nsm:absolute nsm:start-3 nsm:top-3 nsm:shadow-soft">{t.off(off)}</Badge> : null}
+        <div className="nsm:absolute nsm:start-3 nsm:top-3 nsm:flex nsm:flex-col nsm:items-start nsm:gap-1.5">
+          {off ? <Badge className="nsm:shadow-soft">{t.off(off)}</Badge> : null}
+          {product.in_stock ? null : (
+            <span className="nsm:rounded-full nsm:bg-ink nsm:px-2.5 nsm:py-1 nsm:text-xs nsm:font-semibold nsm:text-bg nsm:shadow-soft">{t.soldOut}</span>
+          )}
+        </div>
       </div>
       {product.category ? <div className="nsm:px-1.5 nsm:text-[13px] nsm:text-muted">{product.category.name}</div> : null}
       <h3 className="nsm:px-1.5 nsm:text-[17px] nsm:font-medium nsm:leading-snug">

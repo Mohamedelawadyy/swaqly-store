@@ -47,6 +47,11 @@ describe('Naseem layout', () => {
     expect(form).toHaveAttribute('action', '/en/search')
   })
 
+  it('phones get a search link, the box being desktop-only', () => {
+    layout()
+    expect(screen.getByRole('link', { name: 'بحث' })).toHaveAttribute('href', '/search')
+  })
+
   it('no theme logo: the store name is the logo', () => {
     layout()
     expect(screen.getByRole('link', { name: 'متجر النيل' })).toHaveAttribute('href', '/')
