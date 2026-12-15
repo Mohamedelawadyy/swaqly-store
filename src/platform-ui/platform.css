@@ -4,7 +4,8 @@
  * Gradients and shadows are built here from those variables: a theme gets them without new tokens, and a theme
  * without --plt-primary-2 gets a flat primary fill.
  */
-.plt-cart {
+.plt-cart,
+.plt-page {
   --_bg: var(--plt-bg, #ffffff);
   --_surface: var(--plt-surface, #ffffff);
   --_text: var(--plt-text, #111111);
@@ -336,7 +337,8 @@
 .plt-link:hover {
   color: var(--_danger);
 }
-.plt-cart :focus-visible {
+.plt-cart :focus-visible,
+.plt-page :focus-visible {
   outline: 2px solid var(--_primary);
   outline-offset: 2px;
 }
@@ -347,4 +349,305 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ── Platform pages after the cart: checkout and the order page (they share .plt-cart's tokens) ── */
+.plt-page .plt-cart__title {
+  margin-bottom: 1.25rem;
+}
+
+/* Steps: Cart → Details → Confirm. Done and current steps carry the brand gradient. */
+.plt-steps ol {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.9375rem;
+}
+.plt-steps__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--_muted);
+}
+.plt-steps__item + .plt-steps__item::before {
+  content: '';
+  width: 2rem;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--_line);
+}
+.plt-steps__item--done + .plt-steps__item::before {
+  background: var(--_brand);
+}
+.plt-steps__item a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+.plt-steps__item a:hover span:last-child {
+  text-decoration: underline;
+}
+.plt-steps__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--_line);
+  background: var(--_surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.plt-steps__item--done,
+.plt-steps__item--current {
+  color: var(--_text);
+  font-weight: 600;
+}
+.plt-steps__item--done .plt-steps__num,
+.plt-steps__item--current .plt-steps__num {
+  border-color: transparent;
+  background: var(--_brand);
+  color: var(--_on-primary);
+  box-shadow: var(--_shadow-brand);
+}
+
+.plt-checkout__layout {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (width >= 52rem) {
+  .plt-checkout__layout {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+}
+.plt-checkout__form {
+  display: grid;
+  gap: 1rem;
+}
+.plt-checkout__section {
+  padding: 1.25rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background: var(--_surface);
+  box-shadow: var(--_shadow-soft);
+}
+.plt-checkout__heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.plt-checkout__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 999px;
+  background: var(--_brand);
+  color: var(--_on-primary);
+  font-size: 0.875rem;
+  box-shadow: var(--_shadow-brand);
+}
+.plt-checkout__aside {
+  margin-inline-start: auto;
+  color: var(--_muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.plt-checkout__fields {
+  display: grid;
+  gap: 1rem;
+}
+@media (width >= 40rem) {
+  .plt-checkout__fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plt-field--wide,
+  .plt-field--check {
+    grid-column: 1 / -1;
+  }
+}
+.plt-field {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+.plt-field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.plt-field__mark {
+  color: var(--_danger);
+}
+.plt-field__optional {
+  color: var(--_muted);
+  font-weight: 400;
+}
+.plt-field .plt-input {
+  width: 100%;
+}
+.plt-field .plt-input[aria-invalid='true'] {
+  border-color: var(--_danger);
+}
+.plt-textarea {
+  min-height: 5.5rem;
+  padding-block: 0.625rem;
+  resize: vertical;
+}
+.plt-select {
+  appearance: auto;
+}
+.plt-phone {
+  display: flex;
+  gap: 0.5rem;
+}
+.plt-phone__code {
+  display: inline-grid;
+  place-items: center;
+  padding: 0 0.75rem;
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  background: var(--_soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (width < 40rem) {
+  .plt-page .plt-input,
+  .plt-phone__code {
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+}
+.plt-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.plt-check input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  accent-color: var(--_primary);
+}
+/* The robots' trap: out of sight and out of the tab order, not display: none (some bots skip those). */
+.plt-hp {
+  position: absolute;
+  inset-inline-start: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.plt-pay {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 2px solid var(--_primary);
+  border-radius: var(--_radius);
+  background: var(--_soft);
+  cursor: pointer;
+}
+.plt-pay input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  accent-color: var(--_primary);
+}
+.plt-pay__body {
+  display: grid;
+  gap: 0.25rem;
+}
+.plt-pay__title {
+  font-weight: 700;
+}
+.plt-pay__hint {
+  color: var(--_muted);
+  font-size: 0.875rem;
+}
+.plt-checkout__summary-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.plt-mini-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.plt-mini-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+}
+.plt-mini-line__media {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--_radius);
+  background: var(--_soft);
+}
+.plt-mini-line__media img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.plt-mini-line__qty {
+  position: absolute;
+  top: -0.375rem;
+  inset-inline-end: -0.375rem;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--_brand);
+  color: var(--_on-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.plt-mini-line__body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.125rem;
+}
+.plt-mini-line__name {
+  font-weight: 600;
+}
+.plt-mini-line__options {
+  color: var(--_muted);
+  font-size: 0.8125rem;
+}
+.plt-mini-line__total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plt-checkout__blocker {
+  display: grid;
+  gap: 0.5rem;
+}
+.plt-checkout__blocker p {
+  margin: 0;
 }

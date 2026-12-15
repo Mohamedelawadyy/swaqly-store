@@ -1,0 +1,135 @@
+'use client'
+
+import type { QuoteLive } from '@/core/contract'
+import type { CheckoutCopy } from './copy'
+
+type Props = {
+  quote: QuoteLive | null
+  busy: boolean
+  copy: CheckoutCopy
+  money: (minor: number) => string
+  coupon: {
+    input: string
+    applied: string | null
+    error: string | null
+    onInput: (value: string) => void
+    onApply: () => void
+    onRemove: () => void
+  } | null
+  children: React.ReactNode
+}
+
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
+
+/** The order as the backend priced it. No total is drawn while the shipping fee is unknown (region_required). */
+export function Summary({ quote, busy, copy, money, coupon, children }: Props) {
+  const regionRequired = quote?.shipping?.basis === 'region_required'
+  const eta = quote?.shipping?.eta
+  return (
+    <section className="plt-summary plt-checkout__summary" aria-label={copy.summary} aria-busy={busy}>
+      <h2 className="plt-checkout__summary-title">{copy.items}</h2>
+      {quote ? (
+        <ul className="plt-mini-lines">
+          {quote.items.map((item) => {
+            const options = Object.values(item.options ?? {}).join(' · ')
+            return (
+              <li key={`${item.product_id}:${item.variant_id ?? ''}`} className="plt-mini-line">
+                <span className="plt-mini-line__media">
+                  {item.image ? <img src={item.image} alt="" width={56} height={56} /> : null}
+                  <span className="plt-mini-line__qty" dir="ltr">
+                    <span className="plt-sr-only">{copy.quantity} </span>
+                    {item.quantity}
+                  </span>
+                </span>
+                <span className="plt-mini-line__body">
+                  <span className="plt-mini-line__name">{item.name}</span>
+                  {options ? <span className="plt-mini-line__options">{options}</span> : null}
+                </span>
+                <span className="plt-mini-line__total">{money(item.total_amount)}</span>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+
+      {coupon ? (
+        <form
+          className="plt-coupon"
+          onSubmit={(e) => {
+            e.preventDefault()
+            coupon.onApply()
+          }}
+        >
+          <label htmlFor="plt-checkout-coupon">{copy.couponLabel}</label>
+          <div className="plt-coupon__row">
+            <input
+              id="plt-checkout-coupon"
+              className="plt-input"
+              value={coupon.input}
+              autoComplete="off"
+              dir="ltr"
+              aria-describedby={coupon.error ? 'plt-checkout-coupon-error' : undefined}
+              aria-invalid={coupon.error ? true : undefined}
+              onChange={(e) => coupon.onInput(e.target.value)}
+            />
+            <button type="submit" className="plt-button plt-button--quiet">
+              {copy.couponApply}
+            </button>
+          </div>
+          {coupon.error ? (
+            <p id="plt-checkout-coupon-error" className="plt-field-error">
+              {coupon.error}
+            </p>
+          ) : null}
+          {coupon.applied && !coupon.error ? (
+            <p className="plt-note">
+              {copy.couponApplied}: <bdi>{coupon.applied}</bdi>{' '}
+              <button type="button" className="plt-link" onClick={coupon.onRemove}>
+                {copy.couponRemove}
+              </button>
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+
+      {quote ? (
+        <dl className="plt-summary__rows">
+          <div data-testid="plt-subtotal">
+            <dt>{copy.subtotal}</dt>
+            <dd>{money(quote.subtotal_amount)}</dd>
+          </div>
+          {quote.discount_amount > 0 ? (
+            <div data-testid="plt-discount">
+              <dt>{copy.discount}</dt>
+              <dd>−{money(quote.discount_amount)}</dd>
+            </div>
+          ) : null}
+          {quote.requires_shipping ? (
+            <div data-testid="plt-shipping">
+              <dt>{copy.shipping}</dt>
+              <dd>{regionRequired ? copy.chooseRegion : quote.shipping_amount === 0 ? copy.shippingFree : money(quote.shipping_amount)}</dd>
+            </div>
+          ) : null}
+          {regionRequired ? null : (
+            <>
+              <div data-testid="plt-total">
+                <dt>{copy.total}</dt>
+                <dd>{money(quote.total_amount)}</dd>
+              </div>
+              <div data-testid="plt-due" className="plt-summary__total">
+                <dt>{copy.due}</dt>
+                <dd>{money(quote.due_amount)}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+      ) : null}
+      {quote && !regionRequired && eta && eta.mode !== 'none' ? (
+        <p className="plt-note">{fill(eta.mode === 'minutes' ? copy.etaMinutes : copy.eta, { min: eta.min, max: eta.max })}</p>
+      ) : null}
+
+      {children}
+    </section>
+  )
+}
