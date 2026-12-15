@@ -24,7 +24,6 @@ export const catalogCopy: Record<
     active: string
     remove: (label: string) => string
     clearAll: string
-    showing: (n: number, total: number) => string
     seen: (n: number | string, total: number | string) => string
     products: string
     more: string
@@ -71,7 +70,6 @@ export const catalogCopy: Record<
     active: 'الفلاتر المختارة',
     remove: (label) => `شيل ${label}`,
     clearAll: 'مسح الكل',
-    showing: (n, total) => `عرض ${n} من ${total}`,
     seen: (n, total) => `شاهدت ${n} من ${total}`,
     products: 'المنتجات',
     more: 'عرض المزيد',
@@ -117,7 +115,6 @@ export const catalogCopy: Record<
     active: 'Chosen filters',
     remove: (label) => `Remove ${label}`,
     clearAll: 'Clear all',
-    showing: (n, total) => `Showing ${n} of ${total}`,
     seen: (n, total) => `You've seen ${n} of ${total}`,
     products: 'Products',
     more: 'Show more',

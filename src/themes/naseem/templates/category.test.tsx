@@ -88,6 +88,12 @@ describe('Naseem category page', () => {
     expect(screen.getByRole('link', { name: 'عرض المنتجات اللي قبل كده' })).toHaveAttribute('href', '/categories/men')
   })
 
+  it('no stale "showing n of total" above the grid: the count below is the one that moves', () => {
+    page({ query: query({ page: '2' }), products: catalogProducts.slice(24), meta: { current_page: 2, per_page: 24, total: 30, last_page: 2 } })
+    expect(screen.queryByText(/^عرض \d+ من \d+$/)).toBeNull()
+    expect(screen.getByText('شاهدت 30 من 30')).toBeInTheDocument()
+  })
+
   it('no results offers clear filters and categories', () => {
     page({ query: query({ 'f.material': 'cotton' }), products: [], meta: { current_page: 1, per_page: 24, total: 0, last_page: 1 } })
     expect(screen.getByText('مفيش منتجات بالفلاتر دي')).toBeInTheDocument()

@@ -120,8 +120,7 @@ export function Listing({ listing, base, locale, reviews, searching, categories,
             {t.dropped}
           </p>
         ) : null}
-        <div className="nsm:mb-4 nsm:flex nsm:flex-wrap nsm:items-center nsm:justify-between nsm:gap-3">
-          <p className="nsm:text-sm nsm:text-muted">{products.length > 0 ? t.showing(products.length, meta.total) : null}</p>
+        <div className="nsm:mb-4 nsm:flex nsm:flex-wrap nsm:items-center nsm:justify-end nsm:gap-3">
           <SortForm query={query} reviews={reviews} locale={locale} />
         </div>
         <Chosen listing={listing} base={base} locale={locale} />

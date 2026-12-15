@@ -53,6 +53,20 @@ describe('loadListing', () => {
     expect(listing.products.length).toBeGreaterThan(0)
   })
 
+  it('retries when the 422 names an item of the list (fields.size.0)', async () => {
+    server.use(
+      http.get('*/storefront/products', ({ request }) =>
+        new URL(request.url).searchParams.has('fields[size][]')
+          ? failWith(422, { success: false, message: 'x', data: null, code: 'validation_failed', errors: { 'fields.size.0': ['unknown value'] } })
+          : undefined,
+      ),
+      ...catalogHandlers,
+    )
+    const listing = await loadListing('demo', 'ar', { category: null, query: q({ 'f.size': 'M' }) })
+    expect(listing.failed).toBe(false)
+    expect(listing.dropped).toEqual(['size'])
+  })
+
   it('keeps f.* when the filters fail', async () => {
     server.use(http.get('*/storefront/filters', () => HttpResponse.error()), ...catalogHandlers)
     const listing = await loadListing('demo', 'ar', { category: null, query: q({ 'f.material': 'linen' }) })

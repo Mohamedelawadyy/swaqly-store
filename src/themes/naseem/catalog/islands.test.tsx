@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
@@ -135,6 +136,21 @@ describe('FilterPanel', () => {
       </FilterPanel>,
     )
 
+  it('before scripts, CSS alone decides: the button for phones, the form for wide screens', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(
+      <FilterPanel buttonLabel="فلترة · 2" title="الفلاتر" closeLabel="قفل">
+        <form aria-label="فلترة المنتجات" />
+      </FilterPanel>,
+    )
+    const button = host.querySelector('button')!
+    expect(button.textContent).toContain('فلترة · 2')
+    expect(button.className).toContain('nsm:nav:hidden')
+    const wrap = host.querySelector('form')!.parentElement!
+    expect(wrap.className).toContain('nsm:hidden')
+    expect(wrap.className).toContain('nsm:nav:block')
+  })
+
   it('wide screens: the form in place, no button', () => {
     setWidth(true)
     panel()
@@ -185,6 +201,24 @@ describe('AutoSubmit', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'رتّب', hidden: true }).closest('[data-catalog-apply]')).toHaveAttribute('hidden'))
     fireEvent.change(screen.getByRole('combobox', { name: 'الترتيب' }), { target: { value: 'price_asc' } })
     expect(submitted).toHaveBeenCalledTimes(1)
+  })
+
+  it('after the page comes back, focus returns to the control that was changed', async () => {
+    setWidth(true)
+    const filters = () =>
+      render(
+        <form aria-label="فلترة" onSubmit={(e) => e.preventDefault()}>
+          <input type="checkbox" name="f.material" value="cotton" aria-label="قطن" />
+          <input type="checkbox" name="f.material" value="linen" aria-label="كتان" />
+          <AutoSubmit always={false} />
+        </form>,
+      )
+    const first = filters()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'كتان' }))
+    first.unmount()
+    filters()
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'كتان' })).toHaveFocus())
+    sessionStorage.clear()
   })
 
   it('a filter form on a phone keeps its button and waits for it', () => {

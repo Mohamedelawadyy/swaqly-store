@@ -85,7 +85,7 @@ async function loadFilters(store: string, locale: Locale, category: { id: string
 
 type ProductsAnswer =
   | { ok: true; items: StorefrontProduct[]; meta: PageMeta }
-  /** invalid: the field keys a 422 named (fields.{key}); empty for any other failure. */
+  /** invalid: the field keys a 422 named (fields.{key}, or an item of it: fields.{key}.0); empty for any other failure. */
   | { ok: false; invalid: string[] }
 
 async function loadProducts(
@@ -107,7 +107,7 @@ async function loadProducts(
     const e = error as { status?: unknown; errors?: unknown }
     const keys =
       e.status === 422 && typeof e.errors === 'object' && e.errors !== null
-        ? Object.keys(e.errors).flatMap((k) => (k.startsWith('fields.') ? [k.slice('fields.'.length)] : []))
+        ? Object.keys(e.errors).flatMap((k) => (k.startsWith('fields.') ? [k.split('.')[1] ?? ''] : []))
         : []
     return { ok: false, invalid: keys }
   }
