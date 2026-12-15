@@ -744,3 +744,229 @@
 .plt-dialog__close:hover {
   background: var(--_soft);
 }
+
+/* ── The order page ─────────────────────────────────────────────────────── */
+.plt-order {
+  display: grid;
+  gap: 1rem;
+  max-width: 60rem;
+}
+.plt-order__head {
+  position: relative;
+  overflow: hidden;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background:
+    radial-gradient(60% 90% at 100% 0%, color-mix(in oklab, var(--_primary-2) 14%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--_soft), var(--_surface));
+  box-shadow: var(--_shadow-card);
+}
+.plt-page .plt-order__title {
+  margin-bottom: 0.75rem;
+}
+.plt-order__lead {
+  margin: 0 0 1rem;
+  font-size: 1.0625rem;
+}
+.plt-order__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.plt-order__number {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* Status colours: docs/frontend/README.en.md §7. */
+.plt-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  margin: 0;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: #eceeed;
+  color: #48524f;
+}
+.plt-badge--pending {
+  background: #fdf0d5;
+  color: #7a4a00;
+}
+.plt-badge--confirmed {
+  background: #dcebfb;
+  color: #0b4a8f;
+}
+.plt-badge--processing {
+  background: #e6e4fa;
+  color: #3b2f9e;
+}
+.plt-badge--shipped {
+  background: #d9f0f4;
+  color: #0b5563;
+}
+.plt-badge--delivered {
+  background: #ddf2e3;
+  color: #17603a;
+}
+.plt-badge--cancelled {
+  background: #eceeed;
+  color: #48524f;
+}
+.plt-badge--returned {
+  background: #fbe3d6;
+  color: #8a3a0e;
+}
+.plt-order__card {
+  padding: 1.25rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background: var(--_surface);
+  box-shadow: var(--_shadow-soft);
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.plt-order__h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.plt-order__ask {
+  border-color: color-mix(in oklab, var(--_primary) 40%, transparent);
+  background: var(--_soft);
+}
+.plt-order__actions,
+.plt-order__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.plt-order__answer:empty {
+  display: none;
+}
+.plt-order__answer {
+  margin: 0;
+  font-weight: 600;
+}
+.plt-button--danger {
+  background: var(--_danger);
+  box-shadow: none;
+}
+.plt-order__grid {
+  display: grid;
+  gap: 1rem;
+}
+@media (width >= 52rem) {
+  .plt-order__grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+.plt-order__amounts {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--_line-soft);
+}
+.plt-order__paid {
+  color: #17603a;
+}
+.plt-order__points {
+  margin: 0;
+  font-weight: 600;
+  color: var(--_primary);
+}
+.plt-order__facts {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.plt-order__facts dt {
+  color: var(--_muted);
+  font-size: 0.8125rem;
+}
+.plt-order__facts dd {
+  margin: 0.125rem 0 0;
+}
+
+/* Steps: done and current steps are filled with the brand gradient, and so is the line between them. */
+.plt-order-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.8125rem;
+}
+.plt-order-steps__item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  color: var(--_muted);
+}
+.plt-order-steps__item + .plt-order-steps__item::before {
+  content: '';
+  position: absolute;
+  top: 0.6875rem;
+  inset-inline-end: 50%;
+  width: 100%;
+  height: 3px;
+  background: var(--_line);
+  z-index: 0;
+}
+.plt-order-steps__item--done + .plt-order-steps__item::before {
+  background: var(--_brand);
+}
+.plt-order-steps__dot {
+  position: relative;
+  z-index: 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  border: 2px solid var(--_line);
+  background: var(--_surface);
+}
+.plt-order-steps__item--done .plt-order-steps__dot,
+.plt-order-steps__item--current .plt-order-steps__dot {
+  border-color: transparent;
+  background: var(--_brand);
+  box-shadow: var(--_shadow-brand);
+}
+.plt-order-steps__item--current .plt-order-steps__dot {
+  outline: 4px solid color-mix(in oklab, var(--_primary) 18%, transparent);
+}
+.plt-order-steps__item--done,
+.plt-order-steps__item--current {
+  color: var(--_text);
+  font-weight: 600;
+}
+.plt-order-steps__at {
+  color: var(--_muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.plt-order-steps__ended {
+  justify-self: center;
+}
+
+/* Loading: grey blocks the size of what comes, so nothing jumps when the order arrives. */
+.plt-skel {
+  background: linear-gradient(90deg, var(--_soft), color-mix(in oklab, var(--_line) 50%, var(--_surface)), var(--_soft));
+  background-size: 200% 100%;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plt-skel {
+    animation: plt-skel 1.4s ease-in-out infinite;
+  }
+}
+@keyframes plt-skel {
+  to {
+    background-position: -200% 0;
+  }
+}
