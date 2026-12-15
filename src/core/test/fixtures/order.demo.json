@@ -1,0 +1,59 @@
+{
+  "number": 10482,
+  "tracking_token": "demo-token",
+  "status": "pending",
+  "payment_method": "cod",
+  "payment_status": "unpaid",
+  "currency": "EGP",
+  "subtotal_amount": 45000,
+  "discount_amount": 0,
+  "shipping_amount": 5000,
+  "total_amount": 50000,
+  "coupon_code": null,
+  "referral_code": null,
+  "credit_amount": 0,
+  "prepaid_amount": 0,
+  "collected_amount": 0,
+  "due_amount": 50000,
+  "return_status": "none",
+  "points_earned": 0,
+  "customer_name": "منى أحمد",
+  "shipping_address": {
+    "city": "القاهرة",
+    "area": "مدينة نصر",
+    "street": "شارع عباس العقاد",
+    "building": "عمارة 12، الدور 3",
+    "notes": null,
+    "region": "EG-C",
+    "region_name": { "ar": "القاهرة", "en": "Cairo" }
+  },
+  "shipping_fee_basis": "flat",
+  "shipping_zone": { "id": null, "name": null, "name_text": null },
+  "confirmation_status": "not_applicable",
+  "confirmation_can_answer": false,
+  "customer_notes": null,
+  "items": [
+    {
+      "product_id": "01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2",
+      "name": "قميص قطن أبيض",
+      "options": { "size": "S" },
+      "image": null,
+      "unit_amount": 30000,
+      "quantity": 1,
+      "total_amount": 30000,
+      "returned_quantity": 0
+    },
+    {
+      "product_id": null,
+      "name": "كوب سيراميك",
+      "options": {},
+      "image": null,
+      "unit_amount": 15000,
+      "quantity": 1,
+      "total_amount": 15000,
+      "returned_quantity": 0
+    }
+  ],
+  "timeline": [{ "event": "status_changed", "status": "pending", "at": "2026-12-15T10:30:00Z" }],
+  "placed_at": "2026-12-15T10:30:00Z"
+}

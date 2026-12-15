@@ -32,6 +32,18 @@ describe('fetchQuote', () => {
     expect(body).toEqual({ items: two })
   })
 
+  it('sends the region once the shopper picked one', async () => {
+    let body: unknown
+    server.use(
+      http.post(url, async ({ request }) => {
+        body = await request.json()
+        return envelope(quote)
+      }),
+    )
+    await fetchQuote(ctx, { items: two, shipping_address: { region: 'EG-GZ' } })
+    expect(body).toEqual({ items: two, shipping_address: { region: 'EG-GZ' } })
+  })
+
   it('a 200 is the quote', async () => {
     server.use(http.post(url, () => envelope(quote)))
     const result = await fetchQuote(ctx, { items: two })

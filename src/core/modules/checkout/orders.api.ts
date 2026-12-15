@@ -1,0 +1,29 @@
+import type { PlaceOrderInput, PublicOrder } from '../../contract/curated'
+import type { RequestContext } from '../../shared/http/request-context'
+import { isObject, storefrontCall, type CallResult } from './storefront-call'
+
+/** POST /storefront/orders and the tracking calls, from the browser (rate limits are per device and per IP). */
+
+const isOrder = (value: unknown): value is PublicOrder =>
+  isObject(value) && typeof value.number === 'number' && typeof value.tracking_token === 'string'
+
+export type ConfirmationAnswer = { outcome: 'confirmed' | 'declined' | 'late_answer'; order: PublicOrder }
+const isAnswer = (value: unknown): value is ConfirmationAnswer =>
+  isObject(value) && typeof value.outcome === 'string' && isOrder(value.order)
+
+/** One attempt = one key: send the same key again after a dropped connection and the backend answers the same order. */
+export function placeOrder(ctx: RequestContext, body: PlaceOrderInput, idempotencyKey: string): Promise<CallResult<PublicOrder>> {
+  return storefrontCall(ctx, 'POST', '/orders', { body, headers: { 'Idempotency-Key': idempotencyKey }, accept: isOrder })
+}
+
+export function trackOrder(ctx: RequestContext, token: string, signal?: AbortSignal): Promise<CallResult<PublicOrder>> {
+  return storefrontCall(ctx, 'GET', `/orders/track/${encodeURIComponent(token)}`, { signal, accept: isOrder })
+}
+
+export function answerConfirmation(
+  ctx: RequestContext,
+  token: string,
+  answer: 'confirm' | 'decline',
+): Promise<CallResult<ConfirmationAnswer>> {
+  return storefrontCall(ctx, 'POST', `/orders/track/${encodeURIComponent(token)}/${answer}`, { body: {}, accept: isAnswer })
+}

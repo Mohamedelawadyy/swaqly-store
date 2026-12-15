@@ -1,7 +1,27 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 import type { CartLine } from '../../contract'
-import { apiUrl } from '../../mocks/http'
+import { apiUrl, ok } from '../../mocks/http'
+import order from '../../test/fixtures/order.demo.json'
 import { mockQuote } from './mock-pricing'
+
+/** The number that needs a code before the order goes through, and the code that works. */
+export const MOCK_VERIFY_PHONE = '01000000009'
+export const MOCK_OTP_CODE = '123456'
+
+const failWith = (status: number, code: string, message: string, errors: unknown) =>
+  HttpResponse.json({ success: false, message, data: null, errors, code }, { status })
+
+const region = (code: string, ar: string, en: string) => ({
+  code,
+  name: { ar, en },
+  name_text: ar,
+  served: 'flat',
+  fee_amount: 5000,
+  free_shipping: { mode: 'none', over_amount: 0 },
+  eta: { mode: 'none', min: 0, max: 0 },
+  cod: 'allowed',
+  zone: { id: null, name: null, name_text: null },
+})
 
 export const checkoutHandlers: HttpHandler[] = [
   http.post(apiUrl('/checkout/quote'), async ({ request }) => {
@@ -9,4 +29,51 @@ export const checkoutHandlers: HttpHandler[] = [
     const answer = mockQuote(body)
     return HttpResponse.json(answer.body as Record<string, unknown>, { status: answer.status })
   }),
+
+  http.post(apiUrl('/orders'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      customer?: { phone?: string }
+      phone_verification_token?: string | null
+    }
+    if (body.customer?.phone === MOCK_VERIFY_PHONE && !body.phone_verification_token) {
+      return failWith(422, 'phone_verification_required', 'لازم نتأكد من رقمك', { phone: [MOCK_VERIFY_PHONE] })
+    }
+    return ok(order, 201)
+  }),
+
+  http.post(apiUrl('/otp/request'), () => ok({ expires_in: 300, resend_in: 60 })),
+
+  http.post(apiUrl('/otp/verify'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { phone?: string; code?: string }
+    if (body.code !== MOCK_OTP_CODE) return failWith(422, 'otp_invalid', 'الكود غلط', { attempts_left: 2 })
+    const phone = `+20${(body.phone ?? '').replace(/^0/, '')}`
+    const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
+    return ok({ verification_token: `proof-${phone}`, expires_at: expires, phone, has_account: false })
+  }),
+
+  http.get(apiUrl('/orders/track/:token'), ({ params }) =>
+    params.token === order.tracking_token ? ok(order) : failWith(404, 'not_found', 'مش موجود', null),
+  ),
+
+  http.post(apiUrl('/orders/track/:token/:answer'), ({ params }) => {
+    if (params.token !== order.tracking_token) return failWith(404, 'not_found', 'مش موجود', null)
+    const confirmed = params.answer === 'confirm'
+    return ok({
+      outcome: confirmed ? 'confirmed' : 'declined',
+      order: {
+        ...order,
+        status: confirmed ? 'confirmed' : 'cancelled',
+        confirmation_status: confirmed ? 'confirmed' : 'declined',
+        confirmation_can_answer: false,
+      },
+    })
+  }),
+
+  http.get(apiUrl('/shipping/regions'), () =>
+    ok({
+      country: 'EG',
+      mode: 'flat',
+      regions: [region('EG-C', 'القاهرة', 'Cairo'), region('EG-GZ', 'الجيزة', 'Giza'), region('EG-ALX', 'الإسكندرية', 'Alexandria')],
+    }),
+  ),
 ]
