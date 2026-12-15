@@ -1,5 +1,5 @@
 import { resolveSections, type LayoutProps } from '@/core'
-import { sections } from '../sections'
+import { shellSections as sections } from '../sections/shell'
 
 const KEY = 'souqly-basic'
 

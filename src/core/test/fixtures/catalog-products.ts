@@ -1,6 +1,6 @@
 import type { Category, StorefrontProduct } from '../../contract'
-import categories from './categories.demo.json'
-import render from './render-index.demo.json'
+import categories from './categories.demo.json' with { type: 'json' }
+import render from './render-index.demo.json' with { type: 'json' }
 
 /**
  * The demo catalogue for GET /storefront/products and /storefront/filters: 30 products built from the home page's six,

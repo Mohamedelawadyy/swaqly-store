@@ -2,7 +2,7 @@ import { cssVarsToStyleTag, styleKey } from '@/core'
 import { localeParam } from '@/lib/locale-param'
 import { Suspense, type ReactNode } from 'react'
 import { loadStoreBundle } from '@/lib/data'
-import { loadTheme } from '@/themes/registry'
+import { loadThemeShell } from '@/themes/shell-registry'
 import { StoreUnavailable } from './store-unavailable'
 
 type Params = Promise<{ locale: string; store: string }>
@@ -23,7 +23,7 @@ async function ThemedShell({ children, params }: { children: ReactNode; params: 
   // An unknown, suspended or closed store, or the backend down: the platform's page instead of the store's.
   if (!loaded.ok) return <StoreUnavailable problem={loaded.problem} locale={locale} />
   const bundle = loaded.value
-  const mod = await loadTheme(bundle.theme.theme.key)
+  const mod = await loadThemeShell(bundle.theme.theme.key)
   const { Layout } = mod
   const tokens = cssVarsToStyleTag({ ...mod.tokens(bundle.theme), ...mod.platformTokens(bundle.theme) })
   return (

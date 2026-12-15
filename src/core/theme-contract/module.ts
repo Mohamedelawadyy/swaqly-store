@@ -65,3 +65,6 @@ export interface ThemeModule {
   /** Keyed "type@version", e.g. "hero@1". */
   sections: Record<string, SectionComponent>
 }
+
+/** The part of a theme every page's layout needs; the store layout loads only this (shell-registry). */
+export type ThemeShell = Omit<ThemeModule, 'templates' | 'sections'>

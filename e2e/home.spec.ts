@@ -104,8 +104,8 @@ test.describe('stores, errors and search engines', () => {
     await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'http://localhost:3210/')
   })
 
-  test('a page this theme has no template for yet is not indexed', async ({ page }) => {
-    await page.goto('/categories/men')
+  test('a page that is not there is not indexed', async ({ page }) => {
+    await page.goto('/pages/nope')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('الصفحة دي مش موجودة')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   })

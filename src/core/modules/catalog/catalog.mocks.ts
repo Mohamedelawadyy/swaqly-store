@@ -49,11 +49,54 @@ function filtersFor(products: StorefrontProduct[]): StorefrontFilter[] {
   })
 }
 
-const invalid = (key: string) =>
-  HttpResponse.json(
-    { success: false, message: 'The given data was invalid.', data: null, code: 'validation_failed', errors: { [`fields.${key}`]: ['not filterable'] } },
-    { status: 422 },
-  )
+/**
+ * GET /storefront/products from the demo catalogue: category (with its branch), search, fields (lists OR, fields AND,
+ * booleans "1"/"0"), min_rating, sort (sold-out last on newest) and paging; a field the filters do not list is a 422.
+ * Shared by MSW and the e2e tests' browser routes.
+ */
+export function answerProducts(sp: URLSearchParams): { status: number; body: Record<string, unknown> } {
+  let list = inCategory(catalogProducts, sp.get('category'))
+  const search = sp.get('search')?.trim().toLowerCase()
+  if (search) list = list.filter((p) => p.name.toLowerCase().includes(search) || p.slug.includes(search))
+  const wanted = new Map<string, string[]>()
+  for (const [name, value] of sp) {
+    const m = /^fields\[([^\]]+)\](\[\])?$/.exec(name)
+    if (!m) continue
+    const key = m[1]!
+    if (!labels[key]) {
+      return {
+        status: 422,
+        body: { success: false, message: 'The given data was invalid.', data: null, code: 'validation_failed', errors: { [`fields.${key}`]: ['not filterable'] } },
+      }
+    }
+    const v = types[key] === 'boolean' ? (value === '1' || value === 'true' ? 'true' : 'false') : value
+    wanted.set(key, [...(wanted.get(key) ?? []), v])
+  }
+  for (const [key, values] of wanted) list = list.filter((p) => valuesOf(p, key).some((v) => values.includes(v)))
+  const minRating = Number(sp.get('min_rating') ?? 0)
+  if (minRating) list = list.filter((p) => (p.rating?.count ?? 0) > 0 && (p.rating?.average ?? 0) >= minRating)
+  const sort = sp.get('sort') ?? 'newest'
+  list = [...list]
+  if (sort === 'price_asc') list.sort((a, b) => a.price.amount - b.price.amount)
+  else if (sort === 'price_desc') list.sort((a, b) => b.price.amount - a.price.amount)
+  else if (sort === 'top_rated') {
+    list.sort((a, b) => (b.rating?.average ?? -1) - (a.rating?.average ?? -1) || (b.rating?.count ?? 0) - (a.rating?.count ?? 0))
+  } else list.sort((a, b) => Number(b.in_stock) - Number(a.in_stock))
+  const perPage = Math.min(60, Math.max(1, Number(sp.get('per_page') ?? 24) || 24))
+  const page = Math.max(1, Number(sp.get('page') ?? 1) || 1)
+  const lastPage = Math.max(1, Math.ceil(list.length / perPage))
+  return {
+    status: 200,
+    body: {
+      success: true,
+      message: 'ok',
+      data: list.slice((page - 1) * perPage, page * perPage),
+      errors: null,
+      code: null,
+      meta: { current_page: page, per_page: perPage, total: list.length, last_page: lastPage },
+    },
+  }
+}
 
 /**
  * The demo store's categories (test/fixtures, plus the child men-shirts), and a small catalogue for the listing pages:
@@ -64,39 +107,7 @@ export const catalogHandlers: HttpHandler[] = [
   http.get(apiUrl('/categories'), () => ok(catalogCategories)),
   http.get(apiUrl('/filters'), ({ request }) => ok(filtersFor(inCategory(catalogProducts, new URL(request.url).searchParams.get('category'))))),
   http.get(apiUrl('/products'), ({ request }) => {
-    const sp = new URL(request.url).searchParams
-    let list = inCategory(catalogProducts, sp.get('category'))
-    const search = sp.get('search')?.trim().toLowerCase()
-    if (search) list = list.filter((p) => p.name.toLowerCase().includes(search) || p.slug.includes(search))
-    const wanted = new Map<string, string[]>()
-    for (const [name, value] of sp) {
-      const m = /^fields\[([^\]]+)\](\[\])?$/.exec(name)
-      if (!m) continue
-      const key = m[1]!
-      if (!labels[key]) return invalid(key)
-      const v = types[key] === 'boolean' ? (value === '1' || value === 'true' ? 'true' : 'false') : value
-      wanted.set(key, [...(wanted.get(key) ?? []), v])
-    }
-    for (const [key, values] of wanted) list = list.filter((p) => valuesOf(p, key).some((v) => values.includes(v)))
-    const minRating = Number(sp.get('min_rating') ?? 0)
-    if (minRating) list = list.filter((p) => (p.rating?.count ?? 0) > 0 && (p.rating?.average ?? 0) >= minRating)
-    const sort = sp.get('sort') ?? 'newest'
-    list = [...list]
-    if (sort === 'price_asc') list.sort((a, b) => a.price.amount - b.price.amount)
-    else if (sort === 'price_desc') list.sort((a, b) => b.price.amount - a.price.amount)
-    else if (sort === 'top_rated') {
-      list.sort((a, b) => (b.rating?.average ?? -1) - (a.rating?.average ?? -1) || (b.rating?.count ?? 0) - (a.rating?.count ?? 0))
-    } else list.sort((a, b) => Number(b.in_stock) - Number(a.in_stock))
-    const perPage = Math.min(60, Math.max(1, Number(sp.get('per_page') ?? 24) || 24))
-    const page = Math.max(1, Number(sp.get('page') ?? 1) || 1)
-    const lastPage = Math.max(1, Math.ceil(list.length / perPage))
-    return HttpResponse.json({
-      success: true,
-      message: 'ok',
-      data: list.slice((page - 1) * perPage, page * perPage),
-      errors: null,
-      code: null,
-      meta: { current_page: page, per_page: perPage, total: list.length, last_page: lastPage },
-    })
+    const answer = answerProducts(new URL(request.url).searchParams)
+    return HttpResponse.json(answer.body, { status: answer.status })
   }),
 ]
