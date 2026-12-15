@@ -1,5 +1,6 @@
 import { http, type HttpHandler } from 'msw'
-import type { ProductEntity, StorefrontRender } from '../../contract'
+import type { Category, ProductEntity, StorefrontRender } from '../../contract'
+import { catalogCategories } from '@/core/test/fixtures/catalog-products'
 import render from '@/core/test/fixtures/render-index.demo.json'
 import productRender from '@/core/test/fixtures/render-product.demo.json'
 import { apiUrl, ok } from '../../mocks/http'
@@ -39,10 +40,37 @@ const soldOut = () =>
 const notFound = (path: string) =>
   ok({ ...render, path, type: 'not_found', http_status: 404, document: { schemaVersion: 1, sections: [] }, entity: null }, 404)
 
+const hero = render.document.sections.find((s) => s.type === 'hero')!
+
+/** A category page as the backend draws it: the category as entity, the merchant's hero above the listing. */
+function categoryPage(path: string, category: Category): StorefrontRender {
+  return {
+    ...(render as unknown as StorefrontRender),
+    path,
+    type: 'category',
+    http_status: 200,
+    template: { ...render.template, type: 'category' } as StorefrontRender['template'],
+    document: { schemaVersion: 1, sections: [{ ...hero, id: 'category-hero', settings: { ...hero.settings, height: 'small' } }] } as StorefrontRender['document'],
+    entity: { ...category, type: 'category' } as StorefrontRender['entity'],
+    cache_tags: [...render.cache_tags.slice(0, 3), `category:${category.id}`, `grid:category:${category.id}`],
+  }
+}
+
+const searchPage = (): StorefrontRender => ({
+  ...(render as unknown as StorefrontRender),
+  path: '/search',
+  type: 'search',
+  http_status: 200,
+  template: { ...render.template, type: 'search' } as StorefrontRender['template'],
+  document: { schemaVersion: 1, sections: [] } as unknown as StorefrontRender['document'],
+  entity: null,
+  cache_tags: render.cache_tags.slice(0, 3),
+})
+
 /**
  * GET /storefront/render: "/" is the demo home page; three products (one with sizes, one without, one sold out);
- * /categories/* answers type category (real in the backend, but Naseem has no category template yet); anything else
- * is the backend's 404 page.
+ * /categories/{men|women|men-shirts} the category pages; /search the search page; anything else is the backend's
+ * 404 page.
  */
 export const pagesHandlers: HttpHandler[] = [
   http.get(apiUrl('/render'), ({ request }) => {
@@ -51,7 +79,9 @@ export const pagesHandlers: HttpHandler[] = [
     if (path === '/products/white-cotton-shirt') return ok(product)
     if (path === '/products/basic-t-shirt') return ok(tShirt())
     if (path === '/products/sold-out') return ok(soldOut())
-    if (path.startsWith('/categories/')) return ok({ ...render, path, type: 'category', http_status: 200 })
+    if (path === '/search') return ok(searchPage())
+    const category = path.startsWith('/categories/') ? catalogCategories.find((c) => `/categories/${c.slug}` === path) : undefined
+    if (category) return ok(categoryPage(path, category))
     return notFound(path)
   }),
 ]

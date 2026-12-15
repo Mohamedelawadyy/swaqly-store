@@ -1,6 +1,6 @@
 import 'server-only'
-import type { Category, Locale, PublicStore, RequestContext, StorefrontRender, StorefrontTheme } from '@/core'
-import { getCategories } from '@/core/modules/catalog'
+import type { CatalogListing, CatalogQuery, Category, Locale, PageMeta, PublicStore, RequestContext, StorefrontFilter, StorefrontProduct, StorefrontRender, StorefrontTheme } from '@/core'
+import { getCategories, getFilters, keepKnownFields, listProducts, toProductsParams } from '@/core/modules/catalog'
 import { renderPath } from '@/core/modules/pages'
 import { getStore, getTheme } from '@/core/modules/store'
 import { cacheLife, cacheTag } from 'next/cache'
@@ -64,4 +64,81 @@ export async function loadRender(store: string, locale: Locale, path: string): P
   cacheLife('hours')
   cacheTag(...render.cache_tags)
   return { ok: true, value: render }
+}
+
+/** The grid tag the backend sends when this list changes (spec §6): the category's branch, or the whole store. */
+const gridTag = (category: { id: string } | null) => (category ? `grid:category:${category.id}` : 'grid:store')
+
+/** null when the call failed: the page is drawn without the filter form, and f.* goes through unchecked. */
+async function loadFilters(store: string, locale: Locale, category: { id: string; slug: string } | null): Promise<StorefrontFilter[] | null> {
+  'use cache'
+  cacheTag(`site:${store}`, gridTag(category))
+  try {
+    const filters = await getFilters(ctx(store, locale), category?.slug ?? null)
+    cacheLife('hours')
+    return filters
+  } catch {
+    cacheLife('seconds')
+    return null
+  }
+}
+
+type ProductsAnswer =
+  | { ok: true; items: StorefrontProduct[]; meta: PageMeta }
+  /** invalid: the field keys a 422 named (fields.{key}); empty for any other failure. */
+  | { ok: false; invalid: string[] }
+
+async function loadProducts(
+  store: string,
+  locale: Locale,
+  category: { id: string } | null,
+  params: [string, string][],
+  searching: boolean,
+): Promise<ProductsAnswer> {
+  'use cache'
+  cacheTag(`site:${store}`, gridTag(category))
+  try {
+    const { items, meta } = await listProducts(ctx(store, locale), params)
+    // Every search word is its own entry: kept minutes, not hours.
+    cacheLife(searching ? 'minutes' : 'hours')
+    return { ok: true, items, meta }
+  } catch (error) {
+    cacheLife('seconds')
+    const e = error as { status?: unknown; errors?: unknown }
+    const keys =
+      e.status === 422 && typeof e.errors === 'object' && e.errors !== null
+        ? Object.keys(e.errors).flatMap((k) => (k.startsWith('fields.') ? [k.slice('fields.'.length)] : []))
+        : []
+    return { ok: false, invalid: keys }
+  }
+}
+
+/**
+ * One catalogue page (spec §7, §9): the filters first (they say which keys exist and which are yes/no), then the
+ * products. A 422 naming fields is retried once without them, so a hand-edited link never ends on an error page.
+ */
+export async function loadListing(
+  store: string,
+  locale: Locale,
+  args: { category: Category | null; query: CatalogQuery },
+): Promise<CatalogListing> {
+  const category = args.category ? { id: args.category.id, slug: args.category.slug } : null
+  const filters = await loadFilters(store, locale, category)
+  const known = keepKnownFields(args.query, filters)
+  let query = known.query
+  const dropped = [...known.dropped]
+  const fetchFor = (q: CatalogQuery) => loadProducts(store, locale, category, toProductsParams(q, { category: category?.slug ?? null, filters }), Boolean(q.q))
+  let answer = await fetchFor(query)
+  if (!answer.ok && answer.invalid.length > 0) {
+    const refused = answer.invalid.filter((k) => k in query.fields)
+    if (refused.length > 0) {
+      query = { ...query, fields: Object.fromEntries(Object.entries(query.fields).filter(([k]) => !refused.includes(k))) }
+      dropped.push(...refused)
+      answer = await fetchFor(query)
+    }
+  }
+  if (!answer.ok) {
+    return { query, products: [], meta: { current_page: query.page, per_page: 0, total: 0, last_page: 1 }, filters, dropped, failed: true }
+  }
+  return { query, products: answer.items, meta: answer.meta, filters, dropped, failed: false }
 }

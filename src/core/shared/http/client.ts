@@ -16,6 +16,7 @@ interface Envelope<T> {
   data: T
   errors: Record<string, string[]> | null
   code: string | null
+  meta?: unknown
 }
 
 /** Next's fetch extension; typed here so core needs no Next types. */
@@ -24,11 +25,12 @@ type NextFetchInit = RequestInit & { next?: { tags?: string[]; revalidate?: numb
 export async function storefrontGet<T>(
   ctx: RequestContext,
   path: string,
-  query?: Record<string, string>,
+  query?: Record<string, string> | [string, string][],
   opts: FetchOptions = {},
-): Promise<{ data: T; status: number }> {
+): Promise<{ data: T; status: number; meta?: unknown }> {
   const url = new URL(ctx.apiUrl.replace(/\/$/, '') + path)
-  for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, value)
+  // Pairs may repeat a key (fields[material][]=a&fields[material][]=b); a record cannot.
+  for (const [key, value] of Array.isArray(query) ? query : Object.entries(query ?? {})) url.searchParams.append(key, value)
   if (ctx.previewToken) url.searchParams.set('preview_token', ctx.previewToken)
 
   const headers: Record<string, string> = {
@@ -62,5 +64,5 @@ export async function storefrontGet<T>(
   if (!allowed || !body || body.data === null || body.data === undefined) {
     throw new ApiError(response.status, body?.code ?? 'http_error', body?.message ?? response.statusText, body?.errors ?? null)
   }
-  return { data: body.data, status: response.status }
+  return { data: body.data, status: response.status, ...(body.meta !== undefined ? { meta: body.meta } : {}) }
 }
