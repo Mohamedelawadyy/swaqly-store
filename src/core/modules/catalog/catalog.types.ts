@@ -1,1 +1,1 @@
-export type { Category, StorefrontProduct } from '../../contract'
+export type { Category, StorefrontFilter, StorefrontProduct } from '../../contract'

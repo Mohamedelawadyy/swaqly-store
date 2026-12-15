@@ -6,6 +6,7 @@ export type {
   Category,
   PublicStore,
   Quote,
+  StorefrontFilter,
   StorefrontProduct,
   StorefrontRender,
   StorefrontRenderData,
