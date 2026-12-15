@@ -28,6 +28,7 @@ test.describe('category page', () => {
     await filters(page).getByRole('checkbox', { name: /نعم/ }).check()
     await expect(page).toHaveURL(/f\.material=cotton&f\.organic=true/)
     await expect(page.getByRole('list', { name: 'الفلاتر المختارة' }).getByRole('link')).toHaveCount(2)
+    await expect(page.getByRole('list', { name: 'الفلاتر المختارة' }).getByRole('link')).toHaveCount(2)
     const shown = await names(page)
     expect(shown.length).toBeGreaterThan(0)
     expect(shown.length).toBeLessThan(menBranch.length)
@@ -35,6 +36,7 @@ test.describe('category page', () => {
 
     const other = await context.newPage()
     await other.goto(page.url())
+    await expect(cards(other)).toHaveCount(shown.length)
     expect(await names(other)).toEqual(shown)
   })
 
@@ -135,8 +137,10 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('button', { name: 'فلترة · 1' })).toBeVisible()
   })
 
-  test('the search icon opens the search page', async ({ page }) => {
+  test('the search icon opens the search page; the header stays on one row', async ({ page }) => {
     await page.goto('/')
+    const header = await page.getByRole('banner').boundingBox()
+    expect(header!.height).toBeLessThan(90)
     await page.getByRole('banner').getByRole('link', { name: 'بحث' }).click()
     await expect(page).toHaveURL(/\/search$/)
     await expect(page.getByRole('search', { name: 'ابحث في المتجر' }).getByRole('searchbox')).toBeVisible()

@@ -25,7 +25,7 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
         section.settings.sticky !== false && 'nsm:sticky nsm:top-0',
       )}
     >
-      <Container className="nsm:flex nsm:flex-wrap nsm:items-center nsm:gap-x-6 nsm:gap-y-3 nsm:py-4">
+      <Container className="nsm:flex nsm:flex-wrap nsm:items-center nsm:gap-x-3 nsm:gap-y-3 nsm:py-4 nsm:md:gap-x-6">
         {links.length > 0 ? <MobileNav label={t.menu} closeLabel={t.closeMenu} links={links} /> : null}
         <a href={home} className="nsm:text-2xl nsm:font-bold">
           {logo ? <img src={logo} alt={store.name} height={40} className="nsm:h-10 nsm:w-auto" /> : store.name}
@@ -43,7 +43,7 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
             </ul>
           </nav>
         ) : null}
-        <div className="nsm:ms-auto nsm:flex nsm:items-center nsm:gap-2.5">
+        <div className="nsm:ms-auto nsm:flex nsm:items-center nsm:gap-2 nsm:md:gap-2.5">
           {section.settings.show_search !== false ? (
             <form role="search" action={localizedHref(locale, '/search')} className="nsm:hidden nsm:md:block">
               <label className="nsm:flex nsm:h-11 nsm:min-w-56 nsm:items-center nsm:gap-2 nsm:rounded-full nsm:border nsm:border-line nsm:bg-bg nsm:px-4 nsm:text-muted nsm:shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--ink)_6%,transparent)] nsm:transition nsm:focus-within:border-primary nsm:focus-within:ring-4 nsm:focus-within:ring-primary/15">
