@@ -102,6 +102,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
   /** Set at once on submit (state lags a render): a second click while an order is on its way does nothing. */
   const inFlight = useRef(false)
   const pending = useRef<PlaceOrderInput | null>(null)
+  const proofInMemory = useRef<{ phones: string[]; token: string } | null>(null)
   const trap = useRef<HTMLInputElement>(null)
   const alertRef = useRef<HTMLDivElement>(null)
   const requestId = useRef(0)
@@ -287,7 +288,10 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
     setAlert(null)
     const host = location.host
     const phone = body.customer?.phone ?? ''
-    const proof = readPhoneProof(window, host, phone)
+    const remembered = proofInMemory.current
+    const proof =
+      readPhoneProof(window, host, phone) ??
+      (remembered && phone && remembered.phones.includes(normalizePhone(phone)) ? remembered.token : null)
     const full: PlaceOrderInput = proof ? { ...body, phone_verification_token: proof } : body
     const key = attemptKey(window, host, fingerprint(full))
     const step = nextStep(await placeOrder(ctx, full, key), phone)
@@ -302,6 +306,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
         return // stays busy while the code screen is open
       case 'proof_expired':
         clearPhoneProof(window, host)
+        proofInMemory.current = null
         pending.current = body
         setVerifyPhone(phone)
         return
@@ -366,22 +371,25 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
   const verified = (proof: PhoneProof) => {
     const typed = typeof values.phone === 'string' ? normalizePhone(values.phone) : ''
     savePhoneProof(window, location.host, { phone: proof.phone, typed, token: proof.verification_token, expires_at: proof.expires_at })
-    setVerifyPhone(null)
+    // Also kept in memory: a browser that refuses to save it must not send the shopper back to the code screen.
+    proofInMemory.current = { phones: [typed, normalizePhone(proof.phone)], token: proof.verification_token }
     const body = pending.current
+    // The screen was closed while the code was checked: another request may hold the lock now. Leave it alone.
+    if (!body) return
+    setVerifyPhone(null)
     pending.current = null
-    if (body) void send(body)
-    else release()
+    void send(body)
+  }
+
+  const reloadRegions = async () => {
+    const result = await fetchRegions(ctx)
+    if (result.ok) setRegions(result.data)
   }
 
   const closeCode = () => {
     setVerifyPhone(null)
     pending.current = null
     release()
-  }
-
-  const changePhone = () => {
-    closeCode()
-    setTimeout(() => document.getElementById(fieldDomId('phone'))?.focus(), 0)
   }
 
   const money = (minor: number) => formatMoney(minor, quote?.currency ?? 'EGP', locale)
@@ -543,6 +551,15 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
             </div>
           ) : null}
           {codRefused ? <p className="plt-alert">{copy.codNotAllowed}</p> : null}
+          {regionRequired && regions?.mode !== 'zones' ? (
+            // The quote wants a governorate but the list did not load: offer it again rather than a dead end.
+            <div className="plt-alert plt-checkout__blocker">
+              <p>{copy.regionsFailed}</p>
+              <button type="button" className="plt-button plt-button--quiet" onClick={() => void reloadRegions()}>
+                {copy.regionsRetry}
+              </button>
+            </div>
+          ) : null}
           {minOrderLeft > 0 || unavailable.length > 0 || priced?.status === 'all_unavailable' ? (
             <div className="plt-note plt-checkout__blocker">
               {minOrderLeft > 0 ? <p>{fill(copy.minOrderLeft, { amount: money(minOrderLeft) })}</p> : null}
@@ -579,7 +596,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
         ctx={ctx}
         copy={copy}
         onVerified={verified}
-        onChangePhone={changePhone}
+        phoneFieldId={fieldDomId('phone')}
+        onChangePhone={closeCode}
         onClose={closeCode}
       />
     </div>

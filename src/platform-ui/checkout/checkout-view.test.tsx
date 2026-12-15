@@ -1,5 +1,5 @@
 import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CustomField } from '@/core/contract/curated'
 import { readCheckoutForm } from '@/core/contract/live-extensions'
 import { cartKey, readCart } from '@/core/modules/cart'
@@ -392,5 +392,98 @@ describe('placing the order', () => {
     expect(await screen.findByRole('button', { name: copy.placing })).toBeDisabled()
     await new Promise((r) => setTimeout(r, 50))
     expect(sent).toHaveLength(0)
+  })
+
+  it('a verified number still goes through when the browser will not save the proof', async () => {
+    const setItem = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith('souqly:phone-proof')) throw new Error('QuotaExceededError')
+      setItem.call(this, key, value)
+    })
+    answerOrders()
+    await ready('01000000009')
+    fireEvent.click(confirm())
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(copy.otpLabel), { target: { value: '123456' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: copy.otpSubmit }))
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(sent).toHaveLength(2)
+    expect(sent[1]!.body.phone_verification_token).toBe('proof-+201000000009')
+  })
+
+  it('«change number» closes the code screen and puts the focus on the phone', async () => {
+    answerOrders()
+    await ready('01000000009')
+    fireEvent.click(confirm())
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: copy.otpChangePhone }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.getByLabelText(/رقم الموبايل/)).toHaveFocus())
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.getByLabelText(/رقم الموبايل/)).toHaveFocus()
+    expect(confirm()).toBeEnabled()
+  })
+
+  it('a code checked after the screen was closed does not unlock a newer request', async () => {
+    let releaseVerify!: () => void
+    const verifyHeld = new Promise<void>((r) => (releaseVerify = r))
+    server.use(
+      http.post(`${API}/storefront/otp/verify`, async () => {
+        await verifyHeld
+        return envelope({ verification_token: 't', expires_at: '2099-01-01T00:00:00Z', phone: '+201000000009', has_account: false })
+      }),
+    )
+    let releaseOrder!: () => void
+    const orderHeld = new Promise<void>((r) => (releaseOrder = r))
+    answerOrders(
+      () =>
+        HttpResponse.json(
+          { success: false, message: 'v', data: null, errors: { phone: ['01000000009'] }, code: 'phone_verification_required' },
+          { status: 422 },
+        ),
+      async () => {
+        await orderHeld
+        return envelope(orderFixture, 201)
+      },
+    )
+    await ready('01000000009')
+    fireEvent.click(confirm())
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText(copy.otpLabel), { target: { value: '123456' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: copy.otpSubmit }))
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(confirm()) // request B: held
+    await waitFor(() => expect(sent).toHaveLength(2))
+    releaseVerify()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.getByRole('button', { name: copy.placing })).toBeDisabled()
+    releaseOrder()
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(sent).toHaveLength(2)
+  })
+})
+
+describe('regions that fail to load', () => {
+  it('a zones store offers to load the governorates again instead of getting stuck', async () => {
+    seedCart()
+    let calls = 0
+    server.use(
+      http.get(REGIONS, () => {
+        calls++
+        return calls === 1
+          ? HttpResponse.error()
+          : envelope({
+              country: 'EG',
+              mode: 'zones',
+              regions: [{ code: 'EG-C', name: { ar: 'القاهرة', en: 'Cairo' }, name_text: 'القاهرة', served: 'zone', fee_amount: 6000 }],
+            })
+      }),
+    )
+    answerQuotes(() => regionRequired)
+    renderCheckout()
+    fireEvent.click(await screen.findByRole('button', { name: copy.regionsRetry }))
+    expect(await screen.findByLabelText(/المحافظة \/ المنطقة/)).toBeInTheDocument()
   })
 })

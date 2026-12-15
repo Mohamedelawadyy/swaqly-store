@@ -85,8 +85,14 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
       return
     }
     setPhase({ kind: 'ready', order: result.data.order })
+    // marked_*: the store had already recorded that answer for the shopper; it reads the same to them.
+    const outcome = result.data.outcome
     setAnswerNote(
-      result.data.outcome === 'late_answer' ? copy.lateAnswer : result.data.outcome === 'confirmed' ? copy.answerConfirmed : copy.answerDeclined,
+      outcome === 'confirmed' || outcome === 'marked_confirmed'
+        ? copy.answerConfirmed
+        : outcome === 'declined' || outcome === 'marked_declined'
+          ? copy.answerDeclined
+          : copy.lateAnswer,
     )
   }
 

@@ -131,6 +131,17 @@ describe('OrderView', () => {
     expect(await screen.findByText(copy.lateAnswer)).toBeInTheDocument()
   })
 
+  it('a confirmation the store recorded for the shopper (marked_confirmed) reads as confirmed', async () => {
+    serve({ confirmation_can_answer: true })
+    server.use(
+      http.post(`${TRACK}/confirm`, () => envelope({ outcome: 'marked_confirmed', order: { ...orderFixture, status: 'confirmed' } })),
+    )
+    renderOrder()
+    fireEvent.click(await screen.findByRole('button', { name: copy.confirmOrder }))
+    expect(await screen.findByText(copy.answerConfirmed)).toBeInTheDocument()
+    expect(screen.queryByText(copy.answerDeclined)).toBeNull()
+  })
+
   it('an unknown token', async () => {
     renderOrder({ token: 'nope' })
     expect(await screen.findByText(copy.notFound)).toBeInTheDocument()

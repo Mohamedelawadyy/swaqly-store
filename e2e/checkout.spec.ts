@@ -87,6 +87,22 @@ test.describe('checkout', () => {
     expect(sent[1]!.postDataJSON().phone_verification_token).toBe('proof-+201000000009')
   })
 
+  test('«change number» closes the code screen onto the phone field', async ({ page }) => {
+    await mockQuotes(page)
+    await mockOrders(page)
+    await seed(page)
+    await page.goto('/checkout')
+    await expect(due(page)).toBeVisible()
+    await fill(page, { phone: VERIFY_PHONE })
+    await placeOrder(page).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'تغيير الرقم' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByLabel(/رقم الموبايل/)).toBeFocused()
+    await page.waitForTimeout(100)
+    await expect(page.getByLabel(/رقم الموبايل/)).toBeFocused()
+  })
+
   test('a dropped connection, then the same key again', async ({ page }) => {
     await mockQuotes(page)
     const sent = await mockOrders(page, { orders: ['abort'] })

@@ -1,4 +1,4 @@
-import type { PlaceOrderInput, PublicOrder } from '../../contract/curated'
+import type { ConfirmationOutcome, PlaceOrderInput, PublicOrder } from '../../contract/curated'
 import type { RequestContext } from '../../shared/http/request-context'
 import { isObject, storefrontCall, type CallResult } from './storefront-call'
 
@@ -7,7 +7,7 @@ import { isObject, storefrontCall, type CallResult } from './storefront-call'
 const isOrder = (value: unknown): value is PublicOrder =>
   isObject(value) && typeof value.number === 'number' && typeof value.tracking_token === 'string'
 
-export type ConfirmationAnswer = { outcome: 'confirmed' | 'declined' | 'late_answer'; order: PublicOrder }
+export type ConfirmationAnswer = { outcome: ConfirmationOutcome; order: PublicOrder }
 const isAnswer = (value: unknown): value is ConfirmationAnswer =>
   isObject(value) && typeof value.outcome === 'string' && isOrder(value.order)
 

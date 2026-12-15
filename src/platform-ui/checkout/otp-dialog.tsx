@@ -17,6 +17,8 @@ type Props = {
   dial: string | null
   ctx: RequestContext
   copy: CheckoutCopy
+  /** The phone input: «change number» closes the screen and lands here. */
+  phoneFieldId: string
   onVerified: (proof: PhoneProof) => void
   onChangePhone: () => void
   onClose: () => void
@@ -48,7 +50,8 @@ const numberFrom = (errors: unknown, key: string): number | null => {
   return Number.isFinite(n) && value !== null && value !== undefined ? n : null
 }
 
-export function OtpDialog({ phone, dial, ctx, copy, onVerified, onChangePhone, onClose }: Props) {
+export function OtpDialog({ phone, dial, ctx, copy, phoneFieldId, onVerified, onChangePhone, onClose }: Props) {
+  const changing = useRef(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
@@ -123,7 +126,16 @@ export function OtpDialog({ phone, dial, ctx, copy, onVerified, onChangePhone, o
     <Dialog.Root open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <Dialog.Portal>
         <Dialog.Overlay className="plt-dialog__overlay" />
-        <Dialog.Content className="plt-dialog">
+        <Dialog.Content
+          className="plt-dialog"
+          onCloseAutoFocus={(event) => {
+            // Radix gives the focus back to the confirm button; after «change number» the phone field wants it.
+            if (!changing.current) return
+            changing.current = false
+            event.preventDefault()
+            document.getElementById(phoneFieldId)?.focus()
+          }}
+        >
           <Dialog.Title className="plt-dialog__title">{copy.otpTitle}</Dialog.Title>
           <Dialog.Description className="plt-note">
             {fill(copy.otpSent, { phone: '' })}
@@ -157,7 +169,14 @@ export function OtpDialog({ phone, dial, ctx, copy, onVerified, onChangePhone, o
             <button type="button" className="plt-link" disabled={wait > 0} onClick={() => phone && void ask(phone)}>
               {wait > 0 ? fill(copy.otpResendIn, { s: wait }) : expired ? copy.otpNew : copy.otpResend}
             </button>
-            <button type="button" className="plt-link" onClick={onChangePhone}>
+            <button
+              type="button"
+              className="plt-link"
+              onClick={() => {
+                changing.current = true
+                onChangePhone()
+              }}
+            >
               {copy.otpChangePhone}
             </button>
           </div>

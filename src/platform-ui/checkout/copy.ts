@@ -53,6 +53,8 @@ export interface CheckoutCopy {
   failed: string
   retry: string
   totalUpdated: string
+  regionsFailed: string
+  regionsRetry: string
   fallback: FallbackLabels
   placing: string
   requiredField: string
@@ -126,6 +128,8 @@ const ar: CheckoutCopy = {
   failed: 'معرفناش نحسب طلبك دلوقتي.',
   retry: 'جرّب تاني',
   totalUpdated: 'الإجمالي اتحدّث',
+  regionsFailed: 'معرفناش نجيب قايمة المحافظات.',
+  regionsRetry: 'حمّل المحافظات تاني',
   fallback: {
     name: 'الاسم بالكامل',
     phone: 'رقم الموبايل',
@@ -221,6 +225,8 @@ const en: CheckoutCopy = {
   failed: "We couldn't price your order right now.",
   retry: 'Try again',
   totalUpdated: 'Total updated',
+  regionsFailed: "We couldn't load the list of governorates.",
+  regionsRetry: 'Load them again',
   fallback: {
     name: 'Full name',
     phone: 'Mobile number',

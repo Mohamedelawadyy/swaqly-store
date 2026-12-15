@@ -49,7 +49,7 @@ describe('nextStep', () => {
     expect(step(fail(409, 'store_on_holiday'))).toEqual({ kind: 'stop', message: 'holiday' })
     expect(step(fail(409, 'store_winding_down'))).toEqual({ kind: 'stop', message: 'windingDown' })
     expect(step(fail(422, 'order_not_accepted'))).toEqual({ kind: 'stop', message: 'notAccepted' })
-    expect(step(fail(422, 'order_rejected'))).toEqual({ kind: 'stop', message: 'notAccepted' })
+    expect(step(fail(422, 'rejected'))).toEqual({ kind: 'stop', message: 'notAccepted' })
   })
 
   it('region and payment refusals', () => {
@@ -61,7 +61,13 @@ describe('nextStep', () => {
   it('too many, the network, and the rest', () => {
     expect(step(fail(429, 'too_many_requests'))).toEqual({ kind: 'stop', message: 'tooMany' })
     expect(step(fail(0, 'network'))).toEqual({ kind: 'retry' })
-    expect(step(fail(500, 'server_error', null, 'حصلت مشكلة'))).toEqual({ kind: 'stop', message: 'generic', serverMessage: 'حصلت مشكلة' })
-    expect(step(fail(500, 'server_error'))).toEqual({ kind: 'stop', message: 'generic' })
+    expect(step(fail(422, 'something_new', null, 'حصلت مشكلة'))).toEqual({ kind: 'stop', message: 'generic', serverMessage: 'حصلت مشكلة' })
+    expect(step(fail(400, 'something_new'))).toEqual({ kind: 'stop', message: 'generic' })
+  })
+
+  it('a server error or an unreadable success may have saved the order: retry with the same key', () => {
+    expect(step(fail(502, 'http_error'))).toEqual({ kind: 'retry' })
+    expect(step(fail(500, 'server_error', null, 'Server Error'))).toEqual({ kind: 'retry' })
+    expect(step(fail(201, 'bad_answer'))).toEqual({ kind: 'retry' })
   })
 })

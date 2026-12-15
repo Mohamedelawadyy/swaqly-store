@@ -32,6 +32,7 @@ const STOPS: Record<string, MessageId> = {
   store_on_holiday: 'holiday',
   store_winding_down: 'windingDown',
   order_not_accepted: 'notAccepted',
+  rejected: 'notAccepted',
   order_rejected: 'notAccepted',
   shipping_region_invalid: 'regionInvalid',
   shipping_region_not_served: 'regionNotServed',
@@ -49,7 +50,8 @@ function namedPhone(errors: unknown): string | null {
 export function nextStep(result: CallResult<PublicOrder>, typedPhone: string): SubmitStep {
   if (result.ok) return { kind: 'done', order: result.data }
   const { status, code, message, errors } = result
-  if (status === 0) return { kind: 'retry' }
+  // Nothing came back, the server failed, or a success we could not read: the order may be saved. Same key again.
+  if (status === 0 || status >= 500 || code === 'bad_answer') return { kind: 'retry' }
   if (status === 429) return { kind: 'stop', message: 'tooMany' }
   // 402 never tells the shopper about the merchant's plan: it reads as "not taking orders now".
   if (status === 402) return { kind: 'stop', message: 'closedLimit' }
