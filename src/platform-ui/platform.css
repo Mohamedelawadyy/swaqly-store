@@ -1192,3 +1192,27 @@
   gap: 0.5rem;
   margin-top: 1.25rem;
 }
+.plt-account__form {
+  grid-template-columns: 1fr;
+}
+.plt-account__confirm {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--_radius);
+  background: var(--_soft);
+}
+.plt-account__confirm p {
+  margin: 0;
+}
+@media (min-width: 40rem) {
+  .plt-account__form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plt-account__form > h2,
+  .plt-account__form > .plt-field--wide,
+  .plt-account__form > .plt-alert,
+  .plt-account__form > .plt-account__actions {
+    grid-column: 1 / -1;
+  }
+}

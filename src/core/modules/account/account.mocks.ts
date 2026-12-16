@@ -77,7 +77,9 @@ export const accountHandlers: HttpHandler[] = [
     const phone = local(String(b.verification_token ?? ''))
     if (!String(b.verification_token ?? '').startsWith('proof-')) return failWith(422, 'verification_expired', 'أكّد الرقم تاني')
     if (phone === MOCK_ACCOUNT_PHONE) return failWith(409, 'account_exists', 'الرقم ده عليه حساب')
-    return ok(session({ ...baseAccount(), name: String(b.name ?? ''), phone: `+20${phone.slice(1)}`, phone_display: `+20 ${phone.slice(1)}` }), 201)
+    // One shopper at a time in the mocks: the new account is now the one /me answers for.
+    account = { ...baseAccount(), name: String(b.name ?? ''), phone: `+20${phone.slice(1)}`, phone_display: `+20 ${phone.slice(1)}` }
+    return ok(session(account), 201)
   }),
 
   http.post(apiUrl('/auth/reset-password'), async ({ request }) => {
