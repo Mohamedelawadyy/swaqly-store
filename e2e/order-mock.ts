@@ -7,6 +7,8 @@ import order from '../src/core/test/fixtures/order.demo.json' with { type: 'json
  */
 export const VERIFY_PHONE = '01000000009'
 export const OTP_CODE = '123456'
+/** The phone the demo order (#10482) was placed with. */
+export const LOOKUP_PHONE = '01001234567'
 
 type Scripted = 'abort' | { status: number; body: unknown }
 type Options = {
@@ -78,6 +80,18 @@ export async function mockOrders(page: Page, options: Options = {}): Promise<Req
       order: { ...tracked, status: confirmed ? 'confirmed' : 'cancelled', confirmation_can_answer: false },
     })
   })
+
+  // The lookup by number: the demo order with the phone it was placed with.
+  await page.route(
+    (url) => /\/storefront\/orders\/\d+$/.test(url.pathname),
+    (route) => {
+      const request = route.request()
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+      const url = new URL(request.url())
+      const phone = (url.searchParams.get('phone') ?? '').replace(/^\+20/, '0')
+      return url.pathname.endsWith(`/orders/${order.number}`) && phone === LOOKUP_PHONE ? ok(route, tracked) : failWith(route, 404, 'not_found')
+    },
+  )
 
   await page.route('**/storefront/shipping/regions', (route) =>
     ok(route, { country: 'EG', mode: 'flat', regions: [region('EG-C', 'القاهرة'), region('EG-GZ', 'الجيزة')] }),
