@@ -1,4 +1,6 @@
-import { fireEvent, render as draw, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render as draw, screen, waitFor } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { checkoutHandlers, MOCK_LOOKUP_PHONE } from '@/core/modules/checkout/checkout.mocks'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
@@ -100,5 +102,25 @@ describe('LookupView', () => {
   it('offers the store on WhatsApp', () => {
     lookup()
     expect(screen.getByRole('link', { name: copy.whatsapp })).toHaveAttribute('href', 'https://wa.me/201001112223')
+  })
+})
+
+describe('typed before the page woke up', () => {
+  it('keeps what was typed before hydration and finds the order with it', async () => {
+    const page = (
+      <LookupView apiUrl={API} store="demo" locale="ar" deviceId="device-1" whatsapp={null} copy={copy} navigate={(url) => navigated.push(url)} />
+    )
+    const box = document.createElement('div')
+    box.innerHTML = renderToString(page)
+    document.body.appendChild(box)
+    ;(box.querySelector('#plt-lookup-number') as HTMLInputElement).value = '10482'
+    await act(async () => {
+      hydrateRoot(box, page)
+    })
+    expect(screen.getByLabelText(copy.number)).toHaveValue('10482')
+    fireEvent.change(screen.getByLabelText(copy.phone), { target: { value: MOCK_LOOKUP_PHONE } })
+    fireEvent.click(screen.getByRole('button', { name: copy.find }))
+    await waitFor(() => expect(navigated).toEqual(['/orders/track/demo-token']))
+    box.remove()
   })
 })

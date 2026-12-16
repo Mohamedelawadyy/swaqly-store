@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { findOrder } from '@/core/modules/checkout/orders.api'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import type { LookupCopy } from './copy'
@@ -31,6 +31,14 @@ export function LookupView({ apiUrl, store, locale, deviceId, whatsapp, copy, na
   const [alert, setAlert] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
+
+  // Typed before the page woke up (a slow phone): the fields already hold it, so keep it rather than lose it.
+  useEffect(() => {
+    const typed = (id: Field) => (document.getElementById(`plt-lookup-${id}`) as HTMLInputElement | null)?.value ?? ''
+    const early = { number: typed('number'), phone: typed('phone') }
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- what was typed before hydration is only in the DOM */
+    if (early.number || early.phone) setValues((v) => ({ number: v.number || early.number, phone: v.phone || early.phone }))
+  }, [])
 
   const label = { number: copy.number, phone: copy.phone }
   const message = (field: Field, problem: LookupProblem) =>

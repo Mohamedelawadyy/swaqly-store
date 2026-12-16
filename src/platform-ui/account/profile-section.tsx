@@ -101,8 +101,8 @@ function Details({ ctx, token, copy, onExpired, onCustomer, me }: SectionProps &
       </Field>
       <div className="plt-field">
         <span className="plt-field__label">{copy.phone}</span>
-        <p dir="ltr" className="plt-account__phone">
-          {me.phone_display}
+        <p className="plt-account__phone">
+          <bdi dir="ltr">{me.phone_display}</bdi>
         </p>
         <p className="plt-note">{copy.phoneFixed}</p>
       </div>

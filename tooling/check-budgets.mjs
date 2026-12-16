@@ -38,7 +38,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const urls =
     process.argv.length > 2
       ? process.argv.slice(2)
-      : ['/', '/products/white-cotton-shirt', '/categories/men', '/search?q=shirt', '/cart', '/checkout', '/orders/track/demo-token', '/orders', '/pages/about-us', '/unsubscribe/unsub-demo-on'].map((p) => `http://localhost:3123${p}`)
+      : ['/', '/products/white-cotton-shirt', '/categories/men', '/search?q=shirt', '/cart', '/checkout', '/orders/track/demo-token', '/orders', '/pages/about-us', '/unsubscribe/unsub-demo-on', '/account'].map((p) => `http://localhost:3123${p}`)
   let ok = true
   for (const url of urls) {
     const base = new URL(url)
