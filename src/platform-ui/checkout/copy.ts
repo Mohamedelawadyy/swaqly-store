@@ -54,6 +54,13 @@ export interface CheckoutCopy {
   retry: string
   totalUpdated: string
   regionsFailed: string
+  /** {name} and {phone}: the signed-in shopper the order is placed for. */
+  signedInAs: string
+  notYou: string
+  savedAddresses: string
+  newAddress: string
+  sessionEnded: string
+  signIn: string
   regionsRetry: string
   fallback: FallbackLabels
   placing: string
@@ -129,6 +136,12 @@ const ar: CheckoutCopy = {
   retry: 'جرّب تاني',
   totalUpdated: 'الإجمالي اتحدّث',
   regionsFailed: 'معرفناش نجيب قايمة المحافظات.',
+  signedInAs: 'بتطلب باسم {name} · {phone}',
+  notYou: 'مش إنت؟',
+  savedAddresses: 'العناوين المحفوظة',
+  newAddress: 'عنوان جديد',
+  sessionEnded: 'جلستك انتهت. ادخل تاني أو كمّل كضيف.',
+  signIn: 'ادخل',
   regionsRetry: 'حمّل المحافظات تاني',
   fallback: {
     name: 'الاسم بالكامل',
@@ -226,6 +239,12 @@ const en: CheckoutCopy = {
   retry: 'Try again',
   totalUpdated: 'Total updated',
   regionsFailed: "We couldn't load the list of governorates.",
+  signedInAs: 'Ordering as {name} · {phone}',
+  notYou: 'Not you?',
+  savedAddresses: 'Saved addresses',
+  newAddress: 'A new address',
+  sessionEnded: 'Your session ended. Sign in again or continue as a guest.',
+  signIn: 'Sign in',
   regionsRetry: 'Load them again',
   fallback: {
     name: 'Full name',

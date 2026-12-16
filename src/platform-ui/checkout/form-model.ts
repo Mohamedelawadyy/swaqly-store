@@ -193,15 +193,23 @@ export function missingRequired(fields: FormField[], values: FormValues): FieldI
     .map((f) => f.id)
 }
 
-export function toOrderBody(input: { fields: FormField[]; values: FormValues; items: CartLine[]; coupon: string | null }): PlaceOrderInput {
-  const { fields, values, items, coupon } = input
+/** signedIn: the name and phone come from the account (spec 2026-12-16 §10), so customer carries only what else was asked. */
+export function toOrderBody(input: {
+  fields: FormField[]
+  values: FormValues
+  items: CartLine[]
+  coupon: string | null
+  signedIn?: boolean
+}): PlaceOrderInput {
+  const { fields, values, items, coupon, signedIn = false } = input
   const asked = new Set(fields.map((f) => f.id))
-  const customer: NonNullable<PlaceOrderInput['customer']> = { name: text(values.name), phone: normalizePhone(text(values.phone)) }
+  const customer: NonNullable<PlaceOrderInput['customer']> = signedIn ? {} : { name: text(values.name), phone: normalizePhone(text(values.phone)) }
   const email = text(values.email)
   if (asked.has('email') && email) customer.email = email
   if (asked.has('marketing_consent') && values.marketing_consent === true) customer.marketing_consent = true
 
-  const body: PlaceOrderInput = { items, customer }
+  const body: PlaceOrderInput = { items }
+  if (Object.keys(customer).length > 0) body.customer = customer
 
   if (fields.some((f) => f.section === 'address')) {
     const address: Record<string, string> = {}

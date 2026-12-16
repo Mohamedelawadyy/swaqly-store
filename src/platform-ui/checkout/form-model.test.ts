@@ -153,6 +153,14 @@ describe('toOrderBody', () => {
     const body = toOrderBody({ fields: build({ requiresShipping: false }), items, coupon: null, values: { name: 'a', phone: '1' } })
     expect(body.shipping_address).toBeUndefined()
   })
+
+  it('signed in: name and phone come from the account, so customer carries only what else was asked', () => {
+    const fields = build({ requiresShipping: false })
+    const bare = toOrderBody({ fields, items, coupon: null, signedIn: true, values: { name: 'ignored', phone: '0100' } })
+    expect(bare).not.toHaveProperty('customer')
+    const withMore = toOrderBody({ fields, items, coupon: null, signedIn: true, values: { email: 'a@b.co', marketing_consent: true } })
+    expect(withMore.customer).toEqual({ email: 'a@b.co', marketing_consent: true })
+  })
 })
 
 describe('missingRequired', () => {

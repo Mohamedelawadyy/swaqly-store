@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine } from '@/core/contract'
-import type { CustomField, PhoneProof, PlaceOrderInput, ShippingRegions } from '@/core/contract/curated'
+import type { CustomerAddress, CustomerSession, CustomField, PhoneProof, PlaceOrderInput, ShippingRegions } from '@/core/contract/curated'
 import type { CheckoutFormLive } from '@/core/contract/live-extensions'
+import { clearSession, listAddresses, logout, readSession, subscribeSession } from '@/core/modules/account'
 import {
   clearCoupon,
   lineKey,
@@ -70,7 +71,13 @@ type Props = {
   navigate?: (url: string) => void
 }
 
-type Alert = { text: string; whatsapp: boolean }
+type Alert = { text: string; whatsapp: boolean; signIn?: boolean }
+
+const PARTS = ['city', 'area', 'street', 'building', 'notes'] as const
+
+/** A saved address's governorate counts only in a zones store that ships there. */
+const usableRegion = (address: CustomerAddress | null, regions: ShippingRegions | null): string | null =>
+  address && regions?.mode === 'zones' && regions.regions.some((r) => r.code === address.region && r.served !== 'not_served') ? address.region : null
 
 const goTo = (url: string) => location.replace(url)
 
@@ -98,6 +105,10 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
   const [placing, setPlacing] = useState(false)
   const [alert, setAlert] = useState<Alert | null>(null)
   const [verifyPhone, setVerifyPhone] = useState<string | null>(null)
+  /** The signed-in shopper (spec 2026-12-16 §10); null for a guest. */
+  const [session, setSession] = useState<CustomerSession | null>(null)
+  const [book, setBook] = useState<CustomerAddress[] | null>(null)
+  const [picked, setPicked] = useState('')
 
   /** Set at once on submit (state lags a render): a second click while an order is on its way does nothing. */
   const inFlight = useRef(false)
@@ -109,6 +120,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
   const ownWrite = useRef(false)
   const region = useRef<string | null>(null)
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const draftHadAddress = useRef(false)
+  const autoPicked = useRef(false)
 
   const closed = !shop.acceptingOrders || shop.holiday.stopOrders
   const ctx = useMemo(() => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }), [apiUrl, store, locale, deviceId])
@@ -174,7 +187,13 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
     setLines(current)
     setAppliedCoupon(coupon)
     setCouponInput(coupon ?? '')
+    setSession(readSession(window, location.host))
     /* eslint-enable react-hooks/set-state-in-effect */
+    draftHadAddress.current = PARTS.some((part) => {
+      const typed = draft[`address.${part}`]
+      return typeof typed === 'string' && typed.trim() !== ''
+    })
+    const stopSession = subscribeSession(window, location.host, () => setSession(readSession(window, location.host)))
 
     const savedRegion = typeof draft.region === 'string' && draft.region ? draft.region : null
     const regionsCall = fetchRegions(ctx).then((result) => {
@@ -202,13 +221,75 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
     })
     return () => {
       stop()
+      stopSession()
       if (draftTimer.current) clearTimeout(draftTimer.current)
     }
   }, [closed, ctx, price])
 
+  /** A saved address into the address fields (null: empty them, «new address»); the governorate reprices. */
+  const fillAddress = useCallback(
+    (address: CustomerAddress | null, known: ShippingRegions | null) => {
+      setPicked(address?.id ?? '')
+      const code = usableRegion(address, known)
+      setValues((before) => {
+        const next: FormValues = { ...before }
+        for (const part of PARTS) next[`address.${part}`] = address?.[part] ?? ''
+        if (known?.mode === 'zones') next.region = code ?? ''
+        saveDraft(window, location.host, next as Record<string, string | boolean>)
+        return next
+      })
+      setErrors((before) => {
+        const next = { ...before }
+        for (const part of PARTS) delete next[`address.${part}`]
+        delete next.region
+        return next
+      })
+      if (known?.mode === 'zones') {
+        region.current = code
+        const current = readCart(window, location.host)
+        if (current.length) void price(current, readCoupon(window, location.host))
+      }
+    },
+    [price],
+  )
+
+  // Signed in: the address book, once the regions are known; the default fills an empty address the first time.
+  const sessionToken = session?.token ?? null
+  useEffect(() => {
+    if (!sessionToken || !regionsReady) return
+    let live = true
+    void listAddresses(ctx, sessionToken).then((result) => {
+      if (!live || !result.ok) return
+      setBook(result.data)
+      if (autoPicked.current) return
+      autoPicked.current = true
+      const preferred = result.data.find((a) => a.is_default) ?? null
+      if (preferred && !draftHadAddress.current) fillAddress(preferred, regions)
+    })
+    return () => {
+      live = false
+    }
+  }, [ctx, sessionToken, regionsReady, regions, fillAddress])
+
+  /** Not signed in any more («not you?», or a 401): the name and phone are asked again. */
+  const dropSession = () => {
+    clearSession(window, location.host)
+    setSession(null)
+    setBook(null)
+    autoPicked.current = false
+  }
+
+  const notYou = () => {
+    const old = sessionToken
+    if (picked) fillAddress(null, regions)
+    dropSession()
+    // Best effort: the session is gone from this browser either way.
+    if (old) void logout(ctx, old)
+  }
+
   const quote = priced?.status === 'priced' ? priced.quote : null
   const requiresShipping = quote?.requires_shipping ?? true
-  const fields = useMemo(
+  const allFields = useMemo(
     () =>
       buildForm({
         form: shop.checkoutForm,
@@ -220,6 +301,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
       }),
     [shop.checkoutForm, shop.checkoutFields, shop.consentText, requiresShipping, regions, copy],
   )
+  // Signed in, the name and phone are the account's: not asked (spec 2026-12-16 §10).
+  const fields = useMemo(() => (session ? allFields.filter((f) => f.id !== 'name' && f.id !== 'phone') : allFields), [allFields, session])
 
   const setValue = (id: FieldId, value: string | boolean) => {
     const next = { ...values, [id]: value }
@@ -294,7 +377,16 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
       (remembered && phone && remembered.phones.includes(normalizePhone(phone)) ? remembered.token : null)
     const full: PlaceOrderInput = proof ? { ...body, phone_verification_token: proof } : body
     const key = attemptKey(window, host, fingerprint(full))
-    const step = nextStep(await placeOrder(ctx, full, key), phone)
+    const token = session?.token ?? null
+    const result = await placeOrder(ctx, full, key, token)
+    if (token && !result.ok && result.status === 401) {
+      // Nothing was saved: the session ended. Ask for the name and phone again, or sign in and come back.
+      dropSession()
+      setAlert({ text: copy.sessionEnded, whatsapp: false, signIn: true })
+      release()
+      return
+    }
+    const step = nextStep(result, phone)
 
     switch (step.kind) {
       case 'done':
@@ -364,7 +456,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
       document.getElementById(fieldDomId(missing[0]!))?.focus()
       return
     }
-    const body = toOrderBody({ fields, values, items: readCart(window, location.host), coupon: appliedCoupon })
+    const body = toOrderBody({ fields, values, items: readCart(window, location.host), coupon: appliedCoupon, signedIn: !!session })
     void send(body)
   }
 
@@ -482,6 +574,34 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
                   {section.key === 'extra' ? <span className="plt-checkout__aside">{copy.extraNote}</span> : null}
                 </h2>
                 <div className="plt-checkout__fields">
+                  {section.key === 'contact' && session ? (
+                    <div className="plt-checkout__who">
+                      <WhoOrders template={copy.signedInAs} name={session.customer.name} phone={session.customer.phone_display} />
+                      <button type="button" className="plt-link" onClick={notYou}>
+                        {copy.notYou}
+                      </button>
+                    </div>
+                  ) : null}
+                  {section.key === 'address' && book && book.length > 0 ? (
+                    <div className="plt-field plt-checkout__saved">
+                      <label htmlFor="plt-saved-address" className="plt-field__label">
+                        {copy.savedAddresses}
+                      </label>
+                      <select
+                        id="plt-saved-address"
+                        className="plt-input plt-select"
+                        value={picked}
+                        onChange={(e) => fillAddress(book.find((a) => a.id === e.target.value) ?? null, regions)}
+                      >
+                        {book.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {[a.label, a.street, a.city].filter(Boolean).join(' — ')}
+                          </option>
+                        ))}
+                        <option value="">{copy.newAddress}</option>
+                      </select>
+                    </div>
+                  ) : null}
                   {section.fields.map((field) => (
                     <Field
                       key={field.id}
@@ -572,6 +692,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
           {alert ? (
             <div ref={alertRef} role="alert" tabIndex={-1} className="plt-alert plt-checkout__alert">
               <p>{alert.text}</p>
+              {alert.signIn ? <a href={`${localizedHref(locale, '/account/login')}?next=checkout`}>{copy.signIn}</a> : null}
               {alert.whatsapp && shop.whatsapp ? (
                 <a href={`https://wa.me/${shop.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
                   {copy.whatsapp}
@@ -601,5 +722,17 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
         onClose={closeCode}
       />
     </div>
+  )
+}
+
+/** «Ordering as {name} · {phone}», the number kept left to right inside Arabic. */
+function WhoOrders({ template, name, phone }: { template: string; name: string; phone: string }) {
+  const [before, after = ''] = fill(template, { name, phone: '{phone}' }).split('{phone}')
+  return (
+    <span>
+      {before}
+      <bdi dir="ltr">{phone}</bdi>
+      {after}
+    </span>
   )
 }

@@ -11,9 +11,19 @@ export type ConfirmationAnswer = { outcome: ConfirmationOutcome; order: PublicOr
 const isAnswer = (value: unknown): value is ConfirmationAnswer =>
   isObject(value) && typeof value.outcome === 'string' && isOrder(value.order)
 
-/** One attempt = one key: send the same key again after a dropped connection and the backend answers the same order. */
-export function placeOrder(ctx: RequestContext, body: PlaceOrderInput, idempotencyKey: string): Promise<CallResult<PublicOrder>> {
-  return storefrontCall(ctx, 'POST', '/orders', { body, headers: { 'Idempotency-Key': idempotencyKey }, accept: isOrder })
+/**
+ * One attempt = one key: send the same key again after a dropped connection and the backend answers the same order.
+ * sessionToken: a signed-in shopper's order (name and phone from the account, no phone code).
+ */
+export function placeOrder(
+  ctx: RequestContext,
+  body: PlaceOrderInput,
+  idempotencyKey: string,
+  sessionToken?: string | null,
+): Promise<CallResult<PublicOrder>> {
+  const headers: Record<string, string> = { 'Idempotency-Key': idempotencyKey }
+  if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`
+  return storefrontCall(ctx, 'POST', '/orders', { body, headers, accept: isOrder })
 }
 
 export function trackOrder(ctx: RequestContext, token: string, signal?: AbortSignal): Promise<CallResult<PublicOrder>> {

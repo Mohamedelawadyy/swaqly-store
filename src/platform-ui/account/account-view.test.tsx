@@ -11,8 +11,11 @@ const copy = accountCopy('ar')
 const KEY = `souqly:session:${location.host}`
 let logins = 0
 
-function view(path: string[] = [], signup = false) {
-  return draw(<AccountView apiUrl={API} store="demo" locale="ar" deviceId="device-1" country="EG" path={path} signup={signup} copy={copy} />)
+let navigated: string[] = []
+function view(path: string[] = [], signup = false, next: 'checkout' | null = null) {
+  return draw(
+    <AccountView apiUrl={API} store="demo" locale="ar" deviceId="device-1" country="EG" path={path} signup={signup} next={next} copy={copy} navigate={(url) => navigated.push(url)} />,
+  )
 }
 
 const signedIn = () =>
@@ -32,6 +35,7 @@ beforeEach(() => {
   localStorage.clear()
   resetAccountMocks()
   logins = 0
+  navigated = []
   server.use(
     http.post(`${API}/storefront/auth/login`, () => {
       logins += 1
@@ -43,6 +47,15 @@ beforeEach(() => {
 })
 
 describe('signed out', () => {
+  it('signed in from checkout (?next=checkout): back to checkout', async () => {
+    view(['login'], false, 'checkout')
+    type(copy.phone, MOCK_ACCOUNT_PHONE)
+    type(copy.password, MOCK_PASSWORD)
+    fireEvent.click(screen.getByRole('button', { name: copy.signIn }))
+    await waitFor(() => expect(navigated).toEqual(['/checkout']))
+    expect(localStorage.getItem(KEY)).not.toBeNull()
+  })
+
   it('any account page asks to sign in; the right password opens my orders and keeps the session', async () => {
     view(['addresses'])
     expect(await screen.findByRole('heading', { level: 1, name: copy.signInTitle })).toBeInTheDocument()

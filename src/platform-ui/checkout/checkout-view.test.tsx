@@ -2,6 +2,7 @@ import { fireEvent, render as draw, screen, waitFor, within } from '@testing-lib
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CustomField } from '@/core/contract/curated'
 import { readCheckoutForm } from '@/core/contract/live-extensions'
+import { accountHandlers, MOCK_SESSION_TOKEN, resetAccountMocks } from '@/core/modules/account/account.mocks'
 import { cartKey, readCart } from '@/core/modules/cart'
 import { checkoutHandlers } from '@/core/modules/checkout/checkout.mocks'
 import { formatMoney } from '@/core/shared/money'
@@ -227,7 +228,7 @@ describe('CheckoutView', () => {
 
 describe('placing the order', () => {
   const ORDERS = `${API}/storefront/orders`
-  type Sent = { key: string | null; body: Record<string, unknown> }
+  type Sent = { key: string | null; auth: string | null; body: Record<string, unknown> }
   let sent: Sent[] = []
 
   /** Records every order request; answers from the script, then like the dev mocks. */
@@ -235,7 +236,7 @@ describe('placing the order', () => {
     server.use(
       http.post(ORDERS, async ({ request }) => {
         const body = (await request.json()) as Record<string, unknown>
-        sent.push({ key: request.headers.get('idempotency-key'), body })
+        sent.push({ key: request.headers.get('idempotency-key'), auth: request.headers.get('authorization'), body })
         const next = script[sent.length - 1]
         if (next) return next(body)
         const phone = (body.customer as { phone?: string } | undefined)?.phone
@@ -462,6 +463,90 @@ describe('placing the order', () => {
     releaseOrder()
     await waitFor(() => expect(navigated).toHaveLength(1))
     expect(sent).toHaveLength(2)
+  })
+
+  describe('signed in', () => {
+    const SESSION = `souqly:session:${location.host}`
+    const signIn = () =>
+      localStorage.setItem(
+        SESSION,
+        JSON.stringify({
+          token: MOCK_SESSION_TOKEN,
+          token_type: 'Bearer',
+          expires_at: '2099-01-01T00:00:00Z',
+          customer: { name: 'منى سامي', phone: '+201001234567', phone_display: '+20 100 123 4567', email: null, marketing_consent: false, credit_balance: 0, points_balance: 0 },
+        }),
+      )
+    const open = async () => {
+      seedCart()
+      answerQuotes(() => quoteFixture)
+      renderCheckout()
+      await screen.findByTestId('plt-due')
+    }
+    const saved = () => screen.getByLabelText(copy.savedAddresses) as HTMLSelectElement
+
+    beforeEach(() => {
+      resetAccountMocks()
+      server.use(...accountHandlers)
+      signIn()
+    })
+
+    it('no name or phone: who is ordering, the default address filled in, and the order sent with the session', async () => {
+      answerOrders()
+      await open()
+      expect(screen.queryByLabelText(/الاسم بالكامل/)).toBeNull()
+      expect(screen.queryByLabelText(/رقم الموبايل/)).toBeNull()
+      expect(screen.getByRole('button', { name: copy.notYou }).parentElement).toHaveTextContent(
+        copy.signedInAs.replace('{name}', 'منى سامي').replace('{phone}', '+20 100 123 4567'),
+      )
+      await waitFor(() => expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة'))
+      expect(screen.getByLabelText(/الشارع/)).toHaveValue('9 شارع 233')
+      expect(saved().value).toBe('addr-home')
+      fireEvent.click(confirm())
+      await waitFor(() => expect(navigated).toHaveLength(1))
+      expect(sent[0]!.auth).toBe(`Bearer ${MOCK_SESSION_TOKEN}`)
+      expect(sent[0]!.body).not.toHaveProperty('customer')
+      expect(sent[0]!.body).not.toHaveProperty('phone_verification_token')
+      expect(sent[0]!.body.shipping_address).toMatchObject({ city: 'القاهرة', street: '9 شارع 233' })
+    })
+
+    it('an address typed in the draft stays; a saved one fills the fields and «new address» empties them', async () => {
+      sessionStorage.setItem(`souqly:checkout-draft:${location.host}`, JSON.stringify({ 'address.city': 'طنطا', 'address.street': 'شارع البحر' }))
+      await open()
+      await screen.findByLabelText(copy.savedAddresses)
+      expect(screen.getByLabelText(/المدينة/)).toHaveValue('طنطا')
+      expect(saved().value).toBe('')
+      fireEvent.change(saved(), { target: { value: 'addr-home' } })
+      expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة')
+      expect(screen.getByLabelText(/العمارة/)).toHaveValue('عمارة 4، الدور 3')
+      fireEvent.change(saved(), { target: { value: '' } })
+      expect(screen.getByLabelText(/المدينة/)).toHaveValue('')
+    })
+
+    it('«not you?» signs out and brings the name and phone back', async () => {
+      await open()
+      fireEvent.click(screen.getByRole('button', { name: copy.notYou }))
+      expect(await screen.findByLabelText(/الاسم بالكامل/)).toBeInTheDocument()
+      expect(screen.queryByLabelText(copy.savedAddresses)).toBeNull()
+      expect(localStorage.getItem(SESSION)).toBeNull()
+    })
+
+    it('401: the session is cleared, the fields come back, and the sign-in link returns to checkout', async () => {
+      answerOrders(() =>
+        HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' }, { status: 401 }),
+      )
+      await open()
+      await waitFor(() => expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة'))
+      fireEvent.click(confirm())
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent(copy.sessionEnded)
+      expect(within(alert).getByRole('link', { name: copy.signIn })).toHaveAttribute('href', '/account/login?next=checkout')
+      expect(screen.getByLabelText(/الاسم بالكامل/)).toBeInTheDocument()
+      expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة')
+      expect(localStorage.getItem(SESSION)).toBeNull()
+      expect(sent).toHaveLength(1)
+      expect(confirm()).toBeEnabled()
+    })
   })
 })
 

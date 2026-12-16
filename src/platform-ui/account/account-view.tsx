@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Account, CustomerSession } from '@/core/contract/curated'
 import { getMe, logout } from '@/core/modules/account/account.api'
 import { clearSession, readSession, saveSession, subscribeSession, updateSessionCustomer } from '@/core/modules/account/session.store'
-import type { Locale } from '@/core/shared/i18n'
+import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { ResetPassword, SignIn, SignUp } from './auth-forms'
 import { AddressesSection } from './addresses-section'
 import type { AccountCopy } from './copy'
@@ -28,12 +28,18 @@ type Props = {
   path: string[]
   /** ?signup=1 (the newsletter's button): open sign up. */
   signup: boolean
+  /** ?next=checkout (the checkout's sign-in link): back there once signed in. */
+  next?: 'checkout' | null
   copy: AccountCopy
+  /** Leaves the page; tests pass their own. */
+  navigate?: (url: string) => void
 }
+
+const leave = (url: string) => location.assign(url)
 
 const SECTIONS: Section[] = ['orders', 'addresses', 'profile']
 
-export function AccountView({ apiUrl, store, locale, deviceId, country, path, signup, copy }: Props) {
+export function AccountView({ apiUrl, store, locale, deviceId, country, path, signup, next = null, copy, navigate = leave }: Props) {
   const route = useMemo(() => sectionOf(path, signup), [path, signup])
   /** undefined until this browser's storage is read. */
   const [session, setSession] = useState<CustomerSession | null | undefined>(undefined)
@@ -82,6 +88,10 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
 
   const signedIn = (fresh: CustomerSession) => {
     saveSession(window, location.host, fresh)
+    if (next === 'checkout') {
+      navigate(localizedHref(locale, '/checkout'))
+      return
+    }
     setNotice(null)
     setSession(fresh)
     show(route.section)
