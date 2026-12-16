@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseCatalogQuery } from '@/core/modules/catalog'
 import type { ProductEntity, StorefrontRender } from '@/core'
 import fixture from '@/core/test/fixtures/render-product.demo.json'
+import { aboutUs, pageRender, shipping } from '@/core/test/fixtures/pages'
 import { catalogRobots, pageMeta, productJsonLd } from './seo'
 
 const render = fixture as unknown as StorefrontRender
@@ -96,5 +97,17 @@ describe('catalogue pages', () => {
   it('search is never indexed; other pages are left alone', () => {
     expect(catalogRobots(search, query({}), 'https://shop.test', 'ar')).toEqual({ noindex: true, canonical: null })
     expect(catalogRobots(render, null, 'https://shop.test', 'ar')).toEqual({ noindex: false, canonical: null })
+  })
+})
+
+describe('free pages', () => {
+  it('seo.title, then the title, in the asked language or the other', () => {
+    expect(pageMeta(pageRender(aboutUs), 'Nile', 'ar')).toEqual({ title: 'حكاية متجر النيل | Nile', description: 'إزاي بدأنا وبنشتغل إزاي.' })
+    expect(pageMeta(pageRender(aboutUs), 'Nile', 'en')).toEqual({ title: 'About us | Nile', description: null })
+    expect(pageMeta(pageRender(shipping), 'Nile', 'en')).toEqual({ title: 'سياسة الشحن | Nile', description: null })
+  })
+
+  it('indexed under its own address', () => {
+    expect(catalogRobots(pageRender(aboutUs), null, 'https://shop.test', 'en')).toEqual({ noindex: false, canonical: 'https://shop.test/en/pages/about-us' })
   })
 })

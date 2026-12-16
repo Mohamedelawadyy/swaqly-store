@@ -36,8 +36,8 @@ const searchTitles = {
 }
 
 /**
- * The page's <title> and meta description: a product's own SEO text; a category's name; the search words (or "all
- * products"); else the store's name.
+ * The page's <title> and meta description: a product's or free page's own SEO text (else its name or title); a
+ * category's name; the search words (or "all products"); else the store's name.
  */
 export function pageMeta(
   render: StorefrontRender,
@@ -55,6 +55,11 @@ export function pageMeta(
     const name = pickText(entity.name, locale) ?? entity.name_text
     return { title: `${name} | ${storeName}`, description: null }
   }
+  if (render.type === 'page' && entity && entity.type === 'page') {
+    // This language first (its SEO title, then its title), then the other language's, like a product.
+    const title = entity.seo.title[locale]?.trim() || entity.title[locale]?.trim() || pickText(entity.seo.title, locale) || pickText(entity.title, locale) || entity.slug
+    return { title: `${title} | ${storeName}`, description: entity.seo.description[locale]?.trim() || null }
+  }
   if (!isProductEntity(entity)) return { title: storeName, description: null }
   const title = entity.seo.title[locale]?.trim() || entity.name
   const description = entity.seo.description[locale]?.trim() || null
@@ -63,7 +68,8 @@ export function pageMeta(
 
 /**
  * Search engines and the catalogue (spec §9): a clean category is indexed under its own address; with filters, sort,
- * page or rating it is not, and points at the clean one; search is never indexed. Other pages: left alone.
+ * page or rating it is not, and points at the clean one; search is never indexed. A free page is indexed under its own
+ * address. Other pages: left alone.
  */
 export function catalogRobots(
   render: StorefrontRender,
@@ -72,6 +78,7 @@ export function catalogRobots(
   locale: Locale,
 ): { noindex: boolean; canonical: string | null } {
   if (render.type === 'search') return { noindex: true, canonical: null }
+  if (render.type === 'page') return { noindex: false, canonical: origin + localizedHref(locale, render.path) }
   if (render.type !== 'category') return { noindex: false, canonical: null }
   return { noindex: query ? isFiltered(query) : false, canonical: origin + localizedHref(locale, render.path) }
 }

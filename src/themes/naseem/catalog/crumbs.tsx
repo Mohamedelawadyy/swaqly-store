@@ -6,7 +6,6 @@ const hrefOf = (c: Category, locale: Locale) => localizedHref(locale, `/categori
 
 /** Home / every category above this one / this one (from parent_id in the store's category list). */
 export function Crumbs({ category, categories, locale }: { category: Category; categories: Category[]; locale: Locale }) {
-  const t = catalogCopy[locale]
   const byId = new Map(categories.map((c) => [c.id, c]))
   const above: Category[] = []
   const seen = new Set([category.id])
@@ -15,6 +14,12 @@ export function Crumbs({ category, categories, locale }: { category: Category; c
     above.unshift(parent)
     parent = parent.parent_id ? byId.get(parent.parent_id) : undefined
   }
+  return <Trail above={above.map((c) => ({ key: c.id, name: nameOf(c, locale), href: hrefOf(c, locale) }))} current={nameOf(category, locale)} locale={locale} />
+}
+
+/** Home / the links above / the page itself (not a link). */
+export function Trail({ above = [], current, locale }: { above?: { key: string; name: string; href: string }[]; current: string; locale: Locale }) {
+  const t = catalogCopy[locale]
   return (
     <nav aria-label={t.crumbs} className="nsm:pt-5 nsm:text-sm nsm:text-muted">
       <ol className="nsm:flex nsm:flex-wrap nsm:items-center nsm:gap-x-2 nsm:gap-y-1">
@@ -24,17 +29,17 @@ export function Crumbs({ category, categories, locale }: { category: Category; c
           </a>
         </li>
         {above.map((c) => (
-          <li key={c.id} className="nsm:flex nsm:items-center nsm:gap-2">
+          <li key={c.key} className="nsm:flex nsm:items-center nsm:gap-2">
             <span aria-hidden="true">/</span>
-            <a href={hrefOf(c, locale)} className="nsm:hover:text-primary">
-              {nameOf(c, locale)}
+            <a href={c.href} className="nsm:hover:text-primary">
+              {c.name}
             </a>
           </li>
         ))}
         <li className="nsm:flex nsm:items-center nsm:gap-2">
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="nsm:font-medium nsm:text-ink">
-            {nameOf(category, locale)}
+            {current}
           </span>
         </li>
       </ol>

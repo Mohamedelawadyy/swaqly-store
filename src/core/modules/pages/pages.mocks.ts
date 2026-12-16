@@ -1,6 +1,7 @@
 import { http, type HttpHandler } from 'msw'
 import type { Category, ProductEntity, StorefrontRender } from '../../contract'
 import { catalogCategories } from '@/core/test/fixtures/catalog-products'
+import { pageRender, storePages } from '@/core/test/fixtures/pages'
 import render from '@/core/test/fixtures/render-index.demo.json'
 import productRender from '@/core/test/fixtures/render-product.demo.json'
 import { apiUrl, ok } from '../../mocks/http'
@@ -69,8 +70,8 @@ const searchPage = (): StorefrontRender => ({
 
 /**
  * GET /storefront/render: "/" is the demo home page; three products (one with sizes, one without, one sold out);
- * /categories/{men|women|men-shirts} the category pages; /search the search page; anything else is the backend's
- * 404 page.
+ * /categories/{men|women|men-shirts} the category pages; /search the search page; /pages/{about-us|shipping} free
+ * pages; anything else is the backend's 404 page.
  */
 export const pagesHandlers: HttpHandler[] = [
   http.get(apiUrl('/render'), ({ request }) => {
@@ -82,6 +83,8 @@ export const pagesHandlers: HttpHandler[] = [
     if (path === '/search') return ok(searchPage())
     const category = path.startsWith('/categories/') ? catalogCategories.find((c) => `/categories/${c.slug}` === path) : undefined
     if (category) return ok(categoryPage(path, category))
+    const page = storePages.find((p) => `/pages/${p.slug}` === path)
+    if (page) return ok(pageRender(page))
     return notFound(path)
   }),
 ]
