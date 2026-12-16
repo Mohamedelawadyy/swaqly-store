@@ -11,7 +11,7 @@ const copy = accountCopy('ar')
 let posts = 0
 
 const section = (onExpired = vi.fn()) => {
-  draw(<AddressesSection ctx={ctx} token={MOCK_SESSION_TOKEN} locale="ar" copy={copy} country="EG" onExpired={onExpired} />)
+  draw(<AddressesSection ctx={ctx} token={MOCK_SESSION_TOKEN} locale="ar" copy={copy} country="EG" onExpired={onExpired} onCustomer={() => {}} />)
   return onExpired
 }
 const cards = () => within(screen.getByRole('list', { name: copy.addresses })).getAllByRole('listitem')

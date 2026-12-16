@@ -1195,6 +1195,14 @@
 .plt-account__form {
   grid-template-columns: 1fr;
 }
+.plt-account__phone {
+  margin: 0;
+  font-weight: 600;
+  text-align: start;
+}
+.plt-account__form + .plt-account__form {
+  margin-top: 1rem;
+}
 .plt-account__confirm {
   display: grid;
   gap: 0.4rem;

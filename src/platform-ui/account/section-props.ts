@@ -1,3 +1,4 @@
+import type { Account } from '@/core/contract/curated'
 import type { Locale } from '@/core/shared/i18n'
 import type { RequestContext } from '@/core/shared/http/request-context'
 import type { AccountCopy } from './copy'
@@ -10,4 +11,6 @@ export type SectionProps = {
   copy: AccountCopy
   country: string
   onExpired: () => void
+  /** The shopper as the server has them now (after the profile is saved). */
+  onCustomer: (customer: Account) => void
 }

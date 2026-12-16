@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { CustomerSession } from '@/core/contract/curated'
+import type { Account, CustomerSession } from '@/core/contract/curated'
 import { getMe, logout } from '@/core/modules/account/account.api'
 import { clearSession, readSession, saveSession, subscribeSession, updateSessionCustomer } from '@/core/modules/account/session.store'
 import type { Locale } from '@/core/shared/i18n'
@@ -72,6 +72,12 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
     }
   }, [ctx, token, expire])
 
+  // The profile was saved: the greeting and the stored session follow.
+  const customerChanged = useCallback((customer: Account) => {
+    updateSessionCustomer(window, location.host, customer)
+    setSession(readSession(window, location.host))
+  }, [])
+
   const show = (next: Section | AuthScreen) => window.history.replaceState(window.history.state, '', sectionHref(locale, next))
 
   const signedIn = (fresh: CustomerSession) => {
@@ -121,7 +127,7 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
 
   const section = route.section
   const title = { orders: copy.orders, addresses: copy.addresses, profile: copy.profile }[section]
-  const props = { ctx, token: session.token, locale, copy, country, onExpired: expire }
+  const props = { ctx, token: session.token, locale, copy, country, onExpired: expire, onCustomer: customerChanged }
 
   return (
     <div className="plt-page plt-account">
