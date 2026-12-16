@@ -1186,3 +1186,9 @@
     border-radius: var(--_radius);
   }
 }
+.plt-account__more {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
