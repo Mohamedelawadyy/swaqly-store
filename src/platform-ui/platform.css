@@ -1051,3 +1051,138 @@
   font-size: 1.25rem;
   font-weight: 700;
 }
+
+/* ── The shopper's account (spec 2026-12-16) ── */
+.plt-page.plt-account:not(.plt-lookup) {
+  max-width: 64rem;
+}
+.plt-account__notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--_radius);
+  background: var(--_soft);
+  font-weight: 600;
+}
+.plt-account__switch {
+  margin-top: 1.25rem;
+  color: var(--_muted);
+}
+.plt-account__steps {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  color: var(--_muted);
+  font-size: 0.875rem;
+}
+.plt-account__steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.plt-account__steps li + li::before {
+  content: '—';
+  margin-inline-end: 0.35rem;
+}
+.plt-account__steps span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--_line);
+}
+.plt-account__steps .is-current {
+  color: var(--_text);
+  font-weight: 700;
+}
+.plt-account__steps .is-current span {
+  border-color: transparent;
+  background-image: var(--_brand);
+  color: var(--_on-primary);
+}
+.plt-account__hello {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.plt-account__layout {
+  display: grid;
+  gap: 1.5rem;
+}
+.plt-account__nav ul {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.plt-account__nav a,
+.plt-account__nav button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--_line);
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--_text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--_surface);
+}
+.plt-account__nav a[aria-current='page'] {
+  border-color: transparent;
+  background-image: var(--_brand);
+  color: var(--_on-primary);
+}
+.plt-account__main {
+  min-width: 0;
+}
+.plt-account__list {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plt-account__card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background: var(--_surface);
+  box-shadow: var(--_shadow-soft);
+}
+.plt-account__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.plt-account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+@media (min-width: 52rem) {
+  .plt-account__layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .plt-account__nav ul {
+    flex-direction: column;
+  }
+  .plt-account__nav a,
+  .plt-account__nav button {
+    width: 100%;
+    border-radius: var(--_radius);
+  }
+}

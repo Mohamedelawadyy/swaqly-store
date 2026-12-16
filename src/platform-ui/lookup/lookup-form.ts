@@ -7,7 +7,7 @@ export type LookupRead =
   | { ok: false; errors: Partial<Record<keyof LookupInput, LookupProblem>> }
 
 /** Arabic-Indic and Persian digits as 0–9: phones type them. */
-const westernDigits = (raw: string) => raw.replace(/[٠-٩۰-۹]/g, (d) => String((d.charCodeAt(0) & 0xf) % 10))
+export const westernDigits = (raw: string) => raw.replace(/[٠-٩۰-۹]/g, (d) => String((d.charCodeAt(0) & 0xf) % 10))
 
 /**
  * What the lookup form sends (spec 2026-12-16 §4): the number without "#" or spaces, digits only and above 0; the phone
@@ -23,4 +23,11 @@ export function readLookup(input: LookupInput): LookupRead {
   else if (!/^\+?\d{6,15}$/.test(phone)) errors.phone = 'invalid'
   if (errors.number || errors.phone) return { ok: false, errors }
   return { ok: true, number: Number(number), phone }
+}
+
+/** A phone as typed → as checkout sends it; '' when empty, null when it cannot be a number. */
+export function readPhone(raw: string): string | null {
+  const phone = normalizePhone(westernDigits(raw).trim())
+  if (phone === '') return ''
+  return /^\+?\d{6,15}$/.test(phone) ? phone : null
 }

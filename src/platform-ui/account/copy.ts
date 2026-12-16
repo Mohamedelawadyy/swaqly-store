@@ -1,0 +1,364 @@
+import type { OrderStatus } from '@/core/contract/curated'
+import type { Locale } from '@/core/shared/i18n'
+
+/** The account pages' words. Templates: {name}, {phone}, {s} seconds, {n} a count, {m} a total, {number} an order. */
+export interface AccountCopy {
+  pageTitle: string
+  needsJs: string
+  loading: string
+  // shell
+  hello: string
+  nav: string
+  orders: string
+  addresses: string
+  profile: string
+  signOut: string
+  expired: string
+  // phone and password fields
+  phone: string
+  password: string
+  newPassword: string
+  passwordHint: string
+  passwordWeak: string
+  required: string
+  phoneInvalid: string
+  // sign in
+  signInTitle: string
+  signInLead: string
+  signIn: string
+  wrongCredentials: string
+  locked: string
+  forgot: string
+  noAccount: string
+  createAccount: string
+  // sign up
+  signUpTitle: string
+  signUpLead: string
+  steps: { phone: string; code: string; details: string }
+  stepsLabel: string
+  sendCode: string
+  haveAccount: string
+  alreadyAccount: string
+  name: string
+  email: string
+  optional: string
+  emailInvalid: string
+  marketing: string
+  confirmedPhone: string
+  createButton: string
+  // reset
+  resetTitle: string
+  resetLead: string
+  resetButton: string
+  noAccountForPhone: string
+  // code
+  codeSent: string
+  codeLabel: string
+  codeCheck: string
+  codeBad: string
+  codeInvalid: string
+  codeExpired: string
+  codeResend: string
+  codeResendIn: string
+  codeNew: string
+  codeLimit: string
+  codeCantSend: string
+  changePhone: string
+  proofExpired: string
+  // common
+  failed: string
+  tooMany: string
+  retry: string
+  saved: string
+  save: string
+  cancel: string
+  // orders
+  ordersEmpty: string
+  ordersEmptyHint: string
+  findOrder: string
+  orderNumber: string
+  items: string
+  paidInFull: string
+  due: string
+  details: string
+  orderAgain: string
+  addedAll: string
+  addedSome: string
+  noneAvailable: string
+  unavailable: string
+  goToCart: string
+  notTaking: string
+  more: string
+  status: Record<OrderStatus, string>
+  // addresses
+  addressesEmpty: string
+  newAddress: string
+  editAddress: string
+  defaultBadge: string
+  makeDefault: string
+  edit: string
+  remove: string
+  removeConfirm: string
+  removeYes: string
+  removeNote: string
+  lastUsed: string
+  label: string
+  labelHint: string
+  city: string
+  area: string
+  street: string
+  building: string
+  notes: string
+  region: string
+  choose: string
+  defaultRequired: string
+  // profile
+  profileTitle: string
+  passwordTitle: string
+  currentPassword: string
+  currentWrong: string
+  passwordChanged: string
+  sessionNote: string
+  phoneFixed: string
+  updatePassword: string
+}
+
+const ar: AccountCopy = {
+  pageTitle: 'حسابي | {store}',
+  needsJs: 'الصفحة دي محتاجة JavaScript يكون شغال في المتصفح.',
+  loading: 'بنحمّل…',
+  hello: 'أهلًا، {name}',
+  nav: 'حسابي',
+  orders: 'طلباتي',
+  addresses: 'عناويني',
+  profile: 'بياناتي والأمان',
+  signOut: 'تسجيل الخروج',
+  expired: 'جلستك انتهت، ادخل تاني.',
+  phone: 'رقم الموبايل',
+  password: 'كلمة السر',
+  newPassword: 'كلمة السر الجديدة',
+  passwordHint: '8 حروف على الأقل، فيها حروف وأرقام.',
+  passwordWeak: 'كلمة السر لازم تبقى 8 حروف على الأقل وفيها حروف وأرقام.',
+  required: 'اكتب {name}',
+  phoneInvalid: 'رقم الموبايل مش مظبوط',
+  signInTitle: 'أهلًا بعودتك',
+  signInLead: 'ادخل برقم موبايلك وكلمة السر، من غير أكواد.',
+  signIn: 'دخول',
+  wrongCredentials: 'رقم الموبايل أو كلمة السر غلط.',
+  locked: 'حاولت كتير. جرّب تاني بعد {s} ثانية.',
+  forgot: 'نسيت كلمة السر؟',
+  noAccount: 'مالكش حساب؟',
+  createAccount: 'اعمل حساب',
+  signUpTitle: 'اعمل حساب',
+  signUpLead: 'هنبعتلك كود على رقمك نتأكد بيه مرة واحدة بس.',
+  steps: { phone: 'الرقم', code: 'الكود', details: 'البيانات' },
+  stepsLabel: 'خطوات إنشاء الحساب',
+  sendCode: 'ابعت الكود',
+  haveAccount: 'عندك حساب؟',
+  alreadyAccount: 'الرقم ده عليه حساب بالفعل.',
+  name: 'الاسم',
+  email: 'الإيميل',
+  optional: 'اختياري',
+  emailInvalid: 'الإيميل مش مظبوط',
+  marketing: 'ابعتولي العروض والجديد',
+  confirmedPhone: 'الرقم اتأكد',
+  createButton: 'اعمل الحساب',
+  resetTitle: 'نسيت كلمة السر',
+  resetLead: 'هنبعتلك كود على رقمك، وبعدها تختار كلمة سر جديدة.',
+  resetButton: 'غيّر كلمة السر وادخل',
+  noAccountForPhone: 'الرقم ده مالوش حساب.',
+  codeSent: 'اكتب الكود اللي وصلك على ',
+  codeLabel: 'الكود',
+  codeCheck: 'تأكيد',
+  codeBad: 'الكود من 4 لـ 8 أرقام',
+  codeInvalid: 'الكود غلط، فاضلك {n} محاولات',
+  codeExpired: 'الكود خلص وقته.',
+  codeResend: 'ابعت الكود تاني',
+  codeResendIn: 'ابعت تاني بعد {s} ثانية',
+  codeNew: 'ابعت كود جديد',
+  codeLimit: 'بعتنا أكواد كتير للرقم ده، جرّب بعد ساعة.',
+  codeCantSend: 'مش قادرين نبعت الكود دلوقتي، جرّب بعدين.',
+  changePhone: 'غيّر الرقم',
+  proofExpired: 'تأكيد الرقم خلص وقته، أكّده تاني.',
+  failed: 'حصلت مشكلة، جرّب تاني.',
+  tooMany: 'حاولت كتير، استنى دقيقة وجرّب تاني.',
+  retry: 'جرّب تاني',
+  saved: 'اتحفظ',
+  save: 'احفظ',
+  cancel: 'إلغاء',
+  ordersEmpty: 'لسه مطلبتش حاجة بالحساب ده.',
+  ordersEmptyHint: 'الطلبات اللي اتعملت من غير دخول مش بتظهر هنا، بس تقدر تتابعها برقمها.',
+  findOrder: 'تتبع طلب برقمه',
+  orderNumber: 'طلب #{number}',
+  items: '{n} قطعة',
+  paidInFull: 'مدفوع بالكامل',
+  due: 'المطلوب عند الاستلام {amount}',
+  details: 'التفاصيل',
+  orderAgain: 'اطلبه تاني',
+  addedAll: 'ضفنا كل المنتجات للسلة.',
+  addedSome: 'ضفنا {n} من {m} منتجات للسلة.',
+  noneAvailable: 'المنتجات دي مش متاحة دلوقتي.',
+  unavailable: 'مش متاح: {names}',
+  goToCart: 'روح للسلة',
+  notTaking: 'المتجر مش بياخد طلبات دلوقتي.',
+  more: 'عرض المزيد',
+  status: {
+    pending: 'مستني التأكيد',
+    confirmed: 'اتأكد',
+    processing: 'بيتجهز',
+    shipped: 'اتشحن',
+    delivered: 'اتسلّم',
+    cancelled: 'ملغي',
+    returned: 'مرتجع',
+  },
+  addressesEmpty: 'مفيش عناوين محفوظة لسه.',
+  newAddress: 'عنوان جديد',
+  editAddress: 'تعديل العنوان',
+  defaultBadge: 'الافتراضي',
+  makeDefault: 'خليه الافتراضي',
+  edit: 'تعديل',
+  remove: 'إزالة',
+  removeConfirm: 'تشيل العنوان ده؟',
+  removeYes: 'أيوه، شيله',
+  removeNote: 'الإزالة بتخفي العنوان من دفترك بس، وطلباتك القديمة محتفظة بنسختها.',
+  lastUsed: 'آخر استخدام {date}',
+  label: 'اسم العنوان',
+  labelHint: 'زي البيت أو الشغل',
+  city: 'المدينة',
+  area: 'المنطقة',
+  street: 'الشارع',
+  building: 'العمارة والدور',
+  notes: 'ملاحظات للمندوب',
+  region: 'المحافظة',
+  choose: 'اختار',
+  defaultRequired: 'اختار عنوان تاني يبقى الافتراضي الأول.',
+  profileTitle: 'بياناتي',
+  passwordTitle: 'تغيير كلمة السر',
+  currentPassword: 'كلمة السر الحالية',
+  currentWrong: 'كلمة السر الحالية غلط.',
+  passwordChanged: 'اتغيّرت كلمة السر، وخرجنا من الأجهزة التانية.',
+  sessionNote: 'الدخول بيفضل 90 يوم. تغيير كلمة السر بيخرّجك من الأجهزة التانية.',
+  phoneFixed: 'رقم الموبايل هو حسابك ومينفعش يتغيّر.',
+  updatePassword: 'غيّر كلمة السر',
+}
+
+const en: AccountCopy = {
+  pageTitle: 'My account | {store}',
+  needsJs: 'This page needs JavaScript turned on in your browser.',
+  loading: 'Loading…',
+  hello: 'Hi, {name}',
+  nav: 'My account',
+  orders: 'My orders',
+  addresses: 'Addresses',
+  profile: 'Profile & security',
+  signOut: 'Sign out',
+  expired: 'Your session has ended. Sign in again.',
+  phone: 'Mobile number',
+  password: 'Password',
+  newPassword: 'New password',
+  passwordHint: 'At least 8 characters, letters and numbers.',
+  passwordWeak: 'The password needs at least 8 characters, with letters and numbers.',
+  required: 'Enter your {name}',
+  phoneInvalid: 'This mobile number doesn’t look right',
+  signInTitle: 'Welcome back',
+  signInLead: 'Sign in with your mobile and password, no codes.',
+  signIn: 'Sign in',
+  wrongCredentials: 'Wrong mobile number or password.',
+  locked: 'Too many tries. Try again in {s} seconds.',
+  forgot: 'Forgot password?',
+  noAccount: 'No account?',
+  createAccount: 'Create one',
+  signUpTitle: 'Create an account',
+  signUpLead: 'We’ll text a code to confirm your number, just once.',
+  steps: { phone: 'Number', code: 'Code', details: 'Details' },
+  stepsLabel: 'Account steps',
+  sendCode: 'Send the code',
+  haveAccount: 'Have an account?',
+  alreadyAccount: 'This number already has an account.',
+  name: 'Name',
+  email: 'Email',
+  optional: 'optional',
+  emailInvalid: 'This email doesn’t look right',
+  marketing: 'Send me offers and news',
+  confirmedPhone: 'Number confirmed',
+  createButton: 'Create account',
+  resetTitle: 'Forgot password',
+  resetLead: 'We’ll text you a code, then you pick a new password.',
+  resetButton: 'Change password and sign in',
+  noAccountForPhone: 'This number has no account.',
+  codeSent: 'Enter the code sent to ',
+  codeLabel: 'Code',
+  codeCheck: 'Confirm',
+  codeBad: 'The code is 4 to 8 digits',
+  codeInvalid: 'Wrong code, {n} tries left',
+  codeExpired: 'The code has expired.',
+  codeResend: 'Send the code again',
+  codeResendIn: 'Send again in {s}s',
+  codeNew: 'Send a new code',
+  codeLimit: 'Too many codes for this number. Try again in an hour.',
+  codeCantSend: 'We can’t send the code right now. Try later.',
+  changePhone: 'Change number',
+  proofExpired: 'The confirmation has expired. Confirm the number again.',
+  failed: 'Something went wrong. Try again.',
+  tooMany: 'Too many tries. Wait a minute and try again.',
+  retry: 'Try again',
+  saved: 'Saved',
+  save: 'Save',
+  cancel: 'Cancel',
+  ordersEmpty: 'No orders on this account yet.',
+  ordersEmptyHint: 'Orders placed without signing in don’t show here, but you can track them by number.',
+  findOrder: 'Track an order by number',
+  orderNumber: 'Order #{number}',
+  items: '{n} items',
+  paidInFull: 'Fully paid',
+  due: 'Due on delivery {amount}',
+  details: 'Details',
+  orderAgain: 'Order again',
+  addedAll: 'We added everything to your cart.',
+  addedSome: 'We added {n} of {m} items to your cart.',
+  noneAvailable: 'These items aren’t available now.',
+  unavailable: 'Not available: {names}',
+  goToCart: 'Go to cart',
+  notTaking: 'The store isn’t taking orders right now.',
+  more: 'Show more',
+  status: {
+    pending: 'Awaiting confirmation',
+    confirmed: 'Confirmed',
+    processing: 'Processing',
+    shipped: 'Shipped',
+    delivered: 'Delivered',
+    cancelled: 'Cancelled',
+    returned: 'Returned',
+  },
+  addressesEmpty: 'No saved addresses yet.',
+  newAddress: 'New address',
+  editAddress: 'Edit address',
+  defaultBadge: 'Default',
+  makeDefault: 'Make default',
+  edit: 'Edit',
+  remove: 'Remove',
+  removeConfirm: 'Remove this address?',
+  removeYes: 'Yes, remove it',
+  removeNote: '“Remove” hides it from your book; past orders keep their own copy.',
+  lastUsed: 'Last used {date}',
+  label: 'Address name',
+  labelHint: 'e.g. Home or Work',
+  city: 'City',
+  area: 'Area',
+  street: 'Street',
+  building: 'Building and floor',
+  notes: 'Notes for the courier',
+  region: 'Governorate',
+  choose: 'Choose',
+  defaultRequired: 'Make another address the default first.',
+  profileTitle: 'Profile',
+  passwordTitle: 'Change password',
+  currentPassword: 'Current password',
+  currentWrong: 'The current password is incorrect.',
+  passwordChanged: 'Password changed. Other devices were signed out.',
+  sessionNote: 'Sessions last 90 days. Changing the password signs out other devices.',
+  phoneFixed: 'Your mobile number is your account and can’t be changed.',
+  updatePassword: 'Update password',
+}
+
+export const accountCopy = (locale: Locale): AccountCopy => (locale === 'ar' ? ar : en)
