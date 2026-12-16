@@ -7,6 +7,8 @@ import { mockQuote } from './mock-pricing'
 /** The number that needs a code before the order goes through, and the code that works. */
 export const MOCK_VERIFY_PHONE = '01000000009'
 export const MOCK_OTP_CODE = '123456'
+/** The phone the demo order (#10482) was placed with, for the lookup by number. */
+export const MOCK_LOOKUP_PHONE = '01001234567'
 
 const failWith = (status: number, code: string, message: string, errors: unknown) =>
   HttpResponse.json({ success: false, message, data: null, errors, code }, { status })
@@ -54,6 +56,11 @@ export const checkoutHandlers: HttpHandler[] = [
   http.get(apiUrl('/orders/track/:token'), ({ params }) =>
     params.token === order.tracking_token ? ok(order) : failWith(404, 'not_found', 'مش موجود', null),
   ),
+
+  http.get(apiUrl('/orders/:number'), ({ params, request }) => {
+    const phone = (new URL(request.url).searchParams.get('phone') ?? '').replace(/^\+20/, '0')
+    return params.number === String(order.number) && phone === MOCK_LOOKUP_PHONE ? ok(order) : failWith(404, 'not_found', 'مش موجود', null)
+  }),
 
   http.post(apiUrl('/orders/track/:token/:answer'), ({ params }) => {
     if (params.token !== order.tracking_token) return failWith(404, 'not_found', 'مش موجود', null)

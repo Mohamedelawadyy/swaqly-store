@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { API, ctx, http, HttpResponse, mockApi } from '@/core/test/api'
 import order from '@/core/test/fixtures/order.demo.json'
-import { checkoutHandlers } from './checkout.mocks'
-import { answerConfirmation, placeOrder, trackOrder } from './orders.api'
+import { checkoutHandlers, MOCK_LOOKUP_PHONE } from './checkout.mocks'
+import { answerConfirmation, findOrder, placeOrder, trackOrder } from './orders.api'
 import { fetchRegions } from './regions.api'
 
 const server = mockApi()
@@ -73,5 +73,31 @@ describe('fetchRegions', () => {
     const result = await fetchRegions(ctx)
     expect(result).toMatchObject({ ok: true, data: { mode: 'flat' } })
     expect(result.ok && result.data.regions.length).toBeGreaterThan(0)
+  })
+})
+
+describe('findOrder', () => {
+  it('asks by number and phone, from this device, and answers the order', async () => {
+    let url: URL | undefined
+    let headers: Headers | undefined
+    server.use(
+      http.get(`${ORDERS}/:number`, ({ request }) => {
+        url = new URL(request.url)
+        headers = request.headers
+        return HttpResponse.json({ success: true, message: 'ok', data: order, errors: null, code: null })
+      }),
+    )
+    const result = await findOrder(ctx, 10482, '+201001234567')
+    expect(url?.pathname).toBe('/api/v1/storefront/orders/10482')
+    expect(url?.searchParams.get('phone')).toBe('+201001234567')
+    expect(headers?.get('x-device-id')).toBe('device-0123456789abcdef')
+    expect(result).toMatchObject({ ok: true, data: { tracking_token: 'demo-token' } })
+  })
+
+  it('the mock finds the demo order only with its phone', async () => {
+    server.use(...checkoutHandlers)
+    expect(await findOrder(ctx, 10482, MOCK_LOOKUP_PHONE)).toMatchObject({ ok: true })
+    expect(await findOrder(ctx, 10482, '01009999999')).toMatchObject({ ok: false, status: 404 })
+    expect(await findOrder(ctx, 999, MOCK_LOOKUP_PHONE)).toMatchObject({ ok: false, status: 404 })
   })
 })

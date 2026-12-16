@@ -995,3 +995,56 @@
     background-position: -200% 0;
   }
 }
+
+/* ── Order lookup and unsubscribe (spec 2026-12-16 §4–5): one narrow card ── */
+.plt-page.plt-lookup,
+.plt-page.plt-unsub {
+  max-width: 34rem;
+}
+.plt-lookup__lead,
+.plt-unsub__lead {
+  margin: 0.75rem 0 1.5rem;
+  color: var(--_muted);
+  line-height: 1.7;
+}
+.plt-lookup__form,
+.plt-unsub__card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--_line-soft);
+  border-radius: var(--_radius-l);
+  background: var(--_surface);
+  box-shadow: var(--_shadow-soft);
+}
+.plt-lookup__form .plt-button {
+  width: 100%;
+}
+.plt-lookup__help {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: var(--_primary);
+  font-weight: 600;
+}
+.plt-unsub__list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  line-height: 1.6;
+}
+.plt-unsub__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.plt-unsub__actions a {
+  color: var(--_muted);
+  font-weight: 600;
+}
+.plt-unsub__done {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}

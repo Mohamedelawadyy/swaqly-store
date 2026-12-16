@@ -27,3 +27,8 @@ export function answerConfirmation(
 ): Promise<CallResult<ConfirmationAnswer>> {
   return storefrontCall(ctx, 'POST', `/orders/track/${encodeURIComponent(token)}/${answer}`, { body: {}, accept: isAnswer })
 }
+
+/** For someone who lost the link: the order number and the phone it was placed with (5 tries a minute per device). */
+export function findOrder(ctx: RequestContext, number: number, phone: string): Promise<CallResult<PublicOrder>> {
+  return storefrontCall(ctx, 'GET', `/orders/${number}?phone=${encodeURIComponent(phone)}`, { accept: isOrder })
+}
