@@ -50,7 +50,8 @@ export const checkoutHandlers: HttpHandler[] = [
     if (body.code !== MOCK_OTP_CODE) return failWith(422, 'otp_invalid', 'الكود غلط', { attempts_left: 2 })
     const phone = `+20${(body.phone ?? '').replace(/^0/, '')}`
     const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
-    return ok({ verification_token: `proof-${phone}`, expires_at: expires, phone, has_account: false })
+    // The demo shopper's number (account.mocks.ts) has an account.
+    return ok({ verification_token: `proof-${phone}`, expires_at: expires, phone, has_account: phone === '+201001234567' })
   }),
 
   http.get(apiUrl('/orders/track/:token'), ({ params }) =>

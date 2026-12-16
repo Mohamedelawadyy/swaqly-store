@@ -1,6 +1,6 @@
 export { fetchQuote, type QuoteFailure, type QuoteRequest, type QuoteResult } from './quote.api'
 export { priceCart, type CouponIssue, type LineIssue, type PricedCart } from './price-cart'
-export { isObject, storefrontCall, type CallFailure, type CallResult } from './storefront-call'
+export { isObject, storefrontCall, type CallFailure, type CallResult, type PageInfo } from './storefront-call'
 export { answerConfirmation, findOrder, placeOrder, trackOrder, type ConfirmationAnswer } from './orders.api'
 export { requestOtp, verifyOtp } from './otp.api'
 export { fetchRegions } from './regions.api'

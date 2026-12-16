@@ -7,11 +7,13 @@ import type { RequestContext } from '../../shared/http/request-context'
 
 /** status 0 + code 'network': nothing came back. code 'bad_answer': a 2xx we cannot use. */
 export type CallFailure = { ok: false; status: number; code: string; message: string; errors: unknown }
-export type CallResult<T> = { ok: true; status: number; data: T } | CallFailure
+/** meta: the list's pages, when the answer is a page of a list. */
+export type CallResult<T> = { ok: true; status: number; data: T; meta?: PageInfo } | CallFailure
+export type PageInfo = { current_page: number; per_page: number; total: number; last_page: number }
 
 export async function storefrontCall<T>(
   ctx: RequestContext,
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
   options: {
     body?: unknown
@@ -46,8 +48,12 @@ export async function storefrontCall<T>(
     message?: string
     code?: string | null
     errors?: unknown
+    meta?: unknown
   } | null
-  if (response.ok && options.accept(envelope?.data)) return { ok: true, status: response.status, data: envelope!.data as T }
+  if (response.ok && options.accept(envelope?.data)) {
+    const meta = isPageInfo(envelope?.meta) ? envelope.meta : undefined
+    return meta ? { ok: true, status: response.status, data: envelope!.data as T, meta } : { ok: true, status: response.status, data: envelope!.data as T }
+  }
   return {
     ok: false,
     status: response.status,
@@ -58,3 +64,6 @@ export async function storefrontCall<T>(
 }
 
 export const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+
+const isPageInfo = (value: unknown): value is PageInfo =>
+  isObject(value) && ['current_page', 'per_page', 'total', 'last_page'].every((k) => typeof value[k] === 'number')

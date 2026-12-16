@@ -1,4 +1,5 @@
 import type { HttpHandler } from 'msw'
+import { accountHandlers } from '../modules/account/account.mocks'
 import { catalogHandlers } from '../modules/catalog/catalog.mocks'
 import { checkoutHandlers } from '../modules/checkout/checkout.mocks'
 import { marketingHandlers } from '../modules/marketing/marketing.mocks'
@@ -13,4 +14,5 @@ export const handlers: HttpHandler[] = [
   ...pagesHandlers,
   ...checkoutHandlers,
   ...marketingHandlers,
+  ...accountHandlers,
 ]
