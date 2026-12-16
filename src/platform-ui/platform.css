@@ -1026,6 +1026,9 @@
   color: var(--_primary);
   font-weight: 600;
 }
+.plt-unsub__card .plt-unsub__lead {
+  margin: 0;
+}
 .plt-unsub__list {
   margin: 0;
   padding-inline-start: 1.25rem;
