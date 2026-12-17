@@ -2,6 +2,7 @@ import type { ProductEntity, PublicStore, TemplateProps } from '@/core'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { copy } from '../copy'
 import { Container } from './container'
+import { ReviewsIsland } from './reviews-island'
 
 /*
  * The reviews block of the product page (spec 2026-12-17 product reviews §4.1): drawn on the server from the product's
@@ -19,7 +20,7 @@ type Props = {
 const LIST_HEIGHT = 480
 const STARS = [5, 4, 3, 2, 1] as const
 
-export function ReviewsBlock({ product, store, locale }: Props) {
+export function ReviewsBlock({ product, store, locale, browser }: Props) {
   const rating = product.rating
   if (store.reviews?.enabled !== true || product.rating_status !== 'enabled' || !rating) return null
   const t = copy[locale]
@@ -98,7 +99,18 @@ export function ReviewsBlock({ product, store, locale }: Props) {
               </ul>
               {store.reviews.verified_only ? <p className="nsm:text-xs nsm:text-muted">{t.verifiedNote}</p> : null}
             </div>
-            <div data-reviews-list style={{ minHeight: LIST_HEIGHT }} />
+            <div data-reviews-list style={{ minHeight: LIST_HEIGHT }}>
+              {browser ? (
+                <ReviewsIsland
+                  browser={browser}
+                  locale={locale}
+                  slug={product.slug}
+                  productId={product.id}
+                  storeName={store.name}
+                  verifiedOnly={store.reviews.verified_only}
+                />
+              ) : null}
+            </div>
           </div>
         )}
       </Container>
