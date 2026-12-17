@@ -1381,3 +1381,53 @@
   font-size: 1.35rem;
   letter-spacing: 0.12em;
 }
+
+/* Account, round two: my reviews (spec 2026-12-17 §9) */
+.plt-account__rated {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plt-account__rate {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--_line-soft);
+}
+.plt-account__rate-media {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 0.5rem;
+  background: var(--_line-soft);
+  overflow: hidden;
+}
+.plt-account__rate-media img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.plt-account__rate-body {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plt-account__stars {
+  color: #c98a00;
+  letter-spacing: 0.1em;
+}
+.plt-account__stars-off {
+  color: var(--_line-soft);
+}
+@media (max-width: 30rem) {
+  .plt-account__rate {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .plt-account__rate > a {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

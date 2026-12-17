@@ -47,6 +47,26 @@ export interface AccountCopy {
   shareText: string
   inviteStats: string
   inviteOff: string
+  // «تقييماتي» (spec 2026-12-17 §9)
+  toReviewTab: string
+  reviewedTab: string
+  rate: string
+  stars: string
+  reviewPending: string
+  reviewPublished: string
+  reviewRejected: string
+  reviewHidden: string
+  reviewPoints: string
+  editUntil: string
+  editOver: string
+  reviewEdit: string
+  reviewDelete: string
+  reviewDeleteConfirm: string
+  reviewDeletePoints: string
+  reviewDeleteYes: string
+  allReviewed: string
+  noReviews: string
+  reviewsOff: string
   signOut: string
   expired: string
   // phone and password fields
@@ -200,6 +220,25 @@ const ar: AccountCopy = {
   shareText: 'خصم {amount} على أول طلب ليك من الرابط ده',
   inviteStats: '{invited} دعوة · {rewarded} خدوا المكافأة · كسبت {earned}',
   inviteOff: 'الدعوات مش شغّالة في المتجر دلوقتي.',
+  toReviewTab: 'مستني تقييمك ({total})',
+  reviewedTab: 'اتقيّمت ({total})',
+  rate: 'قيّم',
+  stars: '{n} من 5',
+  reviewPending: 'مستني مراجعة المتجر',
+  reviewPublished: 'منشور',
+  reviewRejected: 'متنشرش',
+  reviewHidden: 'مش ظاهر دلوقتي',
+  reviewPoints: 'كسبت {n} نقطة',
+  editUntil: 'تقدر تعدّله لحد {date}',
+  editOver: 'خلصت مدة التعديل',
+  reviewEdit: 'عدّل',
+  reviewDelete: 'احذف',
+  reviewDeleteConfirm: 'تحذف التقييم ده؟',
+  reviewDeletePoints: 'والـ {n} نقطة اللي كسبتها هتتسحب.',
+  reviewDeleteYes: 'أيوه، احذفه',
+  allReviewed: 'قيّمت كل مشترياتك، شكرًا!',
+  noReviews: 'لسه مكتبتش تقييمات.',
+  reviewsOff: 'المتجر مش بياخد تقييمات دلوقتي.',
   signOut: 'تسجيل الخروج',
   expired: 'جلستك انتهت، ادخل تاني.',
   phone: 'رقم الموبايل',
@@ -352,6 +391,25 @@ const en: AccountCopy = {
   shareText: '{amount} off your first order with this link',
   inviteStats: '{invited} invited · {rewarded} rewarded · you earned {earned}',
   inviteOff: 'Invites are not on in this store right now.',
+  toReviewTab: 'To review ({total})',
+  reviewedTab: 'Reviewed ({total})',
+  rate: 'Rate it',
+  stars: '{n} out of 5',
+  reviewPending: 'Waiting for the store to read it',
+  reviewPublished: 'Published',
+  reviewRejected: 'Not published',
+  reviewHidden: 'Not shown right now',
+  reviewPoints: 'You earned {n} points',
+  editUntil: 'You can change it until {date}',
+  editOver: 'It can no longer be changed',
+  reviewEdit: 'Edit',
+  reviewDelete: 'Delete',
+  reviewDeleteConfirm: 'Delete this review?',
+  reviewDeletePoints: 'The {n} points it earned will be taken back.',
+  reviewDeleteYes: 'Yes, delete it',
+  allReviewed: 'You have rated everything you bought. Thank you!',
+  noReviews: 'You haven’t written any reviews yet.',
+  reviewsOff: 'This store isn’t taking reviews right now.',
   signOut: 'Sign out',
   expired: 'Your session has ended. Sign in again.',
   phone: 'Mobile number',
