@@ -67,6 +67,45 @@ export interface AccountCopy {
   allReviewed: string
   noReviews: string
   reviewsOff: string
+  // the review form (spec 2026-12-17 §10)
+  yourRating: string
+  rating1: string
+  rating2: string
+  rating3: string
+  rating4: string
+  rating5: string
+  ratingRequired: string
+  reviewTitle: string
+  reviewBody: string
+  counter: string
+  bought: string
+  photos: string
+  addPhoto: string
+  removePhoto: string
+  photoAlt: string
+  uploading: string
+  photoBad: string
+  photoTooMany: string
+  photosAgain: string
+  photosMax: string
+  approvalNote: string
+  editDaysNote: string
+  noEditNote: string
+  rewardNote: string
+  sendReview: string
+  saveReview: string
+  sending: string
+  donePublished: string
+  doneEarned: string
+  donePending: string
+  nextReview: string
+  backToReviews: string
+  notPending: string
+  reviewNotFound: string
+  reviewExists: string
+  purchaseRequired: string
+  notAllowed: string
+  tooManyReviews: string
   signOut: string
   expired: string
   // phone and password fields
@@ -239,6 +278,44 @@ const ar: AccountCopy = {
   allReviewed: 'قيّمت كل مشترياتك، شكرًا!',
   noReviews: 'لسه مكتبتش تقييمات.',
   reviewsOff: 'المتجر مش بياخد تقييمات دلوقتي.',
+  yourRating: 'تقييمك',
+  rating1: 'وحش جدًا',
+  rating2: 'وحش',
+  rating3: 'متوسط',
+  rating4: 'كويس',
+  rating5: 'ممتاز',
+  ratingRequired: 'اختار عدد النجوم',
+  reviewTitle: 'العنوان',
+  reviewBody: 'رأيك',
+  counter: '{n} / {max}',
+  bought: 'اشتريت: {options}',
+  photos: 'الصور',
+  addPhoto: 'ضيف صورة',
+  removePhoto: 'شيل',
+  photoAlt: 'صورة {n}',
+  uploading: 'بنرفع الصورة…',
+  photoBad: 'الصورة {name} أكبر من {n} ميجا أو نوعها مش مدعوم (JPG أو PNG أو WebP)',
+  photoTooMany: 'رفعت صور كتير، استنى شوية',
+  photosAgain: 'الصور محتاجة تترفع تاني',
+  photosMax: 'لحد {n} صور',
+  approvalNote: 'تقييمك هيظهر بعد ما المتجر يراجعه',
+  editDaysNote: 'تقدر تعدّله خلال {n} يوم',
+  noEditNote: 'مش هتقدر تعدّله بعد ما تبعته',
+  rewardNote: 'اكسب {n} نقطة لما تقييمك يتنشر (مرة واحدة لكل منتج)',
+  sendReview: 'ابعت التقييم',
+  saveReview: 'احفظ التعديل',
+  sending: 'بنبعت…',
+  donePublished: 'شكرًا! تقييمك اتنشر',
+  doneEarned: 'وكسبت {n} نقطة',
+  donePending: 'شكرًا! تقييمك هيظهر بعد ما المتجر يراجعه',
+  nextReview: 'قيّم المنتج اللي بعده',
+  backToReviews: 'ارجع لتقييماتي',
+  notPending: 'المنتج ده مش في مشترياتك اللي مستنية تقييم',
+  reviewNotFound: 'مش لاقيين التقييم ده',
+  reviewExists: 'قيّمت المنتج ده قبل كده',
+  purchaseRequired: 'التقييم للي استلم المنتج بس',
+  notAllowed: 'معرفناش نبعت تقييمك، كلّم المتجر',
+  tooManyReviews: 'كتبت تقييمات كتير النهارده، كمّل بكرة',
   signOut: 'تسجيل الخروج',
   expired: 'جلستك انتهت، ادخل تاني.',
   phone: 'رقم الموبايل',
@@ -410,6 +487,44 @@ const en: AccountCopy = {
   allReviewed: 'You have rated everything you bought. Thank you!',
   noReviews: 'You haven’t written any reviews yet.',
   reviewsOff: 'This store isn’t taking reviews right now.',
+  yourRating: 'Your rating',
+  rating1: 'Very bad',
+  rating2: 'Bad',
+  rating3: 'OK',
+  rating4: 'Good',
+  rating5: 'Excellent',
+  ratingRequired: 'Pick the stars',
+  reviewTitle: 'Title',
+  reviewBody: 'Your review',
+  counter: '{n} / {max}',
+  bought: 'You bought: {options}',
+  photos: 'Photos',
+  addPhoto: 'Add a photo',
+  removePhoto: 'Remove',
+  photoAlt: 'Photo {n}',
+  uploading: 'Uploading the photo…',
+  photoBad: "The photo {name} is over {n} MB or isn't a supported type (JPG, PNG or WebP)",
+  photoTooMany: 'Too many photos. Wait a little.',
+  photosAgain: 'The photos need to be uploaded again',
+  photosMax: 'Up to {n} photos',
+  approvalNote: 'Your review appears once the store has read it',
+  editDaysNote: 'You can change it for {n} days',
+  noEditNote: "You can't change it once sent",
+  rewardNote: 'Earn {n} points when it is published (once per product)',
+  sendReview: 'Send the review',
+  saveReview: 'Save the change',
+  sending: 'Sending…',
+  donePublished: 'Thank you! Your review is published',
+  doneEarned: 'and you earned {n} points',
+  donePending: 'Thank you! Your review appears once the store has read it',
+  nextReview: 'Rate the next product',
+  backToReviews: 'Back to my reviews',
+  notPending: "This product isn't among your purchases waiting for a review",
+  reviewNotFound: "We can't find this review",
+  reviewExists: 'You already reviewed this product',
+  purchaseRequired: 'Only someone who received the product can review it',
+  notAllowed: "We couldn't send your review. Contact the store",
+  tooManyReviews: 'You wrote many reviews today. Carry on tomorrow',
   signOut: 'Sign out',
   expired: 'Your session has ended. Sign in again.',
   phone: 'Mobile number',
