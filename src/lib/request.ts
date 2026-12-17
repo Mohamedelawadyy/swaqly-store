@@ -1,6 +1,10 @@
 import { splitLocalePath, type Locale } from '@/core'
 
 export const DEVICE_COOKIE = 'sq_did'
+/** A friend's invite code from ?ref= (spec 2026-12-17 §7), kept until checkout. Readable by the page: it is no secret. */
+export const REF_COOKIE = 'souqly_ref'
+export const REF_DAYS = 30
+const REF = /^[A-Za-z0-9]{4,32}$/
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 /** Vercel's own addresses (production and previews) name no store: they show DEV_STORE, like localhost. */
 const VERCEL_HOST = /\.vercel\.app$/
@@ -12,6 +16,8 @@ export interface Incoming {
   host: string
   pathname: string
   cookies: Map<string, string>
+  /** The query string ("?ref=…"), when there is one. */
+  search?: string
 }
 
 export interface Resolved {
@@ -44,6 +50,8 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   if (decodeURI(path).length > MAX_PATH) throw new Error(`path over ${MAX_PATH} characters`)
   const rewriteTo = `/${locale}/${store}${path === '/' ? '' : path}`
   const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE) ? [] : [[DEVICE_COOKIE, newDeviceId()]]
+  const ref = new URLSearchParams(incoming.search ?? '').get('ref')
+  if (ref && REF.test(ref)) setCookies.push([REF_COOKIE, ref.toUpperCase()])
   return { store, locale, path, rewriteTo, setCookies }
 }
 

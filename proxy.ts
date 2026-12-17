@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { DEVICE_COOKIE, forwardedCookieHeader, resolveIncoming } from '@/lib/request'
+import { DEVICE_COOKIE, forwardedCookieHeader, REF_COOKIE, REF_DAYS, resolveIncoming } from '@/lib/request'
 
 /** Host → store and path → language, as an internal rewrite to /{locale}/{store}{path}. */
 export function proxy(request: NextRequest) {
@@ -9,6 +9,7 @@ export function proxy(request: NextRequest) {
       {
         host: request.headers.get('host') ?? '',
         pathname: request.nextUrl.pathname,
+        search: request.nextUrl.search,
         cookies: new Map(request.cookies.getAll().map((c) => [c.name, c.value])),
       },
       { DEV_STORE: process.env.DEV_STORE },
@@ -25,6 +26,9 @@ export function proxy(request: NextRequest) {
   for (const [name, value] of resolved.setCookies) {
     if (name === DEVICE_COOKIE) {
       response.cookies.set(name, value, { httpOnly: true, sameSite: 'lax', secure: true, path: '/', maxAge: 60 * 60 * 24 * 365 })
+    } else if (name === REF_COOKIE) {
+      // Not httpOnly: checkout clears it in the browser once used or refused.
+      response.cookies.set(name, value, { sameSite: 'lax', secure: true, path: '/', maxAge: 60 * 60 * 24 * REF_DAYS })
     }
   }
   return response

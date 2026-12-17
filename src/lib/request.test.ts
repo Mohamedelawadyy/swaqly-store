@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forwardedCookieHeader, resolveIncoming } from './request'
+import { DEVICE_COOKIE, forwardedCookieHeader, REF_COOKIE, resolveIncoming } from './request'
 
 const env = { DEV_STORE: 'demo' }
 const incoming = (host: string, pathname: string, cookies: Record<string, string> = {}) => ({
@@ -9,6 +9,15 @@ const incoming = (host: string, pathname: string, cookies: Record<string, string
 })
 
 describe('resolveIncoming', () => {
+  it('a friend code in ?ref= is kept, upper-cased; anything else is ignored', () => {
+    const known = { [DEVICE_COOKIE]: 'd' }
+    const at = (search: string) => resolveIncoming({ ...incoming('shop.example.com', '/products/x', known), search }, env).setCookies
+    expect(at('?ref=k7mnp2qr')).toEqual([[REF_COOKIE, 'K7MNP2QR']])
+    expect(at('?utm=x&ref=AB12')).toEqual([[REF_COOKIE, 'AB12']])
+    for (const bad of ['', '?ref=', '?ref=ab', '?ref=has space', '?ref=<x>', `?ref=${'A'.repeat(33)}`]) expect(at(bad)).toEqual([])
+    expect(resolveIncoming(incoming('shop.example.com', '/', known), env).setCookies).toEqual([])
+  })
+
   it('localhost uses DEV_STORE', () => {
     expect(resolveIncoming(incoming('localhost:3000', '/'), env).store).toBe('demo')
     expect(resolveIncoming(incoming('127.0.0.1:3000', '/'), env).store).toBe('demo')
