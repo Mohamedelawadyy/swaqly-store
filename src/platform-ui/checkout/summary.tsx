@@ -16,6 +16,10 @@ type Props = {
     onApply: () => void
     onRemove: () => void
   } | null
+  /** The friend's code (spec 2026-12-17 §7): code once the quote took it; note says why it went (refused, a coupon instead). */
+  friend: { code: string | null; note: string | null; onRemove: () => void }
+  /** Store credit, offered when the signed-in shopper has some (spec 2026-12-17 §8). */
+  credit: { balance: number; using: boolean; onToggle: (use: boolean) => void } | null
   children: React.ReactNode
 }
 
@@ -23,7 +27,7 @@ const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
 
 /** The order as the backend priced it. No total is drawn while the shipping fee is unknown (region_required). */
-export function Summary({ quote, busy, copy, money, coupon, children }: Props) {
+export function Summary({ quote, busy, copy, money, coupon, friend, credit, children }: Props) {
   const regionRequired = quote?.shipping?.basis === 'region_required'
   const eta = quote?.shipping?.eta
   return (
@@ -93,6 +97,23 @@ export function Summary({ quote, busy, copy, money, coupon, children }: Props) {
         </form>
       ) : null}
 
+      {friend.code ? (
+        <p className="plt-note plt-checkout__friend">
+          {fill(copy.friendApplied, { code: friend.code })}{' '}
+          <button type="button" className="plt-link" onClick={friend.onRemove}>
+            {copy.friendRemove}
+          </button>
+        </p>
+      ) : null}
+      {friend.note ? <p className="plt-note">{friend.note}</p> : null}
+
+      {credit ? (
+        <label className="plt-checkout__credit">
+          <input type="checkbox" checked={credit.using} onChange={(e) => credit.onToggle(e.target.checked)} />
+          <span>{fill(copy.useCredit, { amount: money(credit.balance) })}</span>
+        </label>
+      ) : null}
+
       {quote ? (
         <dl className="plt-summary__rows">
           <div data-testid="plt-subtotal">
@@ -117,6 +138,12 @@ export function Summary({ quote, busy, copy, money, coupon, children }: Props) {
                 <dt>{copy.total}</dt>
                 <dd>{money(quote.total_amount)}</dd>
               </div>
+              {quote.credit_amount > 0 ? (
+                <div data-testid="plt-credit">
+                  <dt>{copy.fromCredit}</dt>
+                  <dd>−{money(quote.credit_amount)}</dd>
+                </div>
+              ) : null}
               <div data-testid="plt-due" className="plt-summary__total">
                 <dt>{copy.due}</dt>
                 <dd>{money(quote.due_amount)}</dd>
@@ -125,6 +152,7 @@ export function Summary({ quote, busy, copy, money, coupon, children }: Props) {
           )}
         </dl>
       ) : null}
+      {quote && !regionRequired && quote.credit_amount > 0 && quote.due_amount === 0 ? <p className="plt-note">{copy.paidByCredit}</p> : null}
       {quote && !regionRequired && eta && eta.mode !== 'none' ? (
         <p className="plt-note">{fill(eta.mode === 'minutes' ? copy.etaMinutes : copy.eta, { min: eta.min, max: eta.max })}</p>
       ) : null}

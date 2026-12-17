@@ -37,6 +37,7 @@ import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
 import type { CheckoutCopy } from './copy'
 import { dialCode, Field, fieldDomId } from './field'
+import { forgetFriendCode } from './friend-cookie'
 import { buildForm, missingRequired, toOrderBody, type FieldId, type FormField, type FormValues } from './form-model'
 import { OtpDialog } from './otp-dialog'
 import { nextStep } from './submit'
@@ -67,6 +68,8 @@ type Props = {
   deviceId: string | null
   copy: CheckoutCopy
   shop: CheckoutShop
+  /** The friend's code from the souqly_ref cookie (a ?ref= link), read by the page; null without one. */
+  referral?: string | null
   /** Where to go once the order is placed; replaces this page in the history. Tests pass their own. */
   navigate?: (url: string) => void
 }
@@ -90,7 +93,7 @@ const SECTIONS: { key: FormField['section']; title: keyof CheckoutCopy }[] = [
   { key: 'extra', title: 'extra' },
 ]
 
-export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navigate = goTo }: Props) {
+export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, referral = null, navigate = goTo }: Props) {
   const [lines, setLines] = useState<CartLine[] | null>(null)
   const [priced, setPriced] = useState<PricedCart | null>(null)
   const [busy, setBusy] = useState(false)
@@ -109,6 +112,9 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
   const [session, setSession] = useState<CustomerSession | null>(null)
   const [book, setBook] = useState<CustomerAddress[] | null>(null)
   const [picked, setPicked] = useState('')
+  /** Why the friend's code went (refused, a coupon took its place); null while it stands or there was none. */
+  const [friendNote, setFriendNote] = useState<string | null>(null)
+  const [useCredit, setUseCredit] = useState(false)
 
   /** Set at once on submit (state lags a render): a second click while an order is on its way does nothing. */
   const inFlight = useRef(false)
@@ -122,6 +128,10 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const draftHadAddress = useRef(false)
   const autoPicked = useRef(false)
+  /* Read by price() when it runs, so a reprice always carries the latest of these. */
+  const friendRef = useRef<string | null>(referral)
+  const creditRef = useRef(false)
+  const tokenRef = useRef<string | null>(null)
 
   const closed = !shop.acceptingOrders || shop.holiday.stopOrders
   const ctx = useMemo(() => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }), [apiUrl, store, locale, deviceId])
@@ -141,9 +151,28 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
       const id = ++requestId.current
       setBusy(true)
       const picked = region.current
-      const result = await priceCart(current, coupon, (body) =>
-        fetchQuote(ctx, picked ? { ...body, shipping_address: { region: picked } } : body),
+      const token = tokenRef.current
+      const credit = creditRef.current && !!token
+      let ended = false
+      const result = await priceCart(
+        current,
+        coupon,
+        async (body) => {
+          const guest = picked ? { ...body, shipping_address: { region: picked } } : body
+          if (token && !ended) {
+            const answer = await fetchQuote(ctx, credit ? { ...guest, use_credit: true } : guest, undefined, token)
+            if (answer.ok || (answer.status !== 401 && answer.code !== 'credit_requires_account')) return answer
+            // The session ended: priced as a guest from here, and the name and phone are asked again.
+            ended = true
+          }
+          return fetchQuote(ctx, guest)
+        },
+        friendRef.current,
       )
+      if (ended && tokenRef.current === token) {
+        endSession()
+        setAlert({ text: copy.sessionEnded, whatsapp: false, signIn: true })
+      }
       if (id !== requestId.current) return
       setBusy(false)
 
@@ -169,7 +198,16 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
           own(() => saveCoupon(window, location.host, coupon))
           setAppliedCoupon(coupon)
           setCouponError(null)
+          if (friendRef.current) {
+            // A coupon and a friend's code never go together: the coupon wins.
+            forgetFriend()
+            setFriendNote(copy.couponOverFriend)
+          }
         }
+      }
+      if ((result.status === 'priced' || result.status === 'all_unavailable') && result.referralIssue) {
+        forgetFriend()
+        setFriendNote(result.referralIssue.message)
       }
       setPriced(result)
     },
@@ -187,13 +225,19 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
     setLines(current)
     setAppliedCoupon(coupon)
     setCouponInput(coupon ?? '')
-    setSession(readSession(window, location.host))
+    const signedIn = readSession(window, location.host)
+    tokenRef.current = signedIn?.token ?? null
+    setSession(signedIn)
     /* eslint-enable react-hooks/set-state-in-effect */
     draftHadAddress.current = PARTS.some((part) => {
       const typed = draft[`address.${part}`]
       return typeof typed === 'string' && typed.trim() !== ''
     })
-    const stopSession = subscribeSession(window, location.host, () => setSession(readSession(window, location.host)))
+    const stopSession = subscribeSession(window, location.host, () => {
+      const now = readSession(window, location.host)
+      tokenRef.current = now?.token ?? null
+      setSession(now)
+    })
 
     const savedRegion = typeof draft.region === 'string' && draft.region ? draft.region : null
     const regionsCall = fetchRegions(ctx).then((result) => {
@@ -271,12 +315,40 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
     }
   }, [ctx, sessionToken, regionsReady, regions, fillAddress])
 
-  /** Not signed in any more («not you?», or a 401): the name and phone are asked again. */
-  const dropSession = () => {
+  /** Not signed in any more: the name and phone are asked again, and there is no credit to use. */
+  function endSession() {
     clearSession(window, location.host)
+    tokenRef.current = null
+    creditRef.current = false
+    setUseCredit(false)
     setSession(null)
     setBook(null)
     autoPicked.current = false
+  }
+
+  /** The friend's code is gone for good: from the cookie and from every reprice. */
+  function forgetFriend() {
+    forgetFriendCode()
+    friendRef.current = null
+  }
+
+  /** «Not you?», or a 401 on the order: signed out, then priced again as a guest. */
+  const dropSession = () => {
+    endSession()
+    const current = readCart(window, location.host)
+    if (current.length) void price(current, readCoupon(window, location.host))
+  }
+
+  const removeFriend = () => {
+    forgetFriend()
+    setFriendNote(null)
+    if (lines?.length) void price(readCart(window, host()), appliedCoupon)
+  }
+
+  const toggleCredit = (use: boolean) => {
+    creditRef.current = use
+    setUseCredit(use)
+    if (lines?.length) void price(readCart(window, host()), appliedCoupon)
   }
 
   const notYou = () => {
@@ -358,6 +430,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
       )
       clearCoupon(window, host)
     })
+    forgetFriendCode()
     clearDraft(window, host)
     forgetAttempt(window, host)
     rememberOrder(window, host, { number: order.number, tracking_token: order.tracking_token, placed_at: order.placed_at })
@@ -379,7 +452,16 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
     const key = attemptKey(window, host, fingerprint(full))
     const token = session?.token ?? null
     const result = await placeOrder(ctx, full, key, token)
-    if (token && !result.ok && result.status === 401) {
+    if (!result.ok && result.code === 'referral_invalid') {
+      // The friend's code stopped working after the quote: the total changed, so the shopper looks again.
+      forgetFriend()
+      setFriendNote(result.message || null)
+      setAlert({ text: copy.friendRefused, whatsapp: false })
+      void price(readCart(window, host), appliedCoupon)
+      release()
+      return
+    }
+    if (token && !result.ok && (result.status === 401 || result.code === 'credit_requires_account')) {
       // Nothing was saved: the session ended. Ask for the name and phone again, or sign in and come back.
       dropSession()
       setAlert({ text: copy.sessionEnded, whatsapp: false, signIn: true })
@@ -457,6 +539,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
       return
     }
     const body = toOrderBody({ fields, values, items: readCart(window, location.host), coupon: appliedCoupon, signedIn: !!session })
+    if (session && creditRef.current) body.use_credit = true
+    if (quote?.referral_code) body.referral_code = quote.referral_code
     void send(body)
   }
 
@@ -659,6 +743,12 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, navi
                   onApply: applyCoupon,
                   onRemove: removeCoupon,
                 }
+          }
+          friend={{ code: quote?.referral_code ?? null, note: friendNote, onRemove: removeFriend }}
+          credit={
+            session && quote && (quote.credit_balance ?? 0) > 0
+              ? { balance: quote.credit_balance ?? 0, using: useCredit, onToggle: toggleCredit }
+              : null
           }
         >
           {priced?.status === 'winding_down' ? <p className="plt-alert">{copy.windingDown}</p> : null}

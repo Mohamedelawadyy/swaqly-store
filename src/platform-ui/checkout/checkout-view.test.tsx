@@ -5,6 +5,7 @@ import { readCheckoutForm } from '@/core/contract/live-extensions'
 import { accountHandlers, MOCK_SESSION_TOKEN, resetAccountMocks } from '@/core/modules/account/account.mocks'
 import { cartKey, readCart } from '@/core/modules/cart'
 import { checkoutHandlers } from '@/core/modules/checkout/checkout.mocks'
+import { mockQuote } from '@/core/modules/checkout/mock-pricing'
 import { formatMoney } from '@/core/shared/money'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
 import orderFixture from '@/core/test/fixtures/order.demo.json'
@@ -59,7 +60,7 @@ function answerQuotes(answer: (body: { shipping_address?: { region: string } }) 
 }
 
 let navigated: string[] = []
-function renderCheckout(shop: Partial<CheckoutShop> = {}) {
+function renderCheckout(shop: Partial<CheckoutShop> = {}, referral: string | null = null) {
   return draw(
     <CheckoutView
       apiUrl={API}
@@ -68,6 +69,7 @@ function renderCheckout(shop: Partial<CheckoutShop> = {}) {
       deviceId="device-1"
       copy={copy}
       shop={{ ...baseShop, ...shop }}
+      referral={referral}
       navigate={(url) => navigated.push(url)}
     />,
   )
@@ -545,8 +547,150 @@ describe('placing the order', () => {
       expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة')
       expect(localStorage.getItem(SESSION)).toBeNull()
       expect(sent).toHaveLength(1)
-      expect(confirm()).toBeEnabled()
+      // Priced again as a guest (the signed-in total may have taken credit), then the order can go.
+      await waitFor(() => expect(confirm()).toBeEnabled())
     })
+  })
+})
+
+describe('a friend code and store credit', () => {
+  const ORDERS = `${API}/storefront/orders`
+  const SESSION = `souqly:session:${location.host}`
+  type Seen = { auth: string | null; body: Record<string, unknown> }
+  let quotes: Seen[] = []
+  let orders: Seen[] = []
+  const refCookie = () => document.cookie.split('; ').find((c) => c.startsWith('souqly_ref='))
+  const flat = (t: string) => t.replace(/\s+/g, ' ')
+
+  /** Quotes like the dev server (credit for the demo session, FRIEND50), unless the script answers first. */
+  function answer(script: (seen: Seen) => Response | undefined = () => undefined) {
+    server.use(
+      http.post(QUOTE, async ({ request }) => {
+        const seen = { auth: request.headers.get('authorization'), body: (await request.json()) as Record<string, unknown> }
+        quotes.push(seen)
+        const scripted = script(seen)
+        if (scripted) return scripted
+        const a = mockQuote(seen.body as Parameters<typeof mockQuote>[0], { signedIn: seen.auth === 'Bearer demo-session' })
+        return HttpResponse.json(a.body as Record<string, unknown>, { status: a.status })
+      }),
+      http.post(ORDERS, async ({ request }) => {
+        orders.push({ auth: request.headers.get('authorization'), body: (await request.json()) as Record<string, unknown> })
+        return envelope(orderFixture, 201)
+      }),
+    )
+  }
+  const fillGuest = () => {
+    fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: '01001234567' } })
+    fireEvent.change(screen.getByLabelText(/المدينة/), { target: { value: 'القاهرة' } })
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع التحرير' } })
+  }
+  const signIn = () =>
+    localStorage.setItem(
+      SESSION,
+      JSON.stringify({
+        token: 'demo-session',
+        token_type: 'Bearer',
+        expires_at: '2099-01-01T00:00:00Z',
+        customer: { name: 'منى سامي', phone: '+201001234567', phone_display: '+20 100 123 4567', email: null, marketing_consent: false, credit_balance: 0, points_balance: 0 },
+      }),
+    )
+
+  beforeEach(() => {
+    quotes = []
+    orders = []
+    document.cookie = 'souqly_ref=; Max-Age=0; path=/'
+    seedCart()
+  })
+
+  it('a friend code from the link: priced with it, shown, sent with the order, then forgotten', async () => {
+    document.cookie = 'souqly_ref=FRIEND50; path=/'
+    answer()
+    renderCheckout({}, 'FRIEND50')
+    await screen.findByTestId('plt-due')
+    expect(quotes[0]!.body).toMatchObject({ referral_code: 'FRIEND50' })
+    expect(within(summary()).getByText(flat(copy.friendApplied.replace('{code}', 'FRIEND50')), { exact: false })).toBeInTheDocument()
+    fillGuest()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(orders[0]!.body).toMatchObject({ referral_code: 'FRIEND50' })
+    expect(refCookie()).toBeUndefined()
+  })
+
+  it('a refused friend code: the store says why, the code is forgotten, and the cart is priced without it', async () => {
+    document.cookie = 'souqly_ref=NOPE1234; path=/'
+    answer()
+    renderCheckout({}, 'NOPE1234')
+    await screen.findByTestId('plt-due')
+    expect(within(summary()).getByText('كود الدعوة ده مش شغّال.')).toBeInTheDocument()
+    expect(quotes.at(-1)!.body).not.toHaveProperty('referral_code')
+    expect(refCookie()).toBeUndefined()
+  })
+
+  it('a coupon takes the friend code\'s place; «remove» forgets the friend code too', async () => {
+    document.cookie = 'souqly_ref=FRIEND50; path=/'
+    answer()
+    renderCheckout({}, 'FRIEND50')
+    await screen.findByTestId('plt-due')
+    fireEvent.change(screen.getByLabelText(copy.couponLabel), { target: { value: 'SAVE10' } })
+    fireEvent.click(screen.getByRole('button', { name: copy.couponApply }))
+    expect(await within(summary()).findByText(copy.couponOverFriend)).toBeInTheDocument()
+    expect(quotes.at(-1)!.body).toMatchObject({ coupon_code: 'SAVE10' })
+    expect(quotes.at(-1)!.body).not.toHaveProperty('referral_code')
+    expect(refCookie()).toBeUndefined()
+    expect(within(summary()).queryByRole('button', { name: copy.friendRemove })).toBeNull()
+  })
+
+  it('«remove» on the friend code prices without it and forgets it', async () => {
+    document.cookie = 'souqly_ref=FRIEND50; path=/'
+    answer()
+    renderCheckout({}, 'FRIEND50')
+    await screen.findByTestId('plt-due')
+    fireEvent.click(within(summary()).getByRole('button', { name: copy.friendRemove }))
+    await waitFor(() => expect(quotes.at(-1)!.body).not.toHaveProperty('referral_code'))
+    expect(refCookie()).toBeUndefined()
+  })
+
+  it('a guest is not offered credit; the quote goes without a session', async () => {
+    answer()
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    expect(quotes[0]!.auth).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: /استخدم رصيدي/ })).toBeNull()
+  })
+
+  it('signed in: the quote carries the session; «use my credit» reprices, shows the part paid, and goes with the order', async () => {
+    resetAccountMocks()
+    server.use(...accountHandlers)
+    signIn()
+    answer()
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    await waitFor(() => expect(quotes.some((q) => q.auth === 'Bearer demo-session')).toBe(true))
+    const use = await screen.findByRole('checkbox', { name: /استخدم رصيدي/ })
+    expect(use).not.toBeChecked()
+    fireEvent.click(use)
+    await waitFor(() => expect(quotes.at(-1)!.body).toMatchObject({ use_credit: true }))
+    expect(await within(summary()).findByTestId('plt-credit')).toHaveTextContent(copy.fromCredit)
+    await waitFor(() => expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة'))
+    fireEvent.click(confirm())
+    await waitFor(() => expect(navigated).toHaveLength(1))
+    expect(orders[0]!.body).toMatchObject({ use_credit: true })
+  })
+
+  it('the session ends while pricing with credit: priced again as a guest, the name and phone come back', async () => {
+    resetAccountMocks()
+    server.use(...accountHandlers)
+    signIn()
+    answer((seen) =>
+      seen.auth ? HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' }, { status: 401 }) : undefined,
+    )
+    renderCheckout()
+    expect(await within(await screen.findByRole('region', { name: copy.summary })).findByRole('alert')).toHaveTextContent(copy.sessionEnded)
+    expect(screen.getByLabelText(/الاسم بالكامل/)).toBeInTheDocument()
+    expect(quotes.at(-1)!.auth).toBeNull()
+    expect(quotes.at(-1)!.body).not.toHaveProperty('use_credit')
+    expect(localStorage.getItem(SESSION)).toBeNull()
   })
 })
 

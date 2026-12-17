@@ -250,6 +250,18 @@
   color: var(--_danger);
   font-size: 0.875rem;
 }
+.plt-checkout__credit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+  cursor: pointer;
+}
+.plt-checkout__credit input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--plt-accent, currentColor);
+}
 .plt-coupon {
   display: grid;
   gap: 0.4rem;

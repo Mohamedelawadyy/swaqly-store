@@ -61,6 +61,15 @@ export interface CheckoutCopy {
   newAddress: string
   sessionEnded: string
   signIn: string
+  /** {code}: the friend's invite code (spec 2026-12-17 §7). */
+  friendApplied: string
+  friendRemove: string
+  couponOverFriend: string
+  friendRefused: string
+  /** {amount}: the shopper's store credit (spec 2026-12-17 §8). */
+  useCredit: string
+  fromCredit: string
+  paidByCredit: string
   regionsRetry: string
   fallback: FallbackLabels
   placing: string
@@ -142,6 +151,13 @@ const ar: CheckoutCopy = {
   newAddress: 'عنوان جديد',
   sessionEnded: 'جلستك انتهت. ادخل تاني أو كمّل كضيف.',
   signIn: 'ادخل',
+  friendApplied: 'خصم دعوة صاحبك ({code})',
+  friendRemove: 'شيله',
+  couponOverFriend: 'كوبون الخصم مكان خصم صاحبك.',
+  friendRefused: 'الطلب متبعتش: كود صاحبك مش شغّال، والحساب اتغيّر. راجعه وأكّد.',
+  useCredit: 'استخدم رصيدي ({amount})',
+  fromCredit: 'من رصيدك',
+  paidByCredit: 'الطلب مدفوع بالكامل من رصيدك.',
   regionsRetry: 'حمّل المحافظات تاني',
   fallback: {
     name: 'الاسم بالكامل',
@@ -245,6 +261,13 @@ const en: CheckoutCopy = {
   newAddress: 'A new address',
   sessionEnded: 'Your session ended. Sign in again or continue as a guest.',
   signIn: 'Sign in',
+  friendApplied: "Your friend's discount ({code})",
+  friendRemove: 'Remove',
+  couponOverFriend: "The coupon replaces your friend's discount.",
+  friendRefused: "Your order wasn't placed: your friend's code no longer works and the total changed. Check it and confirm.",
+  useCredit: 'Use my credit ({amount})',
+  fromCredit: 'From your credit',
+  paidByCredit: 'Your credit pays the whole order.',
   regionsRetry: 'Load them again',
   fallback: {
     name: 'Full name',
