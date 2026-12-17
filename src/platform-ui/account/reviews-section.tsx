@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReviewableItem, ReviewStatus, StorefrontReviewsConfig } from '@/core/contract/curated'
-import { deleteReview, reviewable } from '@/core/modules/account/reviews.api'
+import { deleteReview, reviewable } from '@/core/modules/reviews/reviews.api'
 import type { AccountCopy } from './copy'
 import type { SectionProps } from './section-props'
 import { reviewHref } from './sections'
@@ -49,7 +49,7 @@ export function ReviewsSection({ ctx, token, locale, copy, onExpired }: SectionP
 
   /** Page one of both tabs (both counts show). null: the session ended. */
   const readAll = useCallback(async (): Promise<Load | null> => {
-    const [pending, reviewed] = await Promise.all([reviewable(ctx, token, 'pending', 1), reviewable(ctx, token, 'reviewed', 1)])
+    const [pending, reviewed] = await Promise.all([reviewable(ctx, { kind: 'account', token }, 'pending', 1), reviewable(ctx, { kind: 'account', token }, 'reviewed', 1)])
     if ((!pending.ok && pending.status === 401) || (!reviewed.ok && reviewed.status === 401)) {
       onExpired()
       return null
@@ -81,7 +81,7 @@ export function ReviewsSection({ ctx, token, locale, copy, onExpired }: SectionP
   const showMore = async (which: Tab, list: List) => {
     if (list.more === 'busy') return
     setList(which, (l) => ({ ...l, more: 'busy' }))
-    const result = await reviewable(ctx, token, which, list.page + 1)
+    const result = await reviewable(ctx, { kind: 'account', token }, which, list.page + 1)
     if (!result.ok && result.status === 401) return onExpired()
     if (!result.ok) return setList(which, (l) => ({ ...l, more: 'failed' }))
     setList(which, (l) => ({
@@ -99,7 +99,7 @@ export function ReviewsSection({ ctx, token, locale, copy, onExpired }: SectionP
     inFlight.current = true
     setBusy(true)
     setAlert(null)
-    const result = await deleteReview(ctx, token, id)
+    const result = await deleteReview(ctx, { kind: 'account', token }, id)
     if (!result.ok && result.status === 401) return onExpired()
     if (!result.ok) {
       inFlight.current = false

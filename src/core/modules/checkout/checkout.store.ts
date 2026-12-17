@@ -130,10 +130,19 @@ export function clearDraft(target: Window, host: string): void {
 
 // ── Orders placed here ──────────────────────────────────────────────────────
 
-type PlacedOrder = { number: number; tracking_token: string; placed_at: string }
+export type PlacedOrder = { number: number; tracking_token: string; placed_at: string }
 
 export function rememberOrder(target: Window, host: string, order: PlacedOrder): void {
   const saved = read(() => target.localStorage, ordersKey(host))
   const list = Array.isArray(saved) ? (saved as PlacedOrder[]).filter((o) => o?.tracking_token !== order.tracking_token) : []
   write(() => target.localStorage, ordersKey(host), [order, ...list].slice(0, MAX_ORDERS))
+}
+
+/** The orders placed from this browser, newest first; anything unreadable is left out. */
+export function readOrders(target: Window, host: string): PlacedOrder[] {
+  const saved = read(() => target.localStorage, ordersKey(host))
+  if (!Array.isArray(saved)) return []
+  return (saved as unknown[])
+    .filter((o): o is PlacedOrder => typeof o === 'object' && o !== null && typeof (o as PlacedOrder).tracking_token === 'string' && (o as PlacedOrder).tracking_token !== '')
+    .slice(0, MAX_ORDERS)
 }

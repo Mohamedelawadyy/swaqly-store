@@ -7,6 +7,7 @@ import {
   fingerprint,
   forgetAttempt,
   readDraft,
+  readOrders,
   readPhoneProof,
   rememberOrder,
   savePhoneProof,
@@ -118,6 +119,23 @@ describe('rememberOrder', () => {
     expect(saved[0]).toMatchObject({ number: 99, tracking_token: 't10' })
     expect(saved[1]!.number).toBe(22)
     expect(saved.filter((o) => o.tracking_token === 't10')).toHaveLength(1)
+  })
+
+  it('readOrders returns what rememberOrder saved, newest first', () => {
+    const w = fakeWindow()
+    expect(readOrders(w, host)).toEqual([])
+    rememberOrder(w, host, { number: 1, tracking_token: 'a', placed_at: '2026-12-15' })
+    rememberOrder(w, host, { number: 2, tracking_token: 'b', placed_at: '2026-12-16' })
+    expect(readOrders(w, host).map((o) => o.tracking_token)).toEqual(['b', 'a'])
+  })
+
+  it('readOrders gives [] for broken storage', () => {
+    const w = fakeWindow()
+    w.localStorage.setItem(`souqly:orders:${host}`, '{"x":1}')
+    expect(readOrders(w, host)).toEqual([])
+    w.localStorage.setItem(`souqly:orders:${host}`, '[{"number":1},null,{"number":2,"tracking_token":"z","placed_at":"x"}]')
+    expect(readOrders(w, host).map((o) => o.tracking_token)).toEqual(['z'])
+    expect(readOrders(fakeWindow(true), host)).toEqual([])
   })
 })
 

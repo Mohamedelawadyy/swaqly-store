@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { OwnReview, ReviewableItem, StorefrontReviewsConfig } from '@/core/contract/curated'
-import { createReview, reviewable, updateReview, uploadReviewPhoto } from '@/core/modules/account/reviews.api'
+import { createReview, reviewable, updateReview, uploadReviewPhoto } from '@/core/modules/reviews/reviews.api'
 import type { CallResult } from '@/core/modules/checkout'
 import { localizedHref } from '@/core/shared/i18n'
 import type { SectionProps } from './section-props'
@@ -78,7 +78,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
     let live = true
     const look = async (): Promise<Find | null> => {
       for (let page = 1; ; page++) {
-        const result = await reviewable(ctx, token, target.kind === 'write' ? 'pending' : 'reviewed', page, PER_PAGE)
+        const result = await reviewable(ctx, { kind: 'account', token }, target.kind === 'write' ? 'pending' : 'reviewed', page, PER_PAGE)
         if (ended(result)) return null
         if (!result.ok) return { kind: 'failed' }
         const { settings, items } = result.data
@@ -169,7 +169,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
       }
       const key = photoKey.current++
       setPhotos((before) => [...before, { key, id: null, url: null }])
-      void uploadReviewPhoto(ctx, token, file).then((result) => {
+      void uploadReviewPhoto(ctx, { kind: 'account', token }, file).then((result) => {
         if (ended(result)) return
         if (result.ok) {
           setPhotos((before) => before.map((p) => (p.key === key ? { key, id: result.data.id, url: result.data.url } : p)))
@@ -186,7 +186,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
 
   /** What was asked for after sending: the next product still waiting, if any. */
   const nextWaiting = async (): Promise<string | null> => {
-    const result = await reviewable(ctx, token, 'pending', 1)
+    const result = await reviewable(ctx, { kind: 'account', token }, 'pending', 1)
     const next = result.ok ? result.data.items.find((i) => i.product.id !== item.product.id) : undefined
     return next ? reviewHref(locale, { kind: 'write', productId: next.product.id }) : null
   }
@@ -213,9 +213,9 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
       if (typedTitle !== (review.title ?? '')) change.title = typedTitle || null
       if (typedBody !== (review.body ?? '')) change.body = typedBody || null
       if (!sameList(ids, review.photo_ids)) change.media_ids = ids
-      result = await updateReview(ctx, token, review.id, Object.keys(change).length ? change : { rating })
+      result = await updateReview(ctx, { kind: 'account', token }, review.id, Object.keys(change).length ? change : { rating })
     } else {
-      result = await createReview(ctx, token, {
+      result = await createReview(ctx, { kind: 'account', token }, {
         product_id: item.product.id,
         rating,
         ...(typedTitle ? { title: typedTitle } : {}),
