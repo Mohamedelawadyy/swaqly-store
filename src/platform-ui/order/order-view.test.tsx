@@ -1,6 +1,8 @@
 import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkoutHandlers } from '@/core/modules/checkout/checkout.mocks'
+import { resetRewardsMocks, rewardsHandlers } from '@/core/modules/account/rewards.mocks'
+import type { StorefrontReviewsConfig } from '@/core/contract/curated'
 import { formatMoney } from '@/core/shared/money'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
 import orderFixture from '@/core/test/fixtures/order.demo.json'
@@ -17,7 +19,7 @@ const envelope = (data: unknown, status = 200) =>
   HttpResponse.json({ success: status < 400, message: 'ok', data, errors: null, code: null }, { status })
 const serve = (over: Record<string, unknown>) => server.use(http.get(TRACK, () => envelope({ ...orderFixture, ...over })))
 
-function renderOrder(props: { token?: string; placed?: boolean } = {}) {
+function renderOrder(props: { token?: string; placed?: boolean; reviews?: StorefrontReviewsConfig | null } = {}) {
   return draw(
     <OrderView
       apiUrl={API}
@@ -27,6 +29,7 @@ function renderOrder(props: { token?: string; placed?: boolean } = {}) {
       token={props.token ?? 'demo-token'}
       placed={props.placed ?? false}
       copy={copy}
+      reviews={props.reviews ?? null}
     />,
   )
 }
@@ -159,5 +162,33 @@ describe('OrderView', () => {
     renderOrder()
     fireEvent.click(await screen.findByRole('button', { name: copy.retry }))
     expect(await screen.findByRole('heading', { level: 1, name: 'طلب رقم #10482' })).toBeInTheDocument()
+  })
+})
+
+describe('rate your purchases on the order page', () => {
+  const REVIEWS: StorefrontReviewsConfig = { enabled: true, verified_only: true, requires_approval: true, max_photos: 3, photo_max_kb: 4096, max_body_chars: 2000, edit_days: 30, reward_points: 0 }
+  beforeEach(() => {
+    resetRewardsMocks()
+    server.use(...rewardsHandlers)
+  })
+
+  it('shows on a delivered order of a store that takes reviews', async () => {
+    serve({ status: 'delivered' })
+    renderOrder({ reviews: REVIEWS })
+    expect(await screen.findByRole('region', { name: copy.rateTitle })).toBeInTheDocument()
+  })
+
+  it('no section unless delivered and reviews on', async () => {
+    serve({ status: 'shipped' })
+    const { unmount } = renderOrder({ reviews: REVIEWS })
+    await screen.findByRole('heading', { level: 1 })
+    await new Promise((r) => setTimeout(r, 30))
+    expect(screen.queryByRole('region', { name: copy.rateTitle })).toBeNull()
+    unmount()
+    serve({ status: 'delivered' })
+    renderOrder({ reviews: { ...REVIEWS, enabled: false } })
+    await screen.findByRole('heading', { level: 1 })
+    await new Promise((r) => setTimeout(r, 30))
+    expect(screen.queryByRole('region', { name: copy.rateTitle })).toBeNull()
   })
 })

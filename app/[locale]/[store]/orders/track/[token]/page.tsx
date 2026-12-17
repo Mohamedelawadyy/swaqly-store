@@ -47,6 +47,9 @@ async function OrderContent({ params, searchParams }: { params: Params; searchPa
         token={token}
         placed={query.placed === '1'}
         whatsapp={bundle.value.store.contact?.whatsapp ?? null}
+        reviews={bundle.value.store.reviews ?? null}
+        review={query.review === '1'}
+        reviewProduct={typeof query.product === 'string' ? query.product : null}
         copy={copy}
       />
     </>

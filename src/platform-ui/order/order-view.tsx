@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { PublicOrder } from '@/core/contract/curated'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import type { PublicOrder, StorefrontReviewsConfig } from '@/core/contract/curated'
 import { answerConfirmation, trackOrder } from '@/core/modules/checkout'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
@@ -13,6 +13,9 @@ import { endedAs, orderSteps } from './order-steps'
  * fetched from the browser by its token. Every amount is the order's own; what is left to pay is due_amount.
  */
 
+/** «قيّم مشترياتك» and the review form: loaded only for a delivered order of a store that takes reviews. */
+const OrderReviews = lazy(() => import('./order-reviews').then((m) => ({ default: m.OrderReviews })))
+
 type Props = {
   apiUrl: string
   store: string
@@ -22,6 +25,11 @@ type Props = {
   placed: boolean
   copy: OrderCopy
   whatsapp?: string | null
+  /** store.reviews; null or off: no reviews section. */
+  reviews?: StorefrontReviewsConfig | null
+  /** ?review=1 (the reminder link), and ?product= the product to open. */
+  review?: boolean
+  reviewProduct?: string | null
 }
 
 type Phase = { kind: 'loading' } | { kind: 'ready'; order: PublicOrder } | { kind: 'not_found' } | { kind: 'failed' }
@@ -29,7 +37,7 @@ type Phase = { kind: 'loading' } | { kind: 'ready'; order: PublicOrder } | { kin
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
 
-export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy, whatsapp }: Props) {
+export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy, whatsapp, reviews = null, review = false, reviewProduct = null }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
   const [link, setLink] = useState('')
   const [copyState, setCopyState] = useState<'' | 'copied' | 'failed'>('')
@@ -235,6 +243,19 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
         </ol>
         {ended ? <p className={`plt-badge plt-badge--${ended} plt-order-steps__ended`}>{copy.status[ended]}</p> : null}
       </section>
+
+      {order.status === 'delivered' && reviews?.enabled ? (
+        <Suspense fallback={null}>
+          <OrderReviews
+            ctx={ctx}
+            locale={locale}
+            token={token}
+            orderProductIds={order.items.flatMap((i) => (i.product_id ? [i.product_id] : []))}
+            settings={reviews}
+            open={{ review, product: reviewProduct }}
+          />
+        </Suspense>
+      ) : null}
 
       <div className="plt-order__grid">
         <section className="plt-order__card" aria-labelledby="plt-order-items">

@@ -55,6 +55,12 @@ export interface OrderCopy {
   retry: string
   backHome: string
   keepShopping: string
+  /** «قيّم مشترياتك» (spec 2026-12-17 product reviews §5). {n}: points. */
+  rateTitle: string
+  earnPoints: string
+  allReviewedThanks: string
+  signInToRate: string
+  backToRows: string
   whatsapp: string
   loading: string
 }
@@ -119,6 +125,11 @@ const ar: OrderCopy = {
   retry: 'جرّب تاني',
   backHome: 'الرئيسية',
   keepShopping: 'كمّل تسوق',
+  rateTitle: 'قيّم مشترياتك',
+  earnPoints: 'اكسب {n} نقطة لكل تقييم يُنشر',
+  allReviewedThanks: 'شكرًا، قيّمت كل مشترياتك',
+  signInToRate: 'ادخل حسابك عشان تقيّم مشترياتك',
+  backToRows: 'إلغاء',
   whatsapp: 'كلّم المتجر على واتساب',
   loading: 'بنجيب طلبك…',
 }
@@ -183,6 +194,11 @@ const en: OrderCopy = {
   retry: 'Try again',
   backHome: 'Home',
   keepShopping: 'Continue shopping',
+  rateTitle: 'Review your purchases',
+  earnPoints: 'Earn {n} points per published review',
+  allReviewedThanks: "Thanks, you've reviewed all your purchases",
+  signInToRate: 'Sign in to review your purchases',
+  backToRows: 'Cancel',
   whatsapp: 'Message the store on WhatsApp',
   loading: 'Loading your order…',
 }
