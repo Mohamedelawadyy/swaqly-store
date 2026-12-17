@@ -35,6 +35,18 @@ export interface AccountCopy {
   creditTab: string
   noMoves: string
   balanceAfter: string
+  /* invite (spec 2026-12-17 §6) */
+  inviteTitle: string
+  inviteHow: string
+  inviteMin: string
+  inviteCode: string
+  inviteLink: string
+  copyLink: string
+  copied: string
+  share: string
+  shareText: string
+  inviteStats: string
+  inviteOff: string
   signOut: string
   expired: string
   // phone and password fields
@@ -177,6 +189,17 @@ const ar: AccountCopy = {
   creditTab: 'الرصيد',
   noMoves: 'لسه مفيش حركة.',
   balanceAfter: 'الرصيد بعدها {balance}',
+  inviteTitle: '{friend} لصاحبك و{reward} ليك',
+  inviteHow: 'صاحبك بياخد خصم على أول طلب، وإنت بتاخد رصيد لما طلبه يوصل.',
+  inviteMin: 'على طلب من {amount} أو أكتر.',
+  inviteCode: 'كودك',
+  inviteLink: 'رابط الدعوة',
+  copyLink: 'انسخ الرابط',
+  copied: 'اتنسخ',
+  share: 'شارك',
+  shareText: 'خصم {amount} على أول طلب ليك من الرابط ده',
+  inviteStats: '{invited} دعوة · {rewarded} خدوا المكافأة · كسبت {earned}',
+  inviteOff: 'الدعوات مش شغّالة في المتجر دلوقتي.',
   signOut: 'تسجيل الخروج',
   expired: 'جلستك انتهت، ادخل تاني.',
   phone: 'رقم الموبايل',
@@ -318,6 +341,17 @@ const en: AccountCopy = {
   creditTab: 'Credit',
   noMoves: 'Nothing here yet.',
   balanceAfter: 'Balance after: {balance}',
+  inviteTitle: '{friend} for your friend and {reward} for you',
+  inviteHow: 'Your friend gets money off their first order; you get credit once it is delivered.',
+  inviteMin: 'On an order of {amount} or more.',
+  inviteCode: 'Your code',
+  inviteLink: 'Invite link',
+  copyLink: 'Copy the link',
+  copied: 'Copied',
+  share: 'Share',
+  shareText: '{amount} off your first order with this link',
+  inviteStats: '{invited} invited · {rewarded} rewarded · you earned {earned}',
+  inviteOff: 'Invites are not on in this store right now.',
   signOut: 'Sign out',
   expired: 'Your session has ended. Sign in again.',
   phone: 'Mobile number',

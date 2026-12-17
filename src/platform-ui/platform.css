@@ -1346,3 +1346,26 @@
 .plt-account__plus {
   color: var(--_ok);
 }
+
+/* Account, round two: invite (spec 2026-12-17 §6) */
+.plt-account__invite {
+  display: grid;
+  gap: 0.75rem;
+}
+.plt-account__invite > * {
+  margin: 0;
+}
+.plt-account__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--_line);
+  border-radius: var(--_radius);
+  background: var(--_soft);
+}
+.plt-account__code b {
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+}
