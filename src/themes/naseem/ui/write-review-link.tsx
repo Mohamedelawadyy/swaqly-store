@@ -4,7 +4,6 @@ import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { readSession } from '@/core/modules/account/session.store'
 import { readOrders } from '@/core/modules/checkout/checkout.store'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
-import { copy } from '../copy'
 import { go } from './navigate'
 
 /*
@@ -19,13 +18,14 @@ type Props = {
   productId: string
   className: string
   children: ReactNode
+  /** The theme's words, passed in so its whole copy is not part of the page's first load. */
+  labels: { findingOrder: string; identityNeeded: string; signInToReview: string; signIn: string }
 }
 type Note = 'identity' | 'sign_in' | null
 
 const PER_PAGE = 50
 
-export function WriteReviewLink({ browser, locale, productId, className, children }: Props) {
-  const t = copy[locale]
+export function WriteReviewLink({ browser, locale, productId, className, children, labels: t }: Props) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<Note>(null)
   const looking = useRef(false)

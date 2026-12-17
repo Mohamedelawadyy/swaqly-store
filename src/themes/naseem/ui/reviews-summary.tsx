@@ -31,7 +31,7 @@ export function ReviewsBlock({ product, store, locale, browser }: Props) {
       ? 'nsm:inline-flex nsm:items-center nsm:rounded-full nsm:bg-primary nsm:px-5 nsm:py-2.5 nsm:text-sm nsm:font-bold nsm:text-on-primary nsm:transition nsm:hover:shadow-soft'
       : 'nsm:shrink-0 nsm:rounded-full nsm:bg-soft nsm:px-4 nsm:py-2 nsm:text-sm nsm:font-bold nsm:text-primary nsm:transition nsm:hover:shadow-soft'
     return browser ? (
-      <WriteReviewLink browser={browser} locale={locale} productId={product.id} className={className}>
+      <WriteReviewLink browser={browser} locale={locale} productId={product.id} className={className} labels={{ findingOrder: t.findingOrder, identityNeeded: t.identityNeeded, signInToReview: t.signInToReview, signIn: t.signIn }}>
         {label}
       </WriteReviewLink>
     ) : (

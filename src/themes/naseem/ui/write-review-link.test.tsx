@@ -34,7 +34,7 @@ afterEach(() => clearSession(window, location.host))
 
 const draw = (productId = MOCK_SHIRT, locale: 'ar' | 'en' = 'ar') =>
   render(
-    <WriteReviewLink browser={browser} locale={locale} productId={productId} className="x">
+    <WriteReviewLink browser={browser} locale={locale} productId={productId} className="x" labels={t}>
       {t.writeReview}
     </WriteReviewLink>,
   )
