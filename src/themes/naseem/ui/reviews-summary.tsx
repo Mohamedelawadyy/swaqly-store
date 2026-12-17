@@ -3,6 +3,7 @@ import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { copy } from '../copy'
 import { Container } from './container'
 import { ReviewsIsland } from './reviews-island'
+import { WriteReviewLink } from './write-review-link'
 
 /*
  * The reviews block of the product page (spec 2026-12-17 product reviews §4.1): drawn on the server from the product's
@@ -25,19 +26,20 @@ export function ReviewsBlock({ product, store, locale, browser }: Props) {
   if (store.reviews?.enabled !== true || product.rating_status !== 'enabled' || !rating) return null
   const t = copy[locale]
   const write = localizedHref(locale, '/account')
-  const writeLink = (label: string, solid: boolean) => (
-    <a
-      href={write}
-      data-review-write
-      className={
-        solid
-          ? 'nsm:inline-flex nsm:items-center nsm:rounded-full nsm:bg-primary nsm:px-5 nsm:py-2.5 nsm:text-sm nsm:font-bold nsm:text-on-primary nsm:transition nsm:hover:shadow-soft'
-          : 'nsm:shrink-0 nsm:rounded-full nsm:bg-soft nsm:px-4 nsm:py-2 nsm:text-sm nsm:font-bold nsm:text-primary nsm:transition nsm:hover:shadow-soft'
-      }
-    >
-      {label}
-    </a>
-  )
+  const writeLink = (label: string, solid: boolean) => {
+    const className = solid
+      ? 'nsm:inline-flex nsm:items-center nsm:rounded-full nsm:bg-primary nsm:px-5 nsm:py-2.5 nsm:text-sm nsm:font-bold nsm:text-on-primary nsm:transition nsm:hover:shadow-soft'
+      : 'nsm:shrink-0 nsm:rounded-full nsm:bg-soft nsm:px-4 nsm:py-2 nsm:text-sm nsm:font-bold nsm:text-primary nsm:transition nsm:hover:shadow-soft'
+    return browser ? (
+      <WriteReviewLink browser={browser} locale={locale} productId={product.id} className={className}>
+        {label}
+      </WriteReviewLink>
+    ) : (
+      <a href={write} className={className}>
+        {label}
+      </a>
+    )
+  }
   const full = Math.round(rating.average)
 
   return (
