@@ -159,7 +159,7 @@ describe('rate your purchases', () => {
   it('all reviewed thanks', async () => {
     signIn()
     draw({ ids: [MOCK_SHAWL], review: true })
-    expect(within(await section()).getByText(copy.allReviewedThanks)).toBeInTheDocument()
+    expect(await within(await section()).findByText(copy.allReviewedThanks)).toBeInTheDocument()
   })
 
   it('sign-in-required shows the link', async () => {
