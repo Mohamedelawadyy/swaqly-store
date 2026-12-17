@@ -53,6 +53,8 @@ async function PageContent({ params, searchParams }: { params: Params; searchPar
     const [listing, jar] = await Promise.all([loadListing(store, locale, { category, query }), cookies()])
     catalogue = { listing, browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: jar.get(DEVICE_COOKIE)?.value ?? null } }
   }
+  // A product page's reviews call the API from the browser; no cookie is read, so the page stays cached as it was.
+  if (product && render.http_status === 200) catalogue = { browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: null } }
   const meta = pageMeta(render, bundle.store.name, locale, query)
   const robots = catalogRobots(render, query, origin, locale)
   const missing = render.http_status === 404 || !own

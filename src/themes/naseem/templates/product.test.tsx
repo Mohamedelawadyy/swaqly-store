@@ -14,4 +14,14 @@ describe('Naseem product page', () => {
     draw(<ProductTemplate render={{ ...demo.productRender(), entity: null }} store={demo.store()} locale="ar" />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('الصفحة دي مش موجودة')
   })
+
+  it('the reviews block comes right after productMain, before the related products', () => {
+    const { container } = draw(<ProductTemplate render={demo.productRender()} store={demo.store()} locale="ar" />)
+    const h1 = screen.getByRole('heading', { level: 1 })
+    const reviews = screen.getByRole('region', { name: 'تقييمات العملاء' })
+    const related = screen.getByRole('heading', { name: 'قد يعجبك أيضًا' })
+    expect(h1.compareDocumentPosition(reviews) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(reviews.compareDocumentPosition(related) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.querySelectorAll('#reviews')).toHaveLength(1)
+  })
 })
