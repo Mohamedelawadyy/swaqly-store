@@ -2,7 +2,7 @@ import { http, HttpResponse, type HttpHandler } from 'msw'
 import type { CreditEntry, LoyaltySummary, OwnReview, PointEntry, ReviewableItem, StorefrontReviewsConfig } from '../../contract/curated'
 import { apiUrl, ok } from '../../mocks/http'
 import { MOCK_CREDIT } from '@/core/modules/checkout/mock-pricing'
-import { MOCK_SESSION_TOKEN } from './account.mocks'
+import { MOCK_SESSION_TOKEN } from './mock-session'
 
 /*
  * The demo shopper's rewards and reviews (spec 2026-12-17), kept in memory like the address book. 1260 points (100 at

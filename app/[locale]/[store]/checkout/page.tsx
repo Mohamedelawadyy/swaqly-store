@@ -6,7 +6,7 @@ import { readCheckoutForm } from '@/core/contract/live-extensions'
 import type { Locale } from '@/core/shared/i18n'
 import { loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
-import { DEVICE_COOKIE } from '@/lib/request'
+import { DEVICE_COOKIE, REF, REF_COOKIE } from '@/lib/request'
 import { CheckoutView, type CheckoutShop } from '@/platform-ui/checkout/checkout-view'
 import { checkoutCopy } from '@/platform-ui/checkout/copy'
 import '@/platform-ui/platform.css'
@@ -57,6 +57,9 @@ async function CheckoutContent({ params }: { params: Params }) {
   const [bundle, jar] = await Promise.all([loadStoreBundle(store, locale), cookies()])
   // An unknown or closed store: the layout shows the platform's page instead.
   if (!bundle.ok) return null
+  // The friend's code a ?ref= link left (spec 2026-12-17 §7); only while the store runs invites.
+  const ref = jar.get(REF_COOKIE)?.value ?? ''
+  const referral = bundle.value.store.loyalty?.referrals && REF.test(ref) ? ref : null
   return (
     <>
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>
@@ -71,6 +74,7 @@ async function CheckoutContent({ params }: { params: Params }) {
         deviceId={jar.get(DEVICE_COOKIE)?.value ?? null}
         copy={copy}
         shop={shopOf(bundle.value.store, locale)}
+        referral={referral}
       />
     </>
   )

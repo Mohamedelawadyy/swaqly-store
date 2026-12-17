@@ -2,11 +2,12 @@ import { http, HttpResponse, type HttpHandler } from 'msw'
 import type { Account, CustomerAddress, PublicOrder } from '../../contract/curated'
 import order from '../../test/fixtures/order.demo.json'
 import { apiUrl, ok } from '../../mocks/http'
+import { MOCK_SESSION_TOKEN } from './mock-session'
 
 /** The demo shopper: this number and password sign in; 01000000008 has no account (sign up with it). */
 export const MOCK_ACCOUNT_PHONE = '01001234567'
 export const MOCK_PASSWORD = 'secret123'
-export const MOCK_SESSION_TOKEN = 'demo-session'
+export { MOCK_SESSION_TOKEN }
 export const MOCK_NEW_PHONE = '01000000008'
 
 const SHIRT = '01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2'

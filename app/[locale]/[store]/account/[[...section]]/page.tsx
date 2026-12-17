@@ -31,6 +31,9 @@ async function AccountContent({ params, searchParams }: { params: Params; search
   const [bundle, jar] = await Promise.all([loadStoreBundle(store, locale), cookies()])
   // An unknown or closed store: the layout shows the platform's page instead.
   if (!bundle.ok) return null
+  const shop = bundle.value.store
+  // What the store runs (spec 2026-12-17 §4): a section it does not run is not in the menu.
+  const features = { invite: shop.loyalty?.referrals != null, reviews: shop.reviews?.enabled === true }
   return (
     <>
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>
@@ -47,6 +50,7 @@ async function AccountContent({ params, searchParams }: { params: Params; search
         path={section.map((s) => decodeURIComponent(s))}
         signup={query.signup === '1'}
         next={query.next === 'checkout' ? 'checkout' : null}
+        features={features}
         copy={copy}
       />
     </>

@@ -11,7 +11,8 @@ export async function mockQuotes(page: Page): Promise<Request[]> {
     const request = route.request()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     seen.push(request)
-    const answer = mockQuote(request.postDataJSON())
+    // The demo session prices with its credit (use_credit), like the dev server.
+    const answer = mockQuote(request.postDataJSON(), { signedIn: request.headers()['authorization'] === 'Bearer demo-session' })
     await route.fulfill({ status: answer.status, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify(answer.body) })
   })
   return seen

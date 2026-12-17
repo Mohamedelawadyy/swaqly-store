@@ -4,7 +4,8 @@ export const DEVICE_COOKIE = 'sq_did'
 /** A friend's invite code from ?ref= (spec 2026-12-17 §7), kept until checkout. Readable by the page: it is no secret. */
 export const REF_COOKIE = 'souqly_ref'
 export const REF_DAYS = 30
-const REF = /^[A-Za-z0-9]{4,32}$/
+/** What a friend's code looks like; anything else in ?ref= or the cookie is ignored. */
+export const REF = /^[A-Za-z0-9]{4,32}$/
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 /** Vercel's own addresses (production and previews) name no store: they show DEV_STORE, like localhost. */
 const VERCEL_HOST = /\.vercel\.app$/

@@ -1420,7 +1420,7 @@
   letter-spacing: 0.1em;
 }
 .plt-account__stars-off {
-  color: var(--_line-soft);
+  color: color-mix(in oklab, var(--_muted) 40%, transparent);
 }
 @media (max-width: 30rem) {
   .plt-account__rate {
@@ -1461,7 +1461,7 @@
   block-size: 2.75rem;
   font-size: 1.75rem;
   line-height: 1;
-  color: var(--_line-soft);
+  color: color-mix(in oklab, var(--_muted) 40%, transparent);
   cursor: pointer;
   border-radius: 0.5rem;
 }
