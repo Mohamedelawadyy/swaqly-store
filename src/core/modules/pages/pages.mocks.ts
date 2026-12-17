@@ -5,8 +5,11 @@ import { pageRender, storePages } from '@/core/test/fixtures/pages'
 import render from '@/core/test/fixtures/render-index.demo.json'
 import productRender from '@/core/test/fixtures/render-product.demo.json'
 import { apiUrl, ok } from '../../mocks/http'
+import { MOCK_RATING } from '@/core/modules/reviews/reviews.mocks'
 
-const product = productRender as unknown as StorefrontRender
+const fixture = productRender as unknown as StorefrontRender
+/** The demo shirt with the numbers of its mock reviews (reviews.mocks), so the summary and the list agree. */
+const product: StorefrontRender = { ...fixture, entity: { ...(fixture.entity as object), rating: MOCK_RATING } as unknown as StorefrontRender['entity'] }
 const shirt = product.entity as unknown as ProductEntity
 
 /** The same page with another product drawn in it. */

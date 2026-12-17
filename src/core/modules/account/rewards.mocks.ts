@@ -3,6 +3,7 @@ import type { CreditEntry, LoyaltySummary, OwnReview, PointEntry, ReviewableItem
 import { apiUrl, ok } from '../../mocks/http'
 import { MOCK_CREDIT } from '@/core/modules/checkout/mock-pricing'
 import { MOCK_SESSION_TOKEN } from './mock-session'
+import { ACCOUNT_TRACKING, GUEST_TRACKING } from '@/core/modules/reviews/reviews.mocks'
 
 /*
  * The demo shopper's rewards and reviews (spec 2026-12-17), kept in memory like the address book. 1260 points (100 at
@@ -21,6 +22,19 @@ const failWith = (status: number, code: string, message: string, errors: unknown
   HttpResponse.json({ success: false, message, data: null, errors, code }, { status })
 const signedIn = (request: Request) => request.headers.get('authorization') === `Bearer ${MOCK_SESSION_TOKEN}`
 const unauthenticated = () => failWith(401, 'unauthenticated', 'سجّل الدخول')
+/**
+ * Who writes a review: the demo session, or a guest by their order's token (demo-token reaches the shirt only;
+ * acct-token belongs to a shopper with an account). The token comes in the query, the JSON body or the photo's form.
+ */
+type Writer = 'account' | 'guest'
+const writer = (request: Request, token: unknown): Writer | Response => {
+  if (signedIn(request)) return 'account'
+  const t = typeof token === 'string' ? token : new URL(request.url).searchParams.get('tracking_token')
+  if (t === GUEST_TRACKING) return 'guest'
+  if (t === ACCOUNT_TRACKING) return failWith(401, 'review_sign_in_required', 'ادخل حسابك عشان تكمّل')
+  return failWith(401, 'review_identity_required', 'ادخل حسابك أو افتح رابط طلبك')
+}
+const GUEST_PRODUCTS = new Set([MOCK_SHIRT])
 const page = <T,>(all: T[], url: URL, fallback = 20) => {
   const perPage = Number(url.searchParams.get('per_page') ?? fallback) || fallback
   const current = Math.max(1, Number(url.searchParams.get('page') ?? 1) || 1)
@@ -153,28 +167,32 @@ export const rewardsHandlers: HttpHandler[] = [
   }),
 
   http.get(apiUrl('/reviews/reviewable'), ({ request }) => {
-    if (!signedIn(request)) return failWith(401, 'review_identity_required', 'ادخل حسابك')
+    const who = writer(request, null)
+    if (who instanceof Response) return who
     const url = new URL(request.url)
     const status = url.searchParams.get('status') ?? 'pending'
-    const rows: ReviewableItem[] = PRODUCTS.map((product) => ({ product, options: OPTIONS[product.id] ?? {}, review: written.get(product.id) ?? null }))
+    const rows: ReviewableItem[] = PRODUCTS.filter((p) => who === 'account' || GUEST_PRODUCTS.has(p.id)).map((product) => ({ product, options: OPTIONS[product.id] ?? {}, review: written.get(product.id) ?? null }))
     const chosen = rows.filter((r) => (status === 'all' ? true : status === 'reviewed' ? r.review !== null : r.review === null))
     const { items, meta } = page(chosen, url)
     return listed({ settings: SETTINGS, items }, meta)
   }),
 
   http.post(apiUrl('/reviews/media'), async ({ request }) => {
-    if (!signedIn(request)) return failWith(401, 'review_identity_required', 'ادخل حسابك')
-    const file = (await request.formData().catch(() => null))?.get('file')
+    const form = await request.formData().catch(() => null)
+    const who = writer(request, form?.get('tracking_token') ?? null)
+    if (who instanceof Response) return who
+    const file = form?.get('file')
     if (!(file instanceof File)) return failWith(422, 'validation_failed', 'الصورة مطلوبة', { file: ['الصورة مطلوبة'] })
     media += 1
     return ok({ id: `media-${media}`, url: photoUrl(`media-${media}`) }, 201)
   }),
 
   http.post(apiUrl('/reviews'), async ({ request }) => {
-    if (!signedIn(request)) return failWith(401, 'review_identity_required', 'ادخل حسابك')
     const b = (await request.json().catch(() => ({}))) as Body
+    const who = writer(request, b.tracking_token ?? null)
+    if (who instanceof Response) return who
     const productId = String(b.product_id ?? '')
-    if (!PRODUCTS.some((p) => p.id === productId)) return failWith(403, 'review_purchase_required', 'التقييم للي استلم المنتج بس')
+    if (!PRODUCTS.some((p) => p.id === productId) || (who === 'guest' && !GUEST_PRODUCTS.has(productId))) return failWith(403, 'review_purchase_required', 'التقييم للي استلم المنتج بس')
     const existing = written.get(productId)
     if (existing) return failWith(409, 'review_exists', 'قيّمت المنتج ده قبل كده', { review_id: existing.id })
     const ids = Array.isArray(b.media_ids) ? (b.media_ids as string[]) : []
@@ -184,11 +202,12 @@ export const rewardsHandlers: HttpHandler[] = [
   }),
 
   http.patch(apiUrl('/reviews/:id'), async ({ request, params }) => {
-    if (!signedIn(request)) return failWith(401, 'review_identity_required', 'ادخل حسابك')
+    const b = (await request.json().catch(() => ({}))) as Body
+    const who = writer(request, b.tracking_token ?? null)
+    if (who instanceof Response) return who
     const found = [...written.values()].find((r) => r.id === params.id)
     if (!found) return failWith(404, 'not_found', 'مش موجود')
     if (!found.can_edit) return failWith(409, 'review_not_editable', 'خلصت مدة التعديل')
-    const b = (await request.json().catch(() => ({}))) as Body
     const ids = Array.isArray(b.media_ids) ? (b.media_ids as string[]) : found.photo_ids
     const next: OwnReview = {
       ...found,
@@ -205,7 +224,8 @@ export const rewardsHandlers: HttpHandler[] = [
   }),
 
   http.delete(apiUrl('/reviews/:id'), ({ request, params }) => {
-    if (!signedIn(request)) return failWith(401, 'review_identity_required', 'ادخل حسابك')
+    const who = writer(request, null)
+    if (who instanceof Response) return who
     const found = [...written.values()].find((r) => r.id === params.id)
     if (!found) return failWith(404, 'not_found', 'مش موجود')
     written.delete(found.product_id)
