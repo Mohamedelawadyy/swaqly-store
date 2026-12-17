@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { Account, CustomerSession } from '@/core/contract/curated'
 import { getMe, logout } from '@/core/modules/account/account.api'
 import { clearSession, readSession, saveSession, subscribeSession, updateSessionCustomer } from '@/core/modules/account/session.store'
@@ -10,7 +10,13 @@ import { AddressesSection } from './addresses-section'
 import type { AccountCopy } from './copy'
 import { OrdersSection } from './orders-section'
 import { ProfileSection } from './profile-section'
-import { sectionHref, sectionOf, type AuthScreen, type Section } from './sections'
+import { InviteSection } from './invite-section'
+import { SECTIONS, sectionHref, sectionOf, shown, type AuthScreen, type Features, type Section } from './sections'
+
+// The larger sections load when opened, to keep /account light (spec 2026-12-17 §11).
+const RewardsSection = lazy(() => import('./rewards-section').then((m) => ({ default: m.RewardsSection })))
+const ReviewsSection = lazy(() => import('./reviews-section').then((m) => ({ default: m.ReviewsSection })))
+const ReviewForm = lazy(() => import('./review-form').then((m) => ({ default: m.ReviewForm })))
 
 /*
  * The shopper's account (spec 2026-12-16): signed out, the sign-in screens; signed in, the sections with their menu.
@@ -30,17 +36,18 @@ type Props = {
   signup: boolean
   /** ?next=checkout (the checkout's sign-in link): back there once signed in. */
   next?: 'checkout' | null
+  /** What the store has switched on (from store.loyalty and store.reviews). */
+  features?: Features
   copy: AccountCopy
   /** Leaves the page; tests pass their own. */
   navigate?: (url: string) => void
 }
 
 const leave = (url: string) => location.assign(url)
+const ALL: Features = { invite: true, reviews: true }
 
-const SECTIONS: Section[] = ['orders', 'addresses', 'profile']
-
-export function AccountView({ apiUrl, store, locale, deviceId, country, path, signup, next = null, copy, navigate = leave }: Props) {
-  const route = useMemo(() => sectionOf(path, signup), [path, signup])
+export function AccountView({ apiUrl, store, locale, deviceId, country, path, signup, next = null, features = ALL, copy, navigate = leave }: Props) {
+  const route = useMemo(() => sectionOf(path, signup, features), [path, signup, features])
   /** undefined until this browser's storage is read. */
   const [session, setSession] = useState<CustomerSession | null | undefined>(undefined)
   const [screen, setScreen] = useState<AuthScreen>(route.auth ?? 'login')
@@ -136,7 +143,15 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
   }
 
   const section = route.section
-  const title = { orders: copy.orders, addresses: copy.addresses, profile: copy.profile }[section]
+  const names: Record<Section, string> = {
+    orders: copy.orders,
+    rewards: copy.rewards,
+    reviews: copy.reviews,
+    invite: copy.invite,
+    addresses: copy.addresses,
+    profile: copy.profile,
+  }
+  const title = route.review ? (route.review.kind === 'write' ? copy.writeReview : copy.editReview) : names[section]
   const props = { ctx, token: session.token, locale, copy, country, onExpired: expire, onCustomer: customerChanged }
 
   return (
@@ -145,10 +160,10 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
       <div className="plt-account__layout">
         <nav aria-label={copy.nav} className="plt-account__nav">
           <ul>
-            {SECTIONS.map((s) => (
+            {SECTIONS.filter((s) => shown(s, features)).map((s) => (
               <li key={s}>
                 <a href={sectionHref(locale, s)} aria-current={s === section ? 'page' : undefined}>
-                  {{ orders: copy.orders, addresses: copy.addresses, profile: copy.profile }[s]}
+                  {names[s]}
                 </a>
               </li>
             ))}
@@ -161,7 +176,31 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
         </nav>
         <div className="plt-account__main">
           <h1 className="plt-cart__title">{title}</h1>
-          {section === 'orders' ? <OrdersSection {...props} /> : section === 'addresses' ? <AddressesSection {...props} /> : <ProfileSection {...props} />}
+          <Suspense
+            fallback={
+              <p className="plt-note" role="status">
+                {copy.loading}
+              </p>
+            }
+          >
+            {section === 'orders' ? (
+              <OrdersSection {...props} />
+            ) : section === 'rewards' ? (
+              <RewardsSection {...props} />
+            ) : section === 'reviews' ? (
+              route.review ? (
+                <ReviewForm {...props} target={route.review} />
+              ) : (
+                <ReviewsSection {...props} />
+              )
+            ) : section === 'invite' ? (
+              <InviteSection {...props} />
+            ) : section === 'addresses' ? (
+              <AddressesSection {...props} />
+            ) : (
+              <ProfileSection {...props} />
+            )}
+          </Suspense>
         </div>
       </div>
     </div>

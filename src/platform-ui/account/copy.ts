@@ -12,6 +12,11 @@ export interface AccountCopy {
   orders: string
   addresses: string
   profile: string
+  rewards: string
+  reviews: string
+  invite: string
+  writeReview: string
+  editReview: string
   signOut: string
   expired: string
   // phone and password fields
@@ -132,6 +137,11 @@ const ar: AccountCopy = {
   orders: 'طلباتي',
   addresses: 'عناويني',
   profile: 'بياناتي والأمان',
+  rewards: 'نقاطي ورصيدي',
+  reviews: 'تقييماتي',
+  invite: 'ادعي صاحبك',
+  writeReview: 'اكتب تقييم',
+  editReview: 'عدّل تقييمك',
   signOut: 'تسجيل الخروج',
   expired: 'جلستك انتهت، ادخل تاني.',
   phone: 'رقم الموبايل',
@@ -251,6 +261,11 @@ const en: AccountCopy = {
   orders: 'My orders',
   addresses: 'Addresses',
   profile: 'Profile & security',
+  rewards: 'Points & credit',
+  reviews: 'My reviews',
+  invite: 'Invite a friend',
+  writeReview: 'Write a review',
+  editReview: 'Edit your review',
   signOut: 'Sign out',
   expired: 'Your session has ended. Sign in again.',
   phone: 'Mobile number',

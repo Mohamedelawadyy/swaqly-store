@@ -12,9 +12,21 @@ const KEY = `souqly:session:${location.host}`
 let logins = 0
 
 let navigated: string[] = []
-function view(path: string[] = [], signup = false, next: 'checkout' | null = null) {
+function view(path: string[] = [], signup = false, next: 'checkout' | null = null, features = { invite: true, reviews: true }) {
   return draw(
-    <AccountView apiUrl={API} store="demo" locale="ar" deviceId="device-1" country="EG" path={path} signup={signup} next={next} copy={copy} navigate={(url) => navigated.push(url)} />,
+    <AccountView
+      apiUrl={API}
+      store="demo"
+      locale="ar"
+      deviceId="device-1"
+      country="EG"
+      path={path}
+      signup={signup}
+      next={next}
+      features={features}
+      copy={copy}
+      navigate={(url) => navigated.push(url)}
+    />,
   )
 }
 
@@ -204,3 +216,30 @@ describe('signed in', () => {
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.signInTitle))
   })
 })
+
+describe('round two in the menu', () => {
+  it('the menu in order, and what the store switched off is not in it', async () => {
+    signedIn()
+    view()
+    const nav = await screen.findByRole('navigation', { name: copy.nav })
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([copy.orders, copy.rewards, copy.reviews, copy.invite, copy.addresses, copy.profile])
+    expect(within(nav).getByRole('link', { name: copy.reviews })).toHaveAttribute('href', '/account/reviews')
+  })
+
+  it('with invites and reviews off: not in the menu, and their addresses show my orders', async () => {
+    signedIn()
+    view(['invite'], false, null, { invite: false, reviews: false })
+    const nav = await screen.findByRole('navigation', { name: copy.nav })
+    expect(within(nav).queryByRole('link', { name: copy.invite })).toBeNull()
+    expect(within(nav).queryByRole('link', { name: copy.reviews })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.orders)
+  })
+
+  it('the review form addresses have their own titles', async () => {
+    signedIn()
+    view(['reviews', 'write', 'p-1'])
+    expect(await screen.findByRole('heading', { level: 1, name: copy.writeReview })).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: copy.nav })).getByRole('link', { name: copy.reviews })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
