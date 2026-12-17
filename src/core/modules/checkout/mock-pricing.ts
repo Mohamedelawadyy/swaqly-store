@@ -12,6 +12,10 @@ const SOLD_OUT_VARIANT = '01a20f95-7ce6-71eb-a4e9-c9fa2deb7ed0'
 const STOCK = 11
 const SHIPPING = 5000
 const FREE_SHIPPING_FROM = 150000
+/** The demo shopper's store credit (rewards.mocks.ts) and the one friend code the mocks take. */
+export const MOCK_CREDIT = 24000
+export const MOCK_FRIEND_CODE = 'FRIEND50'
+const FRIEND_DISCOUNT = 5000
 
 type Priceable = {
   id: string
@@ -30,7 +34,11 @@ const failure = (code: string, message: string, errors: unknown) => ({
   body: { success: false, message, data: null, errors, code },
 })
 
-export function mockQuote(body: { items: CartLine[]; coupon_code?: string | null }): { status: number; body: unknown } {
+/** signedIn: the request carried the demo session (credit_balance comes back, use_credit takes from it). */
+export function mockQuote(
+  body: { items: CartLine[]; coupon_code?: string | null; use_credit?: boolean; referral_code?: string | null },
+  options: { signedIn?: boolean } = {},
+): { status: number; body: unknown } {
   const products = catalog()
   if (!Array.isArray(body.items) || body.items.length === 0) {
     return failure('validation_failed', 'حقل المنتجات مطلوب.', { items: ['حقل المنتجات مطلوب.'] })
@@ -57,6 +65,9 @@ export function mockQuote(body: { items: CartLine[]; coupon_code?: string | null
 
   const coupon = body.coupon_code?.trim() || null
   if (coupon && coupon !== 'SAVE10') return failure('coupon_invalid', 'رمز الكوبون غير موجود.', { reason: 'not_found' })
+  const friend = body.referral_code?.trim() || null
+  if (friend && (friend !== MOCK_FRIEND_CODE || coupon)) return failure('referral_invalid', 'كود الدعوة ده مش شغّال.', null)
+  if (body.use_credit && !options.signedIn) return failure('credit_requires_account', 'سجّل الدخول عشان تستخدم رصيدك.', null)
 
   const items = body.items.map((l) => {
     const product = products.get(l.product_id)!
@@ -75,10 +86,11 @@ export function mockQuote(body: { items: CartLine[]; coupon_code?: string | null
     }
   })
   const subtotal = items.reduce((sum, i) => sum + i.total_amount, 0)
-  const discount = coupon ? Math.round(subtotal / 10) : 0
+  const discount = coupon ? Math.round(subtotal / 10) : friend ? Math.min(FRIEND_DISCOUNT, subtotal) : 0
   const left = Math.max(0, FREE_SHIPPING_FROM - (subtotal - discount))
   const shipping = left === 0 ? 0 : SHIPPING
   const total = subtotal - discount + shipping
+  const credit = body.use_credit ? Math.min(MOCK_CREDIT, total) : 0
   return {
     status: 200,
     body: {
@@ -94,7 +106,10 @@ export function mockQuote(body: { items: CartLine[]; coupon_code?: string | null
         shipping_amount: shipping,
         normal_shipping_amount: shipping,
         total_amount: total,
-        due_amount: total,
+        due_amount: total - credit,
+        credit_amount: credit,
+        credit_balance: options.signedIn ? MOCK_CREDIT : null,
+        referral_code: friend,
         coupon_code: coupon,
         free_shipping_remaining: left > 0 ? { state: 'remaining', amount: left } : { state: 'reached', amount: 0 },
       },

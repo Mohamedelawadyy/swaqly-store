@@ -40,7 +40,7 @@ describe('priceCart', () => {
   it('prices in one call when all is well', async () => {
     const q = scripted(OK)
     const result = await priceCart([line('a', 2, 's')], null, q.call)
-    expect(result).toEqual({ status: 'priced', quote, issues: {}, couponIssue: null, quantities: {} })
+    expect(result).toEqual({ status: 'priced', quote, issues: {}, couponIssue: null, referralIssue: null, quantities: {} })
     expect(q.bodies).toEqual([{ items: [line('a', 2, 's')] }])
   })
 
@@ -117,6 +117,7 @@ describe('priceCart', () => {
       status: 'all_unavailable',
       issues: { 'a:': { kind: 'unavailable' }, 'b:': { kind: 'unavailable' } },
       couponIssue: null,
+      referralIssue: null,
     })
   })
 
@@ -156,4 +157,26 @@ describe('priceCart', () => {
     const q = scripted({ ok: false, status: 0, code: 'network', message: '', errors: null })
     expect(await priceCart([line('a')], null, q.call)).toEqual({ status: 'failed', message: '' })
   })
+
+  it('a friend code goes with the quote when there is no coupon', async () => {
+    const q = scripted(OK)
+    const priced = await priceCart([line('a')], null, q.call, 'FRIEND50')
+    expect(q.bodies[0]).toMatchObject({ referral_code: 'FRIEND50' })
+    expect(priced).toMatchObject({ status: 'priced', referralIssue: null })
+  })
+
+  it('a coupon wins: the friend code is not sent with it', async () => {
+    const q = scripted(OK)
+    await priceCart([line('a')], 'SAVE10', q.call, 'FRIEND50')
+    expect(q.bodies[0]).not.toHaveProperty('referral_code')
+  })
+
+  it('referral_invalid drops the code and prices again without it', async () => {
+    const q = scripted(fail('referral_invalid', null, 'الكود مش شغال'), OK)
+    const priced = await priceCart([line('a')], null, q.call, 'NOPE1234')
+    expect(q.bodies).toHaveLength(2)
+    expect(q.bodies[1]).not.toHaveProperty('referral_code')
+    expect(priced).toMatchObject({ status: 'priced', referralIssue: { message: 'الكود مش شغال' } })
+  })
 })
+

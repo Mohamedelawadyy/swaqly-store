@@ -1,5 +1,4 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import type { CartLine } from '../../contract'
 import { apiUrl, ok } from '../../mocks/http'
 import order from '../../test/fixtures/order.demo.json'
 import { mockQuote } from './mock-pricing'
@@ -27,8 +26,8 @@ const region = (code: string, ar: string, en: string) => ({
 
 export const checkoutHandlers: HttpHandler[] = [
   http.post(apiUrl('/checkout/quote'), async ({ request }) => {
-    const body = (await request.json().catch(() => ({}))) as { items: CartLine[]; coupon_code?: string | null }
-    const answer = mockQuote(body)
+    const body = (await request.json().catch(() => ({}))) as Parameters<typeof mockQuote>[0]
+    const answer = mockQuote(body, { signedIn: request.headers.get('authorization') === 'Bearer demo-session' })
     return HttpResponse.json(answer.body as Record<string, unknown>, { status: answer.status })
   }),
 

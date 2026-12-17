@@ -14,6 +14,36 @@ const two = [{ product_id: SHIRT, variant_id: S, quantity: 2 }]
 const envelope = (data: unknown) => HttpResponse.json({ success: true, message: 'ok', data, errors: null, code: null })
 
 describe('fetchQuote', () => {
+  it('a signed-in shopper: the session, use_credit and the friend code go with the quote', async () => {
+    let auth: string | null = null
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.post(url, async ({ request }) => {
+        auth = request.headers.get('authorization')
+        body = (await request.json()) as Record<string, unknown>
+        return envelope(quote)
+      }),
+    )
+    await fetchQuote(ctx, { items: two, use_credit: true, referral_code: 'FRIEND50' }, undefined, 'demo-session')
+    expect(auth).toBe('Bearer demo-session')
+    expect(body).toMatchObject({ use_credit: true, referral_code: 'FRIEND50' })
+    await fetchQuote(ctx, { items: two })
+    expect(auth).toBeNull()
+    expect(body).not.toHaveProperty('use_credit')
+    expect(body).not.toHaveProperty('referral_code')
+  })
+
+  it('the dev quote: credit for the demo session, FRIEND50 off, any other friend code refused', async () => {
+    server.use(...checkoutHandlers)
+    const credited = await fetchQuote(ctx, { items: two, use_credit: true }, undefined, 'demo-session')
+    expect(credited).toMatchObject({ ok: true, quote: { credit_balance: 24000, credit_amount: 24000 } })
+    if (credited.ok) expect(credited.quote.due_amount).toBe(credited.quote.total_amount - 24000)
+    expect(await fetchQuote(ctx, { items: two })).toMatchObject({ ok: true, quote: { credit_balance: null, credit_amount: 0 } })
+    const friend = await fetchQuote(ctx, { items: two, referral_code: 'FRIEND50' })
+    expect(friend).toMatchObject({ ok: true, quote: { referral_code: 'FRIEND50', discount_amount: 5000 } })
+    expect(await fetchQuote(ctx, { items: two, referral_code: 'NOPE1234' })).toMatchObject({ ok: false, status: 422, code: 'referral_invalid' })
+  })
+
   it('posts the lines with the store, language and device headers', async () => {
     let headers: Headers | undefined
     let body: unknown

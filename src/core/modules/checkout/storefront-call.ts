@@ -29,14 +29,16 @@ export async function storefrontCall<T>(
     ...options.headers,
   }
   if (ctx.deviceId) headers['X-Device-Id'] = ctx.deviceId
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  // FormData (a photo upload): the browser sets the multipart type with its boundary.
+  const form = typeof FormData !== 'undefined' && options.body instanceof FormData
+  if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(`${ctx.apiUrl.replace(/\/$/, '')}/storefront${path}`, {
       method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.body === undefined ? undefined : form ? (options.body as FormData) : JSON.stringify(options.body),
       signal: options.signal,
     })
   } catch {
