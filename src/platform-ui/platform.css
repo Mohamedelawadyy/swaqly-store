@@ -16,6 +16,7 @@
   --_primary-2: var(--plt-primary-2, var(--_primary));
   --_on-primary: var(--plt-on-primary, #ffffff);
   --_danger: var(--plt-danger, #b42318);
+  --_ok: var(--plt-ok, #1a7f37);
   --_radius: var(--plt-radius, 8px);
   --_radius-l: min(calc(var(--_radius) * 2), 48px);
   --_line-soft: color-mix(in oklab, var(--_line) 60%, transparent);
@@ -1244,4 +1245,104 @@
 }
 .plt-checkout__saved {
   grid-column: 1 / -1;
+}
+
+/* Account, round two: rewards (spec 2026-12-17 §5) */
+.plt-account__cards {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 40rem) {
+  .plt-account__cards {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    align-items: start;
+  }
+}
+.plt-account__balance {
+  display: grid;
+  gap: 0.5rem;
+}
+.plt-account__label {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--_muted);
+}
+.plt-account__big {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.plt-account__big small {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--_muted);
+}
+.plt-account__redeem {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.plt-account__redeem-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.plt-account__redeem-row .plt-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+.plt-account__done {
+  margin: 0;
+  font-weight: 600;
+  color: var(--_ok);
+}
+.plt-account__statement {
+  margin-top: 1rem;
+}
+.plt-account__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0.75rem 0;
+  border-bottom: 1px solid var(--_line);
+}
+.plt-account__tab {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--_muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.plt-account__tab[aria-selected='true'] {
+  border-bottom-color: var(--_primary);
+  color: var(--_text);
+}
+.plt-account__moves {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plt-account__move {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--_line-soft);
+}
+.plt-account__move-what,
+.plt-account__move-sum {
+  display: grid;
+  gap: 0.15rem;
+}
+.plt-account__move-sum {
+  justify-items: end;
+  text-align: end;
+  white-space: nowrap;
+}
+.plt-account__plus {
+  color: var(--_ok);
 }

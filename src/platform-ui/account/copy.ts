@@ -17,6 +17,24 @@ export interface AccountCopy {
   invite: string
   writeReview: string
   editReview: string
+  /* rewards (spec 2026-12-17 §5) */
+  creditTitle: string
+  creditHint: string
+  pointsTitle: string
+  pointsWorth: string
+  pointsExpire: string
+  redeemLabel: string
+  redeemButton: string
+  redeemNeedMore: string
+  redeemTooFew: string
+  redeemTooMany: string
+  redeemWhole: string
+  redeemDone: string
+  statement: string
+  pointsTab: string
+  creditTab: string
+  noMoves: string
+  balanceAfter: string
   signOut: string
   expired: string
   // phone and password fields
@@ -142,6 +160,23 @@ const ar: AccountCopy = {
   invite: 'ادعي صاحبك',
   writeReview: 'اكتب تقييم',
   editReview: 'عدّل تقييمك',
+  creditTitle: 'رصيدك في المتجر',
+  creditHint: 'بتستخدمه في الدفع من «استخدم رصيدي».',
+  pointsTitle: 'نقطك',
+  pointsWorth: '= {amount}',
+  pointsExpire: 'نقطك بتنتهي يوم {date} لو مكسبتش أو حوّلت قبلها.',
+  redeemLabel: 'حوّل نقط لرصيد (الحد الأدنى {min})',
+  redeemButton: 'حوّل لـ {amount}',
+  redeemNeedMore: 'الحد الأدنى للتحويل {min} نقطة، ومعاك {balance}.',
+  redeemTooFew: 'الحد الأدنى للتحويل {min} نقطة.',
+  redeemTooMany: 'معاك {balance} نقطة بس.',
+  redeemWhole: 'اكتب عدد نقط صحيح.',
+  redeemDone: 'ضفنا {amount} لرصيدك.',
+  statement: 'كشف الحساب',
+  pointsTab: 'النقاط',
+  creditTab: 'الرصيد',
+  noMoves: 'لسه مفيش حركة.',
+  balanceAfter: 'الرصيد بعدها {balance}',
   signOut: 'تسجيل الخروج',
   expired: 'جلستك انتهت، ادخل تاني.',
   phone: 'رقم الموبايل',
@@ -266,6 +301,23 @@ const en: AccountCopy = {
   invite: 'Invite a friend',
   writeReview: 'Write a review',
   editReview: 'Edit your review',
+  creditTitle: 'Store credit',
+  creditHint: 'Use it at checkout with “Use my credit”.',
+  pointsTitle: 'Your points',
+  pointsWorth: '= {amount}',
+  pointsExpire: 'Your points expire on {date} unless you earn or redeem before then.',
+  redeemLabel: 'Turn points into credit (min. {min})',
+  redeemButton: 'Convert to {amount}',
+  redeemNeedMore: 'The minimum is {min} points and you have {balance}.',
+  redeemTooFew: 'The minimum is {min} points.',
+  redeemTooMany: 'You have {balance} points.',
+  redeemWhole: 'Enter a whole number of points.',
+  redeemDone: 'We added {amount} to your credit.',
+  statement: 'Statement',
+  pointsTab: 'Points',
+  creditTab: 'Credit',
+  noMoves: 'Nothing here yet.',
+  balanceAfter: 'Balance after: {balance}',
   signOut: 'Sign out',
   expired: 'Your session has ended. Sign in again.',
   phone: 'Mobile number',
