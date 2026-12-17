@@ -189,7 +189,7 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
               <RewardsSection {...props} />
             ) : section === 'reviews' ? (
               route.review ? (
-                <ReviewForm {...props} target={route.review} />
+                <ReviewForm ctx={ctx} identity={{ kind: 'account', token: session.token }} locale={locale} copy={copy} onExpired={expire} target={route.review} />
               ) : (
                 <ReviewsSection {...props} />
               )

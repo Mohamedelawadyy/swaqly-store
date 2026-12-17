@@ -100,6 +100,9 @@ export interface AccountCopy {
   donePending: string
   nextReview: string
   backToReviews: string
+  backToPurchases: string
+  identityNeeded: string
+  signInToReview: string
   notPending: string
   reviewNotFound: string
   reviewExists: string
@@ -310,6 +313,9 @@ const ar: AccountCopy = {
   donePending: 'شكرًا! تقييمك هيظهر بعد ما المتجر يراجعه',
   nextReview: 'قيّم المنتج اللي بعده',
   backToReviews: 'ارجع لتقييماتي',
+  backToPurchases: 'رجوع لمشترياتك',
+  identityNeeded: 'عشان تقيّم، ادخل حسابك أو افتح رابط تتبع طلبك',
+  signInToReview: 'ادخل حسابك عشان تكمّل',
   notPending: 'المنتج ده مش في مشترياتك اللي مستنية تقييم',
   reviewNotFound: 'مش لاقيين التقييم ده',
   reviewExists: 'قيّمت المنتج ده قبل كده',
@@ -519,6 +525,9 @@ const en: AccountCopy = {
   donePending: 'Thank you! Your review appears once the store has read it',
   nextReview: 'Rate the next product',
   backToReviews: 'Back to my reviews',
+  backToPurchases: 'Back to your purchases',
+  identityNeeded: 'To review, sign in or open your order tracking link',
+  signInToReview: 'Sign in to your account to continue',
   notPending: "This product isn't among your purchases waiting for a review",
   reviewNotFound: "We can't find this review",
   reviewExists: 'You already reviewed this product',

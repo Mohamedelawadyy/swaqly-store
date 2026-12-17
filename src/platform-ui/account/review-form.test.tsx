@@ -2,6 +2,9 @@ import { act, fireEvent, render as draw, screen, waitFor, within } from '@testin
 import { File as NodeFile } from 'node:buffer'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOCK_SESSION_TOKEN } from '@/core/modules/account/account.mocks'
+import type { OwnReview, ReviewableItem, StorefrontReviewsConfig } from '@/core/contract/curated'
+import { ACCOUNT_TRACKING, GUEST_TRACKING } from '@/core/modules/reviews/reviews.mocks'
+import type { ReviewIdentity } from '@/core/modules/reviews/reviews.api'
 import { MOCK_MUG, MOCK_SHAWL, MOCK_SHIRT, resetRewardsMocks, rewardsHandlers } from '@/core/modules/account/rewards.mocks'
 import { API, ctx, http, HttpResponse, mockApi } from '@/core/test/api'
 import { accountCopy } from './copy'
@@ -16,9 +19,10 @@ const REVIEWS = `${API}/storefront/reviews`
 let sent: { method: string; url: string; body: Record<string, unknown> }[] = []
 let uploads = 0
 
+const ACCOUNT: ReviewIdentity = { kind: 'account', token: MOCK_SESSION_TOKEN }
 const form = (target: ReviewTarget) => {
   const onExpired = vi.fn()
-  draw(<ReviewForm ctx={ctx} token={MOCK_SESSION_TOKEN} locale="ar" copy={copy} country="EG" onExpired={onExpired} onCustomer={() => {}} target={target} />)
+  draw(<ReviewForm ctx={ctx} identity={ACCOUNT} locale="ar" copy={copy} onExpired={onExpired} target={target} />)
   return onExpired
 }
 const write = (productId = MOCK_SHIRT) => form({ kind: 'write', productId })
@@ -217,5 +221,128 @@ describe('editing a review', () => {
     form({ kind: 'edit', reviewId: 'review-shawl' })
     expect(await screen.findByText(copy.editOver)).toBeInTheDocument()
     expect(screen.queryByRole('radio')).toBeNull()
+  })
+})
+
+describe('a given item, for a guest or the order page', () => {
+  const SETTINGS: StorefrontReviewsConfig = {
+    enabled: true,
+    verified_only: true,
+    requires_approval: true,
+    max_photos: 3,
+    photo_max_kb: 4096,
+    max_body_chars: 2000,
+    edit_days: 30,
+    reward_points: 20,
+  }
+  const ITEM: ReviewableItem = { product: { id: MOCK_SHIRT, slug: 'white-cotton-shirt', name: 'قميص قطن أبيض', image: null }, options: { المقاس: 'S' }, review: null }
+  const guest = (token = GUEST_TRACKING): ReviewIdentity => ({ kind: 'guest', trackingToken: token })
+  let reads = 0
+  beforeEach(() => {
+    reads = 0
+    server.use(
+      http.get(`${REVIEWS}/reviewable`, () => {
+        reads += 1
+        return undefined
+      }),
+    )
+  })
+  const given = (identity: ReviewIdentity, item: ReviewableItem = ITEM, onDone?: (r: OwnReview) => void) => {
+    const onExpired = vi.fn()
+    draw(
+      <ReviewForm
+        ctx={ctx}
+        identity={identity}
+        locale="ar"
+        copy={copy}
+        onExpired={onExpired}
+        target={{ kind: 'item', item, settings: SETTINGS }}
+        onDone={onDone}
+        signInHref="/account/reviews"
+      />,
+    )
+    return onExpired
+  }
+
+  it('an item target needs no lookup', async () => {
+    given(guest())
+    expect(screen.getByText('قميص قطن أبيض')).toBeInTheDocument()
+    expect(star(4)).toBeEnabled()
+    await act(async () => {})
+    expect(reads).toBe(0)
+  })
+
+  it('an item with a review opens for editing', async () => {
+    resetRewardsMocks()
+    const review = { id: 'review-shawl', rating: 5, title: 'جودة ممتازة', body: null, photos: [], photo_ids: [], can_edit: true } as unknown as OwnReview
+    given(ACCOUNT, { ...ITEM, product: { ...ITEM.product, id: MOCK_SHAWL, name: 'شال' }, review })
+    expect(screen.getByDisplayValue('جودة ممتازة')).toBeInTheDocument()
+    fireEvent.click(star(3))
+    fireEvent.click(submit())
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).toMatchObject({ method: 'PATCH', body: { rating: 3 } })
+  })
+
+  it('a guest sends tracking_token, not Bearer, with the review and the photo', async () => {
+    let auth: string | null = 'unset'
+    let field: FormDataEntryValue | null = null
+    server.use(
+      http.post(`${REVIEWS}/media`, async ({ request }) => {
+        auth = request.headers.get('authorization')
+        field = (await request.clone().formData()).get('tracking_token')
+        return undefined
+      }),
+    )
+    given(guest())
+    fireEvent.change(picker(), { target: { files: [jpeg()] } })
+    await screen.findByRole('img', { name: fill(copy.photoAlt, { n: num(1) }) })
+    expect(auth).toBeNull()
+    expect(field).toBe(GUEST_TRACKING)
+    fireEvent.click(star(5))
+    fireEvent.click(submit())
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]!.body).toMatchObject({ product_id: MOCK_SHIRT, rating: 5, tracking_token: GUEST_TRACKING, media_ids: ['media-1'] })
+  })
+
+  it('onDone gets the review after the back button, instead of the next product', async () => {
+    const onDone = vi.fn()
+    given(guest(), ITEM, onDone)
+    fireEvent.click(star(4))
+    fireEvent.click(submit())
+    const back = await screen.findByRole('button', { name: copy.backToPurchases })
+    expect(screen.queryByRole('link', { name: copy.nextReview })).toBeNull()
+    fireEvent.click(back)
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ product_id: MOCK_SHIRT, rating: 4 }))
+  })
+
+  it('review_sign_in_required shows the sign-in link and keeps the session', async () => {
+    const onExpired = given(guest(ACCOUNT_TRACKING))
+    fireEvent.click(star(4))
+    fireEvent.click(submit())
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).getByText(copy.signInToReview)).toBeInTheDocument()
+    expect(within(alert).getByRole('link', { name: copy.signIn })).toHaveAttribute('href', '/account/reviews')
+    expect(onExpired).not.toHaveBeenCalled()
+  })
+
+  it('review_identity_required shows the identity note', async () => {
+    const onExpired = given(guest('nope'))
+    fireEvent.click(star(4))
+    fireEvent.click(submit())
+    expect(await screen.findByText(copy.identityNeeded)).toBeInTheDocument()
+    expect(onExpired).not.toHaveBeenCalled()
+  })
+})
+
+describe('a parent that draws again', () => {
+  it('a new identity object with the same token keeps what was typed', async () => {
+    const target: ReviewTarget = { kind: 'edit', reviewId: 'review-shawl' }
+    const view = () => <ReviewForm ctx={ctx} identity={{ kind: 'account', token: MOCK_SESSION_TOKEN }} locale="ar" copy={copy} onExpired={() => {}} target={target} />
+    const { rerender } = draw(view())
+    await screen.findByDisplayValue('جودة ممتازة')
+    fireEvent.change(screen.getByDisplayValue('جودة ممتازة'), { target: { value: 'اتغيّر' } })
+    rerender(view())
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.getByDisplayValue('اتغيّر')).toBeInTheDocument()
   })
 })

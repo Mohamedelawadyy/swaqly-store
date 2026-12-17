@@ -1,17 +1,37 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import type { OwnReview, ReviewableItem, StorefrontReviewsConfig } from '@/core/contract/curated'
-import { createReview, reviewable, updateReview, uploadReviewPhoto } from '@/core/modules/reviews/reviews.api'
+import { createReview, reviewable, updateReview, uploadReviewPhoto, type ReviewIdentity } from '@/core/modules/reviews/reviews.api'
 import type { CallResult } from '@/core/modules/checkout'
-import { localizedHref } from '@/core/shared/i18n'
-import type { SectionProps } from './section-props'
+import { localizedHref, type Locale } from '@/core/shared/i18n'
+import type { RequestContext } from '@/core/shared/http/request-context'
+import type { AccountCopy } from './copy'
 import { reviewHref, type ReviewTarget } from './sections'
 
 /*
  * The review form (spec 2026-12-17 §10): stars (the one thing asked), a title, the text, and photos uploaded one by one
- * as they are picked. Writing or changing; the product is looked up by the address, since every page here is a full load.
+ * as they are picked. Writing or changing; in the account the product is looked up by the address (every page there is a
+ * full load); the order page hands it the item it already has. A shopper's account or a guest's order token
+ * (spec 2026-12-17 product reviews §6).
  */
+
+/** Where the form is opened from: an address in the account, or a row the order page already has. */
+export type FormTarget = ReviewTarget | { kind: 'item'; item: ReviewableItem; settings: StorefrontReviewsConfig }
+
+type Props = {
+  ctx: RequestContext
+  identity: ReviewIdentity
+  locale: Locale
+  copy: AccountCopy
+  /** The account's session ended (a 401 that is not about who may review). */
+  onExpired: () => void
+  target: FormTarget
+  /** Given: after sending, a button back to the caller with the saved review, instead of the next product to rate. */
+  onDone?: (review: OwnReview) => void
+  /** Where "sign in" goes when the server asks a guest to (review_sign_in_required). */
+  signInHref?: string
+}
 
 type Find =
   | { kind: 'loading' }
@@ -22,7 +42,7 @@ type Find =
   | { kind: 'ready'; item: ReviewableItem; settings: StorefrontReviewsConfig }
 type Photo = { key: number; id: string; url: string } | { key: number; id: null; url: null }
 type Field = 'rating' | 'title' | 'body' | 'photos'
-type Done = { text: string; next: string | null }
+type Done = { text: string; next: string | null; review: OwnReview }
 
 const TITLE_MAX = 150
 const PER_PAGE = 50
@@ -43,42 +63,52 @@ const said = (errors: unknown, key: string): string | null => {
   return typeof first === 'string' && first ? first : null
 }
 
-export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: SectionProps & { target: ReviewTarget }) {
-  const [find, setFind] = useState<Find>({ kind: 'loading' })
-  const [rating, setRating] = useState(0)
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [photos, setPhotos] = useState<Photo[]>([])
+export function ReviewForm({ ctx, identity: given_, locale, copy, onExpired, target, onDone, signInHref }: Props) {
+  // Callers pass a fresh object each render: keep one per token, or the lookup below would run (and reset) every time.
+  const secret = given_.kind === 'account' ? given_.token : given_.trackingToken
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const identity = useMemo(() => given_, [given_.kind, secret])
+  const given = target.kind === 'item' ? target : null
+  const [find, setFind] = useState<Find>(given ? { kind: 'ready', item: given.item, settings: given.settings } : { kind: 'loading' })
+  const [rating, setRating] = useState(given?.item.review?.rating ?? 0)
+  const [title, setTitle] = useState(given?.item.review?.title ?? '')
+  const [body, setBody] = useState(given?.item.review?.body ?? '')
+  const [photos, setPhotos] = useState<Photo[]>(() =>
+    (given?.item.review?.photo_ids ?? []).map((id, i) => ({ key: i, id, url: given?.item.review?.photos[i] ?? '' })),
+  )
   const [photosOff, setPhotosOff] = useState(false)
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
-  const [alert, setAlert] = useState<{ text: string; edit?: string } | null>(null)
+  const [alert, setAlert] = useState<{ text: string; edit?: string; signIn?: string } | null>(null)
   const [locked, setLocked] = useState(false)
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState<Done | null>(null)
   const inFlight = useRef(false)
-  const photoKey = useRef(0)
+  const photoKey = useRef(given?.item.review?.photo_ids.length ?? 0)
 
   const num = (n: number, digits = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n)
 
   /** true: the session ended (already reported). */
-  const ended = useCallback(
-    <T,>(result: CallResult<T>): boolean => {
-      if (!result.ok && result.status === 401 && !NOT_SESSION.includes(result.code)) {
-        onExpired()
-        return true
-      }
-      return false
-    },
-    [onExpired],
-  )
+  // The latest callback, without making the lookup below run again when a parent passes a new one.
+  const expiredRef = useRef(onExpired)
+  useEffect(() => {
+    expiredRef.current = onExpired
+  }, [onExpired])
+  const ended = useCallback(<T,>(result: CallResult<T>): boolean => {
+    if (!result.ok && result.status === 401 && !NOT_SESSION.includes(result.code)) {
+      expiredRef.current()
+      return true
+    }
+    return false
+  }, [])
 
   // The product (or the review) by its address: page by page through what is waiting, or what was written.
   useEffect(() => {
+    if (target.kind === 'item') return
     let live = true
     const look = async (): Promise<Find | null> => {
       for (let page = 1; ; page++) {
-        const result = await reviewable(ctx, { kind: 'account', token }, target.kind === 'write' ? 'pending' : 'reviewed', page, PER_PAGE)
+        const result = await reviewable(ctx, identity, target.kind === 'write' ? 'pending' : 'reviewed', page, PER_PAGE)
         if (ended(result)) return null
         if (!result.ok) return { kind: 'failed' }
         const { settings, items } = result.data
@@ -102,7 +132,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
     return () => {
       live = false
     }
-  }, [ctx, token, target, ended])
+  }, [ctx, identity, target, ended])
 
   const back = localizedHref(locale, '/account/reviews')
 
@@ -114,7 +144,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
     )
   }
   if (find.kind !== 'ready') {
-    const text = { failed: copy.failed, off: copy.reviewsOff, missing: target.kind === 'write' ? copy.notPending : copy.reviewNotFound, locked: copy.editOver }[
+    const text = { failed: copy.failed, off: copy.reviewsOff, missing: target.kind === 'edit' ? copy.reviewNotFound : copy.notPending, locked: copy.editOver }[
       find.kind
     ]
     return (
@@ -143,14 +173,21 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
           {done.text}
         </p>
         <p className="plt-account__actions">
-          {done.next ? (
+          {onDone ? (
+            <button type="button" className="plt-button" onClick={() => onDone(done.review)}>
+              {copy.backToPurchases}
+            </button>
+          ) : null}
+          {onDone ? null : done.next ? (
             <a className="plt-button" href={done.next}>
               {copy.nextReview}
             </a>
           ) : null}
-          <a className={done.next ? 'plt-link' : 'plt-button'} href={back}>
-            {copy.backToReviews}
-          </a>
+          {onDone ? null : (
+            <a className={done.next ? 'plt-link' : 'plt-button'} href={back}>
+              {copy.backToReviews}
+            </a>
+          )}
         </p>
       </div>
     )
@@ -169,7 +206,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
       }
       const key = photoKey.current++
       setPhotos((before) => [...before, { key, id: null, url: null }])
-      void uploadReviewPhoto(ctx, { kind: 'account', token }, file).then((result) => {
+      void uploadReviewPhoto(ctx, identity, file).then((result) => {
         if (ended(result)) return
         if (result.ok) {
           setPhotos((before) => before.map((p) => (p.key === key ? { key, id: result.data.id, url: result.data.url } : p)))
@@ -179,14 +216,16 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
         if (result.status === 403 && result.code === 'review_photos_disabled') {
           setPhotosOff(true)
           setPhotos([])
-        } else setPhotoError(result.status === 429 ? copy.photoTooMany : copy.failed)
+        } else if (result.status === 401) setPhotoError(result.code === 'review_sign_in_required' ? copy.signInToReview : copy.identityNeeded)
+        else setPhotoError(result.status === 429 ? copy.photoTooMany : copy.failed)
       })
     }
   }
 
   /** What was asked for after sending: the next product still waiting, if any. */
   const nextWaiting = async (): Promise<string | null> => {
-    const result = await reviewable(ctx, { kind: 'account', token }, 'pending', 1)
+    if (onDone) return null
+    const result = await reviewable(ctx, identity, 'pending', 1)
     const next = result.ok ? result.data.items.find((i) => i.product.id !== item.product.id) : undefined
     return next ? reviewHref(locale, { kind: 'write', productId: next.product.id }) : null
   }
@@ -213,9 +252,9 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
       if (typedTitle !== (review.title ?? '')) change.title = typedTitle || null
       if (typedBody !== (review.body ?? '')) change.body = typedBody || null
       if (!sameList(ids, review.photo_ids)) change.media_ids = ids
-      result = await updateReview(ctx, { kind: 'account', token }, review.id, Object.keys(change).length ? change : { rating })
+      result = await updateReview(ctx, identity, review.id, Object.keys(change).length ? change : { rating })
     } else {
-      result = await createReview(ctx, { kind: 'account', token }, {
+      result = await createReview(ctx, identity, {
         product_id: item.product.id,
         rating,
         ...(typedTitle ? { title: typedTitle } : {}),
@@ -230,15 +269,18 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
         saved.status === 'published'
           ? `${copy.donePublished}${saved.points_awarded > 0 ? ` ${fill(copy.doneEarned, { n: num(saved.points_awarded) })}` : ''}`
           : copy.donePending
-      setDone({ text, next: await nextWaiting() })
+      setDone({ text, next: await nextWaiting(), review: saved })
       return
     }
     inFlight.current = false
     setSending(false)
     const { status, code } = result
-    if (code === 'review_exists') {
+    if (code === 'review_sign_in_required') setAlert({ text: copy.signInToReview, signIn: signInHref ?? localizedHref(locale, '/account/reviews') })
+    else if (code === 'review_identity_required') setAlert({ text: copy.identityNeeded })
+    else if (code === 'review_exists') {
       const id = said(result.errors, 'review_id')
-      setAlert({ text: copy.reviewExists, edit: id ? reviewHref(locale, { kind: 'edit', reviewId: id }) : undefined })
+      const edit = id && identity.kind === 'account' ? reviewHref(locale, { kind: 'edit', reviewId: id }) : undefined
+      setAlert({ text: copy.reviewExists, edit })
     } else if (code === 'review_purchase_required') setAlert({ text: copy.purchaseRequired })
     else if (code === 'review_not_editable') {
       setLocked(true)
@@ -400,6 +442,7 @@ export function ReviewForm({ ctx, token, locale, copy, onExpired, target }: Sect
         <div role="alert" className="plt-alert">
           <p>{alert.text}</p>
           {alert.edit ? <a href={alert.edit}>{copy.editReview}</a> : null}
+          {alert.signIn ? <a href={alert.signIn}>{copy.signIn}</a> : null}
         </div>
       ) : null}
 
