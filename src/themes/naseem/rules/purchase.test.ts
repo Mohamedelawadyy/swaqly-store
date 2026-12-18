@@ -1,6 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import { demo } from '../test/fixtures'
-import { optionGroups, purchaseState } from './purchase'
+import type { StorefrontProduct } from '@/core'
+import fixture from '@/core/test/fixtures/render-index.demo.json'
+import { canQuickAdd, optionGroups, purchaseState } from './purchase'
+
+const tee = Object.values(fixture.data.products).find((p) => p.slug === 'basic-t-shirt') as unknown as StorefrontProduct
+const shirt = Object.values(fixture.data.products).find((p) => p.slug === 'white-cotton-shirt') as unknown as StorefrontProduct
+const live = (extra: Record<string, unknown>) => ({ ...tee, ...extra }) as unknown as StorefrontProduct
+
+describe('canQuickAdd', () => {
+  it('a product with no sizes that can be bought now', () => expect(canQuickAdd(tee)).toBe(true))
+  it('not when the shopper must pick a size', () => expect(canQuickAdd(shirt)).toBe(false))
+  it('not when sold out', () => expect(canQuickAdd({ ...tee, in_stock: false })).toBe(false))
+  it('not when it cannot be bought', () => {
+    expect(canQuickAdd(live({ purchasable: false }))).toBe(false)
+    expect(canQuickAdd(live({ purchase_block: 'paused' }))).toBe(false)
+  })
+  it('not when it asks the shopper questions', () => expect(canQuickAdd(live({ input_fields: [{}] }))).toBe(false))
+  it('not from a backend without the live fields', () => {
+    const { purchasable: _p, purchase_block: _b, input_fields: _i, ...old } = tee as unknown as Record<string, unknown>
+    expect(canQuickAdd(old as unknown as StorefrontProduct)).toBe(false)
+  })
+})
 
 describe('purchaseState', () => {
   it('available', () => expect(purchaseState(demo.product())).toBe('available'))

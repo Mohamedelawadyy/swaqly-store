@@ -1,4 +1,4 @@
-import type { ProductEntity } from '@/core'
+import type { ProductEntity, StorefrontProduct, StorefrontProductLive } from '@/core'
 
 export type PurchaseState = 'available' | 'sold_out' | 'blocked' | 'needs_input'
 
@@ -9,6 +9,22 @@ export function purchaseState(product: ProductEntity): PurchaseState {
   if (!product.purchasable || product.purchase_block !== 'none') return 'blocked'
   if (!product.in_stock) return 'sold_out'
   return 'available'
+}
+
+/**
+ * Whether a card can put the product in the cart in one press: nothing to choose, nothing to answer, buyable now.
+ * A card without the live fields (an older backend) cannot: the product page decides there.
+ */
+export function canQuickAdd(product: StorefrontProduct): boolean {
+  const live = product as StorefrontProduct & Partial<StorefrontProductLive>
+  return (
+    product.variants.length === 0 &&
+    product.in_stock &&
+    live.purchasable === true &&
+    live.purchase_block === 'none' &&
+    Array.isArray(live.input_fields) &&
+    live.input_fields.length === 0
+  )
 }
 
 export interface OptionGroup {
