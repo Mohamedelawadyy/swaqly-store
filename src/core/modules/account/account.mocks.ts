@@ -30,7 +30,18 @@ const baseAccount = (): Account => ({
 })
 
 const baseAddresses = (): CustomerAddress[] => [
-  { id: 'addr-home', label: 'البيت', city: 'القاهرة', area: 'المعادي', street: '9 شارع 233', building: 'عمارة 4، الدور 3', notes: null, region: 'EG-C', is_default: true, last_used_at: '2026-11-23T10:00:00Z' },
+  {
+    id: 'addr-home',
+    label: 'البيت',
+    city: 'القاهرة',
+    area: 'المعادي',
+    street: '9 شارع 233',
+    building: 'عمارة 4، الدور 3',
+    notes: null,
+    region: 'EG-C',
+    is_default: true,
+    last_used_at: '2026-11-23T10:00:00Z',
+  },
 ]
 
 let account = baseAccount()
@@ -57,7 +68,13 @@ const session = (customer: Account = account) => ({
 const ORDERS: PublicOrder[] = Array.from({ length: 12 }, (_, i) => {
   const o = order as unknown as PublicOrder
   if (i === 0) return { ...o, status: 'delivered', due_amount: 0 } as PublicOrder
-  return { ...o, number: o.number - i * 7, tracking_token: `demo-token-${i}`, placed_at: new Date(Date.parse(o.placed_at) - i * 86400000 * 5).toISOString(), status: i === 2 ? 'cancelled' : 'delivered' } as PublicOrder
+  return {
+    ...o,
+    number: o.number - i * 7,
+    tracking_token: `demo-token-${i}`,
+    placed_at: new Date(Date.parse(o.placed_at) - i * 86400000 * 5).toISOString(),
+    status: i === 2 ? 'cancelled' : 'delivered',
+  } as PublicOrder
 })
 
 const signedIn = (request: Request) => request.headers.get('authorization') === `Bearer ${MOCK_SESSION_TOKEN}`
@@ -76,16 +93,23 @@ export const accountHandlers: HttpHandler[] = [
   http.post(apiUrl('/auth/register'), async ({ request }) => {
     const b = await body(request)
     const phone = local(String(b.verification_token ?? ''))
-    if (!String(b.verification_token ?? '').startsWith('proof-')) return failWith(422, 'verification_expired', 'أكّد الرقم تاني')
+    if (!String(b.verification_token ?? '').startsWith('proof-'))
+      return failWith(422, 'verification_expired', 'أكّد الرقم تاني')
     if (phone === MOCK_ACCOUNT_PHONE) return failWith(409, 'account_exists', 'الرقم ده عليه حساب')
     // One shopper at a time in the mocks: the new account is now the one /me answers for.
-    account = { ...baseAccount(), name: String(b.name ?? ''), phone: `+20${phone.slice(1)}`, phone_display: `+20 ${phone.slice(1)}` }
+    account = {
+      ...baseAccount(),
+      name: String(b.name ?? ''),
+      phone: `+20${phone.slice(1)}`,
+      phone_display: `+20 ${phone.slice(1)}`,
+    }
     return ok(session(account), 201)
   }),
 
   http.post(apiUrl('/auth/reset-password'), async ({ request }) => {
     const b = await body(request)
-    if (local(String(b.verification_token ?? '')) !== MOCK_ACCOUNT_PHONE) return failWith(404, 'account_not_found', 'الرقم ده مالوش حساب')
+    if (local(String(b.verification_token ?? '')) !== MOCK_ACCOUNT_PHONE)
+      return failWith(404, 'account_not_found', 'الرقم ده مالوش حساب')
     password = String(b.password ?? '')
     return ok(session())
   }),
@@ -95,7 +119,10 @@ export const accountHandlers: HttpHandler[] = [
   http.post(apiUrl('/auth/change-password'), async ({ request }) => {
     if (!signedIn(request)) return unauthenticated()
     const b = await body(request)
-    if (b.current_password !== password) return failWith(422, 'validation_failed', 'كلمة المرور الحالية غير صحيحة.', { current_password: ['كلمة المرور الحالية غير صحيحة.'] })
+    if (b.current_password !== password)
+      return failWith(422, 'validation_failed', 'كلمة المرور الحالية غير صحيحة.', {
+        current_password: ['كلمة المرور الحالية غير صحيحة.'],
+      })
     password = String(b.password ?? '')
     return ok(null)
   }),
@@ -130,10 +157,19 @@ export const accountHandlers: HttpHandler[] = [
     })
   }),
 
+  http.get(apiUrl('/me/orders/:number'), ({ request, params }) => {
+    if (!signedIn(request)) return unauthenticated()
+    const found = ORDERS.find((o) => String(o.number) === params.number)
+    return found ? ok(found) : failWith(404, 'not_found', 'مش موجود')
+  }),
+
   http.post(apiUrl('/me/orders/:number/reorder'), ({ request, params }) => {
     if (!signedIn(request)) return unauthenticated()
     if (!ORDERS.some((o) => String(o.number) === params.number)) return failWith(404, 'not_found', 'مش موجود')
-    return ok({ items: [{ product_id: SHIRT, variant_id: SHIRT_S, quantity: 1 }], unavailable: [{ name: 'كوب سيراميك', options: {} }] })
+    return ok({
+      items: [{ product_id: SHIRT, variant_id: SHIRT_S, quantity: 1 }],
+      unavailable: [{ name: 'كوب سيراميك', options: {} }],
+    })
   }),
 
   http.get(apiUrl('/me/addresses'), ({ request }) => (signedIn(request) ? ok(addresses) : unauthenticated())),
@@ -165,7 +201,9 @@ export const accountHandlers: HttpHandler[] = [
     if (!found) return failWith(404, 'not_found', 'مش موجود')
     const b = await body(request)
     if (b.is_default === false && found.is_default) {
-      return failWith(422, 'validation_failed', 'لازم يفضل عنوان افتراضي', { address_default_required: ['اختار عنوان تاني يبقى الافتراضي'] })
+      return failWith(422, 'validation_failed', 'لازم يفضل عنوان افتراضي', {
+        address_default_required: ['اختار عنوان تاني يبقى الافتراضي'],
+      })
     }
     const wording = Object.keys(b).some((k) => k !== 'is_default')
     const changed: CustomerAddress = {

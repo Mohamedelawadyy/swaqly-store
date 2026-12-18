@@ -37,7 +37,19 @@ type Phase = { kind: 'loading' } | { kind: 'ready'; order: PublicOrder } | { kin
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
 
-export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy, whatsapp, reviews = null, review = false, reviewProduct = null }: Props) {
+export function OrderView({
+  apiUrl,
+  store,
+  locale,
+  deviceId,
+  token,
+  placed,
+  copy,
+  whatsapp,
+  reviews = null,
+  review = false,
+  reviewProduct = null,
+}: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
   const [link, setLink] = useState('')
   const [copyState, setCopyState] = useState<'' | 'copied' | 'failed'>('')
@@ -45,7 +57,10 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
   const [answering, setAnswering] = useState(false)
   const [answerNote, setAnswerNote] = useState('')
 
-  const ctx = useMemo(() => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }), [apiUrl, store, locale, deviceId])
+  const ctx = useMemo(
+    () => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }),
+    [apiUrl, store, locale, deviceId],
+  )
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -70,7 +85,9 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
   const money = (minor: number, currency: string) => formatMoney(minor, currency, locale)
   const date = (iso: string) => {
     const d = new Date(iso)
-    return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d)
+    return Number.isNaN(d.getTime())
+      ? ''
+      : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d)
   }
 
   const copyLink = async () => {
@@ -146,7 +163,14 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
   const currency = order.currency
   const address = order.shipping_address
   const addressText = address
-    ? [address.street, address.building, address.area, address.city, address.region_name?.[locale] ?? null, address.notes]
+    ? [
+        address.street,
+        address.building,
+        address.area,
+        address.city,
+        address.region_name?.[locale] ?? null,
+        address.notes,
+      ]
         .filter((part): part is string => typeof part === 'string' && part.trim() !== '')
         .join(locale === 'ar' ? '، ' : ', ')
     : ''
@@ -180,7 +204,14 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
           {copy.linkTitle}
         </h2>
         <div className="plt-coupon__row">
-          <input className="plt-input" readOnly dir="ltr" value={link} aria-labelledby="plt-order-link" onFocus={(e) => e.target.select()} />
+          <input
+            className="plt-input"
+            readOnly
+            dir="ltr"
+            value={link}
+            aria-labelledby="plt-order-link"
+            onFocus={(e) => e.target.select()}
+          />
           <button type="button" className="plt-button plt-button--quiet" onClick={() => void copyLink()}>
             {copy.copyLink}
           </button>
@@ -199,10 +230,20 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
             <>
               <p>{copy.areYouSure}</p>
               <div className="plt-order__actions">
-                <button type="button" className="plt-button plt-button--danger" disabled={answering} onClick={() => void answer('decline')}>
+                <button
+                  type="button"
+                  className="plt-button plt-button--danger"
+                  disabled={answering}
+                  onClick={() => void answer('decline')}
+                >
                   {copy.yesDecline}
                 </button>
-                <button type="button" className="plt-button plt-button--quiet" disabled={answering} onClick={() => setAsking(false)}>
+                <button
+                  type="button"
+                  className="plt-button plt-button--quiet"
+                  disabled={answering}
+                  onClick={() => setAsking(false)}
+                >
                   {copy.no}
                 </button>
               </div>
@@ -212,7 +253,12 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
               <button type="button" className="plt-button" disabled={answering} onClick={() => void answer('confirm')}>
                 {copy.confirmOrder}
               </button>
-              <button type="button" className="plt-button plt-button--quiet" disabled={answering} onClick={() => setAsking(true)}>
+              <button
+                type="button"
+                className="plt-button plt-button--quiet"
+                disabled={answering}
+                onClick={() => setAsking(true)}
+              >
                 {copy.declineOrder}
               </button>
             </div>
@@ -250,6 +296,7 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
             ctx={ctx}
             locale={locale}
             token={token}
+            orderNumber={order.number}
             orderProductIds={order.items.flatMap((i) => (i.product_id ? [i.product_id] : []))}
             settings={reviews}
             open={{ review, product: reviewProduct }}
@@ -341,7 +388,9 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
               </div>
             )}
           </dl>
-          {order.points_earned > 0 ? <p className="plt-order__points">{fill(copy.points, { n: order.points_earned })}</p> : null}
+          {order.points_earned > 0 ? (
+            <p className="plt-order__points">{fill(copy.points, { n: order.points_earned })}</p>
+          ) : null}
         </section>
 
         <section className="plt-order__card" aria-labelledby="plt-order-delivery">
@@ -376,7 +425,12 @@ export function OrderView({ apiUrl, store, locale, deviceId, token, placed, copy
           {copy.keepShopping}
         </a>
         {whatsapp ? (
-          <a className="plt-button plt-button--quiet" href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
+          <a
+            className="plt-button plt-button--quiet"
+            href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {copy.whatsapp}
           </a>
         ) : null}

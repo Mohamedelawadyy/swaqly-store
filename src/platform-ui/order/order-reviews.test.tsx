@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { StorefrontReviewsConfig } from '@/core/contract/curated'
+import { accountHandlers } from '@/core/modules/account/account.mocks'
 import { MOCK_SESSION_TOKEN } from '@/core/modules/account/mock-session'
 import { MOCK_SHAWL, MOCK_SHIRT, resetRewardsMocks, rewardsHandlers } from '@/core/modules/account/rewards.mocks'
 import { clearSession, readSession, saveSession } from '@/core/modules/account/session.store'
@@ -13,7 +14,8 @@ import { OrderReviews } from './order-reviews'
 const server = mockApi()
 const copy = orderCopy('ar')
 const acc = accountCopy('ar')
-const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k]))
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k]))
 const num = (n: number) => new Intl.NumberFormat('ar').format(n)
 const SETTINGS: StorefrontReviewsConfig = {
   enabled: true,
@@ -40,19 +42,38 @@ beforeEach(() => {
       return undefined
     }),
     ...rewardsHandlers,
+    ...accountHandlers,
   )
 })
 afterEach(() => clearSession(window, location.host))
 
 const signIn = (token = MOCK_SESSION_TOKEN) =>
-  saveSession(window, location.host, { token, token_type: 'Bearer', expires_at: '2099-01-01T00:00:00Z', customer: { id: 'c' } as never })
+  saveSession(window, location.host, {
+    token,
+    token_type: 'Bearer',
+    expires_at: '2099-01-01T00:00:00Z',
+    customer: { id: 'c' } as never,
+  })
 
-function draw(over: { token?: string; ids?: string[]; settings?: StorefrontReviewsConfig; review?: boolean; product?: string | null } = {}) {
+/** The demo order: in the signed-in demo shopper's orders (account.mocks). */
+const MINE = 10482
+
+function draw(
+  over: {
+    token?: string
+    number?: number
+    ids?: string[]
+    settings?: StorefrontReviewsConfig
+    review?: boolean
+    product?: string | null
+  } = {},
+) {
   return render(
     <OrderReviews
       ctx={ctx}
       locale="ar"
       token={over.token ?? GUEST_TRACKING}
+      orderNumber={over.number ?? MINE}
       orderProductIds={over.ids ?? [MOCK_SHIRT]}
       settings={over.settings ?? SETTINGS}
       open={{ review: over.review ?? false, product: over.product ?? null }}
@@ -83,7 +104,12 @@ describe('rate your purchases', () => {
         HttpResponse.json({
           success: true,
           message: 'ok',
-          data: { settings: { ...SETTINGS, reward_points: 0 }, items: [{ product: { id: MOCK_SHIRT, slug: 's', name: 'قميص قطن أبيض', image: null }, options: {}, review: null }] },
+          data: {
+            settings: { ...SETTINGS, reward_points: 0 },
+            items: [
+              { product: { id: MOCK_SHIRT, slug: 's', name: 'قميص قطن أبيض', image: null }, options: {}, review: null },
+            ],
+          },
           errors: null,
           code: null,
           meta: { current_page: 1, per_page: 50, total: 1, last_page: 1 },
@@ -97,9 +123,10 @@ describe('rate your purchases', () => {
 
   it('account keeps only this order products', async () => {
     signIn()
-    draw({ ids: [MOCK_SHIRT, MOCK_SHAWL] })
+    draw({ token: ACCOUNT_TRACKING, ids: [MOCK_SHIRT, MOCK_SHAWL] })
     const box = await section()
-    expect(auths[0]).toBe(`Bearer ${MOCK_SESSION_TOKEN}`)
+    expect(auths[0]).toBeNull()
+    expect(auths.at(-1)).toBe(`Bearer ${MOCK_SESSION_TOKEN}`)
     expect(within(box).getAllByRole('listitem')).toHaveLength(2)
     expect(within(box).queryByText('كوب سيراميك')).toBeNull()
     const shawl = within(box).getByText('شال صوف مطرّز').closest('li')!
@@ -108,17 +135,28 @@ describe('rate your purchases', () => {
     expect(within(shawl).getByRole('button', { name: acc.reviewEdit })).toBeInTheDocument()
   })
 
-  it('an expired session falls back to the tracking token', async () => {
+  it("signed in, on an order placed as a guest: that order's products, never the account's", async () => {
+    signIn()
+    draw({ ids: [MOCK_SHIRT, MOCK_SHAWL] })
+    const box = await section()
+    expect(within(box).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(box).getByText('قميص قطن أبيض')).toBeInTheDocument()
+    expect(auths.every((a) => a === null)).toBe(true)
+  })
+
+  it("signed in, on an order that is not in this account: none of the account's rows, a link to the account", async () => {
+    signIn()
+    draw({ token: ACCOUNT_TRACKING, number: 1, ids: [MOCK_SHIRT, MOCK_SHAWL] })
+    const box = await section()
+    expect(within(box).getByRole('link', { name: copy.rateInAccount })).toHaveAttribute('href', '/account/reviews')
+    expect(within(box).queryByRole('listitem')).toBeNull()
+    expect(auths.some((a) => a !== null)).toBe(false)
+  })
+
+  it("an expired session on an account's order: forgotten, and asked to sign in", async () => {
     signIn('expired')
-    server.use(
-      http.get(`${API}/storefront/reviews/reviewable`, ({ request }) =>
-        request.headers.get('authorization') === 'Bearer expired'
-          ? HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' }, { status: 401 })
-          : undefined,
-      ),
-    )
-    draw()
-    expect(within(await section()).getByText('قميص قطن أبيض')).toBeInTheDocument()
+    draw({ token: ACCOUNT_TRACKING })
+    expect(within(await section()).getByText(copy.signInToRate)).toBeInTheDocument()
     expect(readSession(window, location.host)).toBeNull()
   })
 
@@ -136,7 +174,7 @@ describe('rate your purchases', () => {
 
   it('review=1 with product opens that product form', async () => {
     signIn()
-    draw({ ids: [MOCK_SHIRT, 'mock-product-mug'], review: true, product: 'mock-product-mug' })
+    draw({ token: ACCOUNT_TRACKING, ids: [MOCK_SHIRT, 'mock-product-mug'], review: true, product: 'mock-product-mug' })
     expect(await screen.findByRole('radio', { name: acc.rating5 })).toBeInTheDocument()
     expect(screen.getByText('كوب سيراميك')).toBeInTheDocument()
     expect(screen.queryByText('قميص قطن أبيض')).toBeNull()
@@ -150,7 +188,7 @@ describe('rate your purchases', () => {
 
   it('review=1 with several shows the list', async () => {
     signIn()
-    draw({ ids: [MOCK_SHIRT, 'mock-product-mug'], review: true })
+    draw({ token: ACCOUNT_TRACKING, ids: [MOCK_SHIRT, 'mock-product-mug'], review: true })
     const box = await section()
     expect(within(box).getAllByRole('button', { name: acc.rate })).toHaveLength(2)
     expect(screen.queryByRole('radio', { name: acc.rating5 })).toBeNull()
@@ -158,7 +196,7 @@ describe('rate your purchases', () => {
 
   it('all reviewed thanks', async () => {
     signIn()
-    draw({ ids: [MOCK_SHAWL], review: true })
+    draw({ token: ACCOUNT_TRACKING, ids: [MOCK_SHAWL], review: true })
     expect(await within(await section()).findByText(copy.allReviewedThanks)).toBeInTheDocument()
   })
 

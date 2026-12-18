@@ -60,6 +60,8 @@ export interface OrderCopy {
   earnPoints: string
   allReviewedThanks: string
   signInToRate: string
+  /** Signed in, on an order this account cannot show: rate from the account instead. */
+  rateInAccount: string
   backToRows: string
   whatsapp: string
   loading: string
@@ -129,6 +131,7 @@ const ar: OrderCopy = {
   earnPoints: 'اكسب {n} نقطة لكل تقييم يُنشر',
   allReviewedThanks: 'شكرًا، قيّمت كل مشترياتك',
   signInToRate: 'ادخل حسابك عشان تقيّم مشترياتك',
+  rateInAccount: 'قيّم مشترياتك من حسابك',
   backToRows: 'إلغاء',
   whatsapp: 'كلّم المتجر على واتساب',
   loading: 'بنجيب طلبك…',
@@ -147,7 +150,13 @@ const en: OrderCopy = {
   copied: 'Copied',
   copyFailed: "Couldn't copy. Copy it by hand.",
   stepsLabel: 'Order progress',
-  steps: { pending: 'Received', confirmed: 'Confirmed', processing: 'Being prepared', shipped: 'Shipped', delivered: 'Delivered' },
+  steps: {
+    pending: 'Received',
+    confirmed: 'Confirmed',
+    processing: 'Being prepared',
+    shipped: 'Shipped',
+    delivered: 'Delivered',
+  },
   status: {
     pending: 'Awaiting confirmation',
     confirmed: 'Confirmed',
@@ -198,6 +207,7 @@ const en: OrderCopy = {
   earnPoints: 'Earn {n} points per published review',
   allReviewedThanks: "Thanks, you've reviewed all your purchases",
   signInToRate: 'Sign in to review your purchases',
+  rateInAccount: 'Review your purchases in your account',
   backToRows: 'Cancel',
   whatsapp: 'Message the store on WhatsApp',
   loading: 'Loading your order…',
