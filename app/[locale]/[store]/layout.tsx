@@ -2,6 +2,8 @@ import { cssVarsToStyleTag, styleKey } from '@/core'
 import { localeParam } from '@/lib/locale-param'
 import { Suspense, type ReactNode } from 'react'
 import { loadStoreBundle } from '@/lib/data'
+import { loadPreviewTheme, previewToken } from '@/lib/preview'
+import { PreviewBar, type PreviewState } from '@/platform-ui/preview/preview-bar'
 import { loadThemeShell } from '@/themes/shell-registry'
 import { StoreUnavailable } from './store-unavailable'
 
@@ -19,10 +21,23 @@ export default function StoreLayout({ children, params }: { children: ReactNode;
 async function ThemedShell({ children, params }: { children: ReactNode; params: Params }) {
   const { locale: raw, store } = await params
   const locale = localeParam(raw)
-  const loaded = await loadStoreBundle(decodeURIComponent(store), locale)
+  const slug = decodeURIComponent(store)
+  const [loaded, token] = await Promise.all([loadStoreBundle(slug, locale), previewToken()])
   // An unknown, suspended or closed store, or the backend down: the platform's page instead of the store's.
   if (!loaded.ok) return <StoreUnavailable problem={loaded.problem} locale={locale} />
-  const bundle = loaded.value
+  let bundle = loaded.value
+  // A merchant's preview: the draft theme (never cached), or the published one with a notice when it cannot be shown.
+  let preview: PreviewState | null = null
+  if (token) {
+    const draft = await loadPreviewTheme(slug, locale, token)
+    if (draft.kind === 'ok') {
+      bundle = { ...bundle, theme: draft.value }
+      preview =
+        draft.value.preview_kind === 'catalog_version'
+          ? { kind: 'catalog_version', name: draft.value.theme.name[locale], version: draft.value.version.version }
+          : { kind: 'store_theme' }
+    } else preview = { kind: draft.kind }
+  }
   const mod = await loadThemeShell(bundle.theme.theme.key)
   const { Layout } = mod
   const tokens = cssVarsToStyleTag({ ...mod.tokens(bundle.theme), ...mod.platformTokens(bundle.theme) })
@@ -35,6 +50,7 @@ async function ThemedShell({ children, params }: { children: ReactNode; params: 
       <style precedence="theme-tokens" href={`tokens-${styleKey(tokens)}`}>
         {tokens}
       </style>
+      {preview ? <PreviewBar state={preview} locale={locale} /> : null}
       <Layout theme={bundle.theme} store={bundle.store} categories={bundle.categories} locale={locale}>
         {children}
       </Layout>

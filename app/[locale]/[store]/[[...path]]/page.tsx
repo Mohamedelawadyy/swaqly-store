@@ -9,6 +9,7 @@ import { loadListing, loadRender, loadStoreBundle } from '@/lib/data'
 import { decodeSegments } from '@/lib/path'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { catalogRobots, pageMeta, productJsonLd } from '@/lib/seo'
+import { loadPreviewRender, loadPreviewTheme, previewToken } from '@/lib/preview'
 import { loadTheme } from '@/themes/registry'
 
 type Params = Promise<{ locale: string; store: string; path?: string[] }>
@@ -29,11 +30,25 @@ async function PageContent({ params, searchParams }: { params: Params; searchPar
   const path = decodeSegments(segments)
   // A malformed escape such as `/products/%` names no page; without this it is a 500.
   if (path === null) notFound()
-  const [loadedBundle, loadedRender] = await Promise.all([loadStoreBundle(store, locale), loadRender(store, locale, path)])
+  const [loadedBundle, loadedRender, token] = await Promise.all([
+    loadStoreBundle(store, locale),
+    loadRender(store, locale, path),
+    previewToken(),
+  ])
   // The store layout shows the platform's page for these.
   if (!loadedBundle.ok || !loadedRender.ok) return null
-  const bundle = loadedBundle.value
-  const render = loadedRender.value
+  let bundle = loadedBundle.value
+  let render = loadedRender.value
+  // A preview: the same draft theme the layout drew (one answer per request), and the page as the draft shows it.
+  // When the theme cannot be previewed, the layout showed the published store, and so does the page.
+  if (token) {
+    const draft = await loadPreviewTheme(store, locale, token)
+    if (draft.kind === 'ok') {
+      bundle = { ...bundle, theme: draft.value }
+      const page = await loadPreviewRender(store, locale, path, token)
+      if (page.kind === 'ok') render = page.value
+    }
+  }
   // The layout's answer, not render's: both may come from caches of different ages mid-publish,
   // and a template must match the stylesheet and shell the layout drew.
   const mod = await loadTheme(bundle.theme.theme.key)
@@ -51,10 +66,14 @@ async function PageContent({ params, searchParams }: { params: Params; searchPar
     query = parseCatalogQuery(await searchParams, { reviews: bundle.store.reviews?.enabled !== false })
     const category = render.type === 'category' && entity?.type === 'category' ? entity : null
     const [listing, jar] = await Promise.all([loadListing(store, locale, { category, query }), cookies()])
-    catalogue = { listing, browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: jar.get(DEVICE_COOKIE)?.value ?? null } }
+    catalogue = {
+      listing,
+      browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: jar.get(DEVICE_COOKIE)?.value ?? null },
+    }
   }
   // A product page's reviews call the API from the browser; no cookie is read, so the page stays cached as it was.
-  if (product && render.http_status === 200) catalogue = { browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: null } }
+  if (product && render.http_status === 200)
+    catalogue = { browser: { apiUrl: env.NEXT_PUBLIC_API_URL, store, deviceId: null } }
   const meta = pageMeta(render, bundle.store.name, locale, query)
   const robots = catalogRobots(render, query, origin, locale)
   const missing = render.http_status === 404 || !own
@@ -62,13 +81,20 @@ async function PageContent({ params, searchParams }: { params: Params; searchPar
     <>
       {/* A 404 or a page this theme cannot draw yet (shown as not found): kept out of search engines. A search or a
           filtered list: kept out too, its links still followed. */}
-      {missing ? <meta name="robots" content="noindex" /> : robots.noindex ? <meta name="robots" content="noindex, follow" /> : null}
+      {missing ? (
+        <meta name="robots" content="noindex" />
+      ) : robots.noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : null}
       {!missing && robots.canonical ? <link rel="canonical" href={robots.canonical} /> : null}
       <title>{meta.title}</title>
       {meta.description ? <meta name="description" content={meta.description} /> : null}
       {product ? (
         // The one place outside the theme's rich text that writes raw HTML: productJsonLd escapes every "<".
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLd(product, origin + localizedHref(locale, path)) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: productJsonLd(product, origin + localizedHref(locale, path)) }}
+        />
       ) : null}
       <link rel="alternate" hrefLang="ar" href={origin + localizedHref('ar', path)} />
       <link rel="alternate" hrefLang="en" href={origin + localizedHref('en', path)} />
