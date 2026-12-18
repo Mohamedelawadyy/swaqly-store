@@ -15,7 +15,10 @@ async function seedOrders(page: Page, tokens: string[]) {
       localStorage.setItem(key!, list!)
       sessionStorage.setItem('seeded', '1')
     },
-    [`souqly:orders:${host()}`, JSON.stringify(tokens.map((t, i) => ({ number: 10482 + i, tracking_token: t, placed_at: '2026-12-10' })))],
+    [
+      `souqly:orders:${host()}`,
+      JSON.stringify(tokens.map((t, i) => ({ number: 10482 + i, tracking_token: t, placed_at: '2026-12-10' }))),
+    ],
   )
 }
 
@@ -61,7 +64,9 @@ test.describe('reviews on the product page', () => {
     await expect(first.getByRole('button', { name: 'إبلاغ' })).toBeDisabled()
   })
 
-  test('a guest with this order on the device: write a review opens the order with the form, and sends it', async ({ page }) => {
+  test('a guest with this order on the device: write a review opens the order with the form, and sends it', async ({
+    page,
+  }) => {
     await seedOrders(page, ['demo-token'])
     await mockRewards(page)
     await mockOrders(page, { order: { status: 'delivered' } })
@@ -94,5 +99,9 @@ test.describe('the reminder link', () => {
     const rate = page.getByRole('region', { name: 'قيّم مشترياتك' })
     await expect(rate.getByRole('radio', { name: 'ممتاز' })).toBeAttached()
     await expect(rate.getByText('قميص قطن أبيض')).toBeVisible()
+    // One frame: the form sits in the section's card without a card of its own.
+    const form = rate.locator('form')
+    await expect(form).toHaveCSS('border-top-width', '0px')
+    await expect(form).toHaveCSS('box-shadow', 'none')
   })
 })

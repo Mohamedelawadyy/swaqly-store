@@ -1176,6 +1176,13 @@
   background: var(--_surface);
   box-shadow: var(--_shadow-soft);
 }
+/* The review form on the order page sits in the section's own card: one frame, not two. */
+.plt-order__reviews .plt-account__card {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
 .plt-account__row {
   display: flex;
   flex-wrap: wrap;
