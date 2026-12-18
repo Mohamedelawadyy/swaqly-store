@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockRewards } from './rewards-mock'
 
 const SHIRT = '/products/white-cotton-shirt'
 const cartBadge = (page: Page) => page.locator('header [data-nsm-cart-count]')
@@ -17,6 +18,8 @@ test.describe('product page', () => {
   test('a product card on the home page opens the product page', async ({ page }) => {
     const errors: string[] = []
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    // The product page's reviews list asks the API from the browser: answer it, or it may fail before the test ends.
+    await mockRewards(page)
     await page.goto('/')
     const card = page.getByRole('article').first()
     const name = (await card.getByRole('heading').textContent())!.trim()
