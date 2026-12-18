@@ -4,6 +4,12 @@ export const DEVICE_COOKIE = 'sq_did'
 /** A friend's invite code from ?ref= (spec 2026-12-17 §7), kept until checkout. Readable by the page: it is no secret. */
 export const REF_COOKIE = 'souqly_ref'
 export const REF_DAYS = 30
+/** The merchant's preview token (frontend guide 20.15), kept here after ?preview_token= opened the store. */
+export const PREVIEW_COOKIE = 'sq_preview'
+/** How the proxy hands the token to the page; a browser's own header of this name is dropped. */
+export const PREVIEW_HEADER = 'x-souqly-preview'
+/** What a preview token looks like ("pv1.{payload}.{random}.{signature}"); anything else is ignored. */
+export const PREVIEW_TOKEN = /^pv1\.[A-Za-z0-9._-]{1,1020}$/
 /** What a friend's code looks like; anything else in ?ref= or the cookie is ignored. */
 export const REF = /^[A-Za-z0-9]{4,32}$/
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
@@ -29,11 +35,17 @@ export interface Resolved {
   /** The internal route: /{locale}/{store}{path}. */
   rewriteTo: string
   setCookies: Array<[string, string]>
+  /** The address without ?preview_token=, when it had one: answer with a redirect there. */
+  redirectTo: string | null
+  /** The preview token this visit carries (a usable one from the link, else the cookie's), or null. */
+  preview: string | null
 }
 
 function newDeviceId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(24))
-  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_')
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
 }
 
 /** Host → store, path → language, and a device id for the backend's per-device limits. */
@@ -50,11 +62,29 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   const { locale, path } = splitLocalePath(incoming.pathname)
   if (decodeURI(path).length > MAX_PATH) throw new Error(`path over ${MAX_PATH} characters`)
   const rewriteTo = `/${locale}/${store}${path === '/' ? '' : path}`
-  const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE) ? [] : [[DEVICE_COOKIE, newDeviceId()]]
-  const ref = new URLSearchParams(incoming.search ?? '').get('ref')
+  const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE)
+    ? []
+    : [[DEVICE_COOKIE, newDeviceId()]]
+  const query = new URLSearchParams(incoming.search ?? '')
+  const ref = query.get('ref')
   if (ref && REF.test(ref)) setCookies.push([REF_COOKIE, ref.toUpperCase()])
-  return { store, locale, path, rewriteTo, setCookies }
+
+  let preview = usable(incoming.cookies.get(PREVIEW_COOKIE))
+  let redirectTo: string | null = null
+  if (query.has('preview_token')) {
+    const fresh = usable(query.get('preview_token'))
+    if (fresh) {
+      setCookies.push([PREVIEW_COOKIE, fresh])
+      preview = fresh
+    } else preview = null
+    query.delete('preview_token')
+    const rest = query.toString()
+    redirectTo = incoming.pathname + (rest ? `?${rest}` : '')
+  }
+  return { store, locale, path, rewriteTo, setCookies, redirectTo, preview }
 }
+
+const usable = (token: string | null | undefined): string | null => (token && PREVIEW_TOKEN.test(token) ? token : null)
 
 /**
  * The Cookie header for the rewritten request: what the browser sent plus the cookies set on this response, so the

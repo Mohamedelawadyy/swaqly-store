@@ -19,7 +19,14 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'node',
-          include: ['tooling/**/*.test.ts', 'src/core/**/*.test.ts', 'src/lib/**/*.test.ts', 'src/themes/registry.test.ts', 'app/**/*.test.{ts,tsx}'],
+          include: [
+            'proxy.test.ts',
+            'tooling/**/*.test.ts',
+            'src/core/**/*.test.ts',
+            'src/lib/**/*.test.ts',
+            'src/themes/registry.test.ts',
+            'app/**/*.test.{ts,tsx}',
+          ],
           environment: 'node',
         },
       },

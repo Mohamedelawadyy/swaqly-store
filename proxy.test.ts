@@ -1,0 +1,31 @@
+import { NextRequest } from 'next/server'
+import { describe, expect, it } from 'vitest'
+import { proxy } from './proxy'
+
+const visit = (url: string, headers: Record<string, string> = {}) =>
+  proxy(new NextRequest(url, { headers: { host: 'shop.example.com', cookie: 'sq_did=d', ...headers } }))
+
+describe('proxy: preview', () => {
+  it('a preview link answers 303 to the address without the token, setting an HttpOnly cookie', () => {
+    const res = visit('https://shop.example.com/products/x?preview_token=pv1.a.b.c&page=2')
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe('https://shop.example.com/products/x?page=2')
+    const cookie = res.headers.get('set-cookie') ?? ''
+    expect(cookie).toMatch(/sq_preview=pv1\.a\.b\.c/)
+    expect(cookie).toMatch(/HttpOnly/i)
+    expect(cookie).toMatch(/Max-Age=86400/i)
+  })
+
+  it('with the cookie, the page gets the token and the answer is kept out of caches and search engines', () => {
+    const res = visit('https://shop.example.com/', { cookie: 'sq_did=d; sq_preview=pv1.k' })
+    expect(res.headers.get('x-middleware-request-x-souqly-preview')).toBe('pv1.k')
+    expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    expect(res.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it("a browser's own preview header is not passed on", () => {
+    const res = visit('https://shop.example.com/', { 'x-souqly-preview': 'pv1.forged' })
+    expect(res.headers.get('x-middleware-request-x-souqly-preview')).toBeNull()
+    expect(res.headers.get('x-robots-tag')).toBeNull()
+  })
+})

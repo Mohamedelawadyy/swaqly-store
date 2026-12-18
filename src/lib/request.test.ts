@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEVICE_COOKIE, forwardedCookieHeader, REF_COOKIE, resolveIncoming } from './request'
+import { DEVICE_COOKIE, forwardedCookieHeader, PREVIEW_COOKIE, REF_COOKIE, resolveIncoming } from './request'
 
 const env = { DEV_STORE: 'demo' }
 const incoming = (host: string, pathname: string, cookies: Record<string, string> = {}) => ({
@@ -11,10 +11,12 @@ const incoming = (host: string, pathname: string, cookies: Record<string, string
 describe('resolveIncoming', () => {
   it('a friend code in ?ref= is kept, upper-cased; anything else is ignored', () => {
     const known = { [DEVICE_COOKIE]: 'd' }
-    const at = (search: string) => resolveIncoming({ ...incoming('shop.example.com', '/products/x', known), search }, env).setCookies
+    const at = (search: string) =>
+      resolveIncoming({ ...incoming('shop.example.com', '/products/x', known), search }, env).setCookies
     expect(at('?ref=k7mnp2qr')).toEqual([[REF_COOKIE, 'K7MNP2QR']])
     expect(at('?utm=x&ref=AB12')).toEqual([[REF_COOKIE, 'AB12']])
-    for (const bad of ['', '?ref=', '?ref=ab', '?ref=has space', '?ref=<x>', `?ref=${'A'.repeat(33)}`]) expect(at(bad)).toEqual([])
+    for (const bad of ['', '?ref=', '?ref=ab', '?ref=has space', '?ref=<x>', `?ref=${'A'.repeat(33)}`])
+      expect(at(bad)).toEqual([])
     expect(resolveIncoming(incoming('shop.example.com', '/', known), env).setCookies).toEqual([])
   })
 
@@ -43,7 +45,11 @@ describe('resolveIncoming', () => {
   })
 
   it('Arabic home', () => {
-    expect(resolveIncoming(incoming('localhost:3000', '/'), env)).toMatchObject({ locale: 'ar', path: '/', rewriteTo: '/ar/demo' })
+    expect(resolveIncoming(incoming('localhost:3000', '/'), env)).toMatchObject({
+      locale: 'ar',
+      path: '/',
+      rewriteTo: '/ar/demo',
+    })
   })
 
   it('gives a new device a 32-character id, and keeps an existing one', () => {
@@ -69,6 +75,42 @@ describe('resolveIncoming', () => {
     expect(resolveIncoming(incoming('shop.test', '/' + 'a'.repeat(499)), env).path).toHaveLength(500)
     // counted decoded: 200 Arabic letters are 1200 characters encoded, 201 decoded with the slash
     expect(resolveIncoming(incoming('shop.test', '/' + '%D8%AA'.repeat(200)), env).locale).toBe('ar')
+  })
+})
+
+describe('resolveIncoming: preview', () => {
+  const known = { [DEVICE_COOKIE]: 'd' }
+  const at = (pathname: string, search: string, cookies: Record<string, string> = known) =>
+    resolveIncoming({ ...incoming('shop.example.com', pathname, cookies), search }, env)
+
+  it('a preview link: the token goes into a cookie and the address loses it, keeping the rest', () => {
+    const r = at('/products/x', '?preview_token=pv1.a.b.c&ref=AB12&page=2')
+    expect(r.redirectTo).toBe('/products/x?ref=AB12&page=2')
+    expect(r.setCookies).toContainEqual([PREVIEW_COOKIE, 'pv1.a.b.c'])
+    expect(r.setCookies).toContainEqual([REF_COOKIE, 'AB12'])
+    expect(r.preview).toBe('pv1.a.b.c')
+  })
+
+  it('a token that does not look like one is dropped from the address, and no cookie is set', () => {
+    const r = at('/', '?preview_token=nope')
+    expect(r.redirectTo).toBe('/')
+    expect(r.setCookies.find(([name]) => name === PREVIEW_COOKIE)).toBeUndefined()
+    expect(r.preview).toBeNull()
+  })
+
+  it("the browser's own address keeps its language prefix", () => {
+    expect(at('/en/cart', '?preview_token=pv1.x').redirectTo).toBe('/en/cart')
+  })
+
+  it('the cookie carries the preview on later visits', () => {
+    const r = at('/', '', { ...known, [PREVIEW_COOKIE]: 'pv1.k' })
+    expect(r.redirectTo).toBeNull()
+    expect(r.preview).toBe('pv1.k')
+  })
+
+  it('no preview: nothing changes', () => {
+    expect(at('/', '')).toMatchObject({ redirectTo: null, preview: null })
+    expect(at('/', '', { ...known, [PREVIEW_COOKIE]: 'not a token' }).preview).toBeNull()
   })
 })
 
