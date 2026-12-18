@@ -5,11 +5,15 @@ import { pageRender, storePages } from '@/core/test/fixtures/pages'
 import render from '@/core/test/fixtures/render-index.demo.json'
 import productRender from '@/core/test/fixtures/render-product.demo.json'
 import { apiUrl, ok } from '../../mocks/http'
+import { mockPreview } from '../../mocks/preview'
 import { MOCK_RATING } from '@/core/modules/reviews/reviews.mocks'
 
 const fixture = productRender as unknown as StorefrontRender
 /** The demo shirt with the numbers of its mock reviews (reviews.mocks), so the summary and the list agree. */
-const product: StorefrontRender = { ...fixture, entity: { ...(fixture.entity as object), rating: MOCK_RATING } as unknown as StorefrontRender['entity'] }
+const product: StorefrontRender = {
+  ...fixture,
+  entity: { ...(fixture.entity as object), rating: MOCK_RATING } as unknown as StorefrontRender['entity'],
+}
 const shirt = product.entity as unknown as ProductEntity
 
 /** The same page with another product drawn in it. */
@@ -42,7 +46,17 @@ const soldOut = () =>
   })
 
 const notFound = (path: string) =>
-  ok({ ...render, path, type: 'not_found', http_status: 404, document: { schemaVersion: 1, sections: [] }, entity: null }, 404)
+  ok(
+    {
+      ...render,
+      path,
+      type: 'not_found',
+      http_status: 404,
+      document: { schemaVersion: 1, sections: [] },
+      entity: null,
+    },
+    404,
+  )
 
 const hero = render.document.sections.find((s) => s.type === 'hero')!
 
@@ -54,7 +68,10 @@ function categoryPage(path: string, category: Category): StorefrontRender {
     type: 'category',
     http_status: 200,
     template: { ...render.template, type: 'category' } as StorefrontRender['template'],
-    document: { schemaVersion: 1, sections: [{ ...hero, id: 'category-hero', settings: { ...hero.settings, height: 'small' } }] } as StorefrontRender['document'],
+    document: {
+      schemaVersion: 1,
+      sections: [{ ...hero, id: 'category-hero', settings: { ...hero.settings, height: 'small' } }],
+    } as StorefrontRender['document'],
     entity: { ...category, type: 'category' } as StorefrontRender['entity'],
     cache_tags: [...render.cache_tags.slice(0, 3), `category:${category.id}`, `grid:category:${category.id}`],
   }
@@ -77,17 +94,28 @@ const searchPage = (): StorefrontRender => ({
  * pages; anything else is the backend's 404 page.
  */
 export const pagesHandlers: HttpHandler[] = [
-  http.get(apiUrl('/render'), ({ request }) => {
-    const path = new URL(request.url).searchParams.get('path') ?? ''
-    if (path === '/') return ok(render)
-    if (path === '/products/white-cotton-shirt') return ok(product)
-    if (path === '/products/basic-t-shirt') return ok(tShirt())
-    if (path === '/products/sold-out') return ok(soldOut())
-    if (path === '/search') return ok(searchPage())
-    const category = path.startsWith('/categories/') ? catalogCategories.find((c) => `/categories/${c.slug}` === path) : undefined
-    if (category) return ok(categoryPage(path, category))
-    const page = storePages.find((p) => `/pages/${p.slug}` === path)
-    if (page) return ok(pageRender(page))
-    return notFound(path)
+  http.get(apiUrl('/render'), async ({ request }) => {
+    const preview = mockPreview(request)
+    if (preview && 'refused' in preview) return preview.refused
+    const answer = renderAnswer(new URL(request.url).searchParams.get('path') ?? '')
+    if (!preview) return answer
+    // A preview answers the same page, marked as one (never cache it).
+    const body = (await answer.json()) as { data: Record<string, unknown> }
+    return ok({ ...body.data, preview: true }, answer.status)
   }),
 ]
+
+function renderAnswer(path: string) {
+  if (path === '/') return ok(render)
+  if (path === '/products/white-cotton-shirt') return ok(product)
+  if (path === '/products/basic-t-shirt') return ok(tShirt())
+  if (path === '/products/sold-out') return ok(soldOut())
+  if (path === '/search') return ok(searchPage())
+  const category = path.startsWith('/categories/')
+    ? catalogCategories.find((c) => `/categories/${c.slug}` === path)
+    : undefined
+  if (category) return ok(categoryPage(path, category))
+  const page = storePages.find((p) => `/pages/${p.slug}` === path)
+  if (page) return ok(pageRender(page))
+  return notFound(path)
+}

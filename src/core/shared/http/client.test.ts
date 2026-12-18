@@ -38,17 +38,20 @@ describe('storefrontGet', () => {
     expect(error).toMatchObject({ status: 0, code: 'network' })
   })
 
-  it('preview disables cache', async () => {
+  it('a preview sends its token as X-Preview-Token, not in the address, and is never cached', async () => {
     const spy = vi.spyOn(globalThis, 'fetch')
-    let token: string | null = null
+    let header: string | null = null
+    let query: string | null = 'unset'
     server.use(
       http.get(`${API}/storefront/theme`, ({ request }) => {
-        token = new URL(request.url).searchParams.get('preview_token')
+        header = request.headers.get('X-Preview-Token')
+        query = new URL(request.url).searchParams.get('preview_token')
         return ok(theme)
       }),
     )
     await getTheme({ ...ctx, previewToken: 'tok' })
-    expect(token).toBe('tok')
+    expect(header).toBe('tok')
+    expect(query).toBeNull()
     expect(spy.mock.calls[0]?.[1]).toMatchObject({ cache: 'no-store' })
   })
 

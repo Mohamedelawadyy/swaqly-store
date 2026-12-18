@@ -31,7 +31,6 @@ export async function storefrontGet<T>(
   const url = new URL(ctx.apiUrl.replace(/\/$/, '') + path)
   // Pairs may repeat a key (fields[material][]=a&fields[material][]=b); a record cannot.
   for (const [key, value] of Array.isArray(query) ? query : Object.entries(query ?? {})) url.searchParams.append(key, value)
-  if (ctx.previewToken) url.searchParams.set('preview_token', ctx.previewToken)
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -39,6 +38,8 @@ export async function storefrontGet<T>(
     'X-Store': ctx.store,
   }
   if (ctx.deviceId) headers['X-Device-Id'] = ctx.deviceId
+  // Frontend guide 20.15: the header, never the address (it would end up in logs and caches keyed by URL).
+  if (ctx.previewToken) headers['X-Preview-Token'] = ctx.previewToken
 
   // No fetch-cache options by default: the caller's 'use cache' owns caching, under the answer's cache_tags. A fetch
   // cache entry under its own tags would outlive revalidateTag(product:…) and be cached again.
