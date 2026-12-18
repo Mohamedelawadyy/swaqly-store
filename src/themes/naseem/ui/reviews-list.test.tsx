@@ -63,7 +63,15 @@ function draw(over: Partial<ReviewsListProps> = {}) {
       {[5, 4, 3, 2, 1].map((n) => (
         <button key={n} type="button" data-rating={n} disabled aria-label={`bar ${n}`} />
       ))}
-      <ReviewsList browser={browser} locale="ar" slug="white-cotton-shirt" productId="01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2" storeName="متجر النيل" verifiedOnly={false} {...over} />
+      <ReviewsList
+        browser={browser}
+        locale="ar"
+        slug="white-cotton-shirt"
+        productId="01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2"
+        storeName="متجر النيل"
+        verifiedOnly={false}
+        {...over}
+      />
     </section>,
   )
 }
@@ -81,6 +89,28 @@ describe('the reviews list', () => {
     fireEvent.click(screen.getByRole('button', { name: t.showMore }))
     await waitFor(() => expect(items()).toHaveLength(23))
     expect(screen.queryByRole('button', { name: t.showMore })).toBeNull()
+  })
+
+  it('a failed "show more" says so, and the message goes once a later try works', async () => {
+    let fail = true
+    server.use(
+      http.get(LIST, ({ request }) =>
+        fail && new URL(request.url).searchParams.get('page') === '2'
+          ? HttpResponse.json(
+              { success: false, message: 'x', data: null, errors: null, code: 'server_error' },
+              { status: 500 },
+            )
+          : undefined,
+      ),
+    )
+    draw()
+    await screen.findAllByText(firstName)
+    fireEvent.click(screen.getByRole('button', { name: t.showMore }))
+    expect(await screen.findByText(t.reviewsFailed)).toBeInTheDocument()
+    fail = false
+    fireEvent.click(screen.getByRole('button', { name: t.showMore }))
+    await waitFor(() => expect(items()).toHaveLength(20))
+    expect(screen.queryByText(t.reviewsFailed)).toBeNull()
   })
 
   it('each review: badge, options, reply from the store, edited', async () => {
@@ -141,10 +171,14 @@ describe('the reviews list', () => {
     fireEvent.click(button)
     fireEvent.click(button)
     expect(button).toBeDisabled()
-    await waitFor(() => expect(within(first).getByRole('button', { name: t.helpful(base + 1) })).toHaveAttribute('aria-pressed', 'true'))
+    await waitFor(() =>
+      expect(within(first).getByRole('button', { name: t.helpful(base + 1) })).toHaveAttribute('aria-pressed', 'true'),
+    )
     expect(helpfulCalls).toBe(1)
     fireEvent.click(within(first).getByRole('button', { name: t.helpful(base + 1) }))
-    await waitFor(() => expect(within(first).getByRole('button', { name: t.helpful(base) })).toHaveAttribute('aria-pressed', 'false'))
+    await waitFor(() =>
+      expect(within(first).getByRole('button', { name: t.helpful(base) })).toHaveAttribute('aria-pressed', 'false'),
+    )
     expect(helpfulCalls).toBe(2)
   })
 
@@ -158,7 +192,14 @@ describe('the reviews list', () => {
   })
 
   it('review_own hides both buttons', async () => {
-    server.use(http.post(`${API}/storefront/reviews/:id/helpful`, () => HttpResponse.json({ success: false, message: 'ده تقييمك', data: null, errors: null, code: 'review_own' }, { status: 422 })))
+    server.use(
+      http.post(`${API}/storefront/reviews/:id/helpful`, () =>
+        HttpResponse.json(
+          { success: false, message: 'ده تقييمك', data: null, errors: null, code: 'review_own' },
+          { status: 422 },
+        ),
+      ),
+    )
     draw()
     await screen.findAllByText(firstName)
     const one = items()[2]!
@@ -212,7 +253,10 @@ describe('the reviews list', () => {
     draw({ productId: MOCK_SHAWL })
     const yours = await screen.findByRole('region', { name: t.yourReview })
     expect(within(yours).getByText(t.statusPublished)).toBeInTheDocument()
-    expect(within(yours).getByRole('link', { name: t.edit })).toHaveAttribute('href', '/account/reviews/edit/review-shawl')
+    expect(within(yours).getByRole('link', { name: t.edit })).toHaveAttribute(
+      'href',
+      '/account/reviews/edit/review-shawl',
+    )
     await screen.findAllByText(firstName)
     expect(asked[0]!.searchParams.get('page')).toBe('1')
   })
@@ -232,11 +276,19 @@ describe('the reviews list', () => {
   })
 
   it('an expired session retries as a guest', async () => {
-    saveSession(window, location.host, { token: 'old', token_type: 'Bearer', expires_at: '2099-01-01T00:00:00Z', customer: { id: 'c1' } as never })
+    saveSession(window, location.host, {
+      token: 'old',
+      token_type: 'Bearer',
+      expires_at: '2099-01-01T00:00:00Z',
+      customer: { id: 'c1' } as never,
+    })
     server.use(
       http.get(LIST, ({ request }) =>
         request.headers.get('authorization')
-          ? HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' }, { status: 401 })
+          ? HttpResponse.json(
+              { success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' },
+              { status: 401 },
+            )
           : undefined,
       ),
     )
@@ -246,14 +298,34 @@ describe('the reviews list', () => {
   })
 
   it('rating null hides the block', async () => {
-    server.use(http.get(LIST, () => HttpResponse.json({ success: true, message: 'ok', data: [], errors: null, code: null, meta: { current_page: 1, per_page: 10, total: 0, last_page: 1, rating: null } })))
+    server.use(
+      http.get(LIST, () =>
+        HttpResponse.json({
+          success: true,
+          message: 'ok',
+          data: [],
+          errors: null,
+          code: null,
+          meta: { current_page: 1, per_page: 10, total: 0, last_page: 1, rating: null },
+        }),
+      ),
+    )
     const { container } = draw()
     await waitFor(() => expect(container.querySelector('#reviews')).toHaveAttribute('hidden'))
   })
 
   it('a failed load offers retry', async () => {
     let fail = true
-    server.use(http.get(LIST, () => (fail ? HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'server_error' }, { status: 500 }) : undefined)))
+    server.use(
+      http.get(LIST, () =>
+        fail
+          ? HttpResponse.json(
+              { success: false, message: 'x', data: null, errors: null, code: 'server_error' },
+              { status: 500 },
+            )
+          : undefined,
+      ),
+    )
     draw()
     const retry = await screen.findByRole('button', { name: t.retry })
     expect(screen.getByText(t.reviewsFailed)).toBeInTheDocument()
@@ -266,7 +338,20 @@ describe('the reviews list', () => {
     server.use(
       http.get(LIST, ({ request }) =>
         new URL(request.url).searchParams.get('rating') === '2'
-          ? HttpResponse.json({ success: true, message: 'ok', data: [], errors: null, code: null, meta: { current_page: 1, per_page: 10, total: 0, last_page: 1, rating: { average: 4.3, count: 23, breakdown: { 1: 1, 2: 0, 3: 2, 4: 5, 5: 14 } } } })
+          ? HttpResponse.json({
+              success: true,
+              message: 'ok',
+              data: [],
+              errors: null,
+              code: null,
+              meta: {
+                current_page: 1,
+                per_page: 10,
+                total: 0,
+                last_page: 1,
+                rating: { average: 4.3, count: 23, breakdown: { 1: 1, 2: 0, 3: 2, 4: 5, 5: 14 } },
+              },
+            })
           : undefined,
       ),
     )

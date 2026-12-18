@@ -3,7 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { OwnReview, PublicReview, ReportReason, ReviewListMeta } from '@/core/contract/curated'
 import { clearSession, readSession } from '@/core/modules/account/session.store'
-import { markHelpful, productReviews, reportReview, reviewable, type ReviewQuery, type ReviewSort } from '@/core/modules/reviews/reviews.api'
+import {
+  markHelpful,
+  productReviews,
+  reportReview,
+  reviewable,
+  type ReviewQuery,
+  type ReviewSort,
+} from '@/core/modules/reviews/reviews.api'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import type { RequestContext } from '@/core/shared/http/request-context'
 import { copy } from '../copy'
@@ -54,11 +61,15 @@ function Stars({ n, label }: { n: number; label: string }) {
 
 const chip =
   'nsm:rounded-full nsm:border nsm:border-line nsm:px-3.5 nsm:py-1.5 nsm:text-sm nsm:transition nsm:aria-pressed:border-primary nsm:aria-pressed:bg-primary nsm:aria-pressed:text-on-primary'
-const quiet = 'nsm:inline-flex nsm:items-center nsm:gap-1 nsm:rounded-full nsm:px-3 nsm:py-1 nsm:text-sm nsm:text-muted nsm:transition nsm:hover:bg-soft nsm:disabled:opacity-60'
+const quiet =
+  'nsm:inline-flex nsm:items-center nsm:gap-1 nsm:rounded-full nsm:px-3 nsm:py-1 nsm:text-sm nsm:text-muted nsm:transition nsm:hover:bg-soft nsm:disabled:opacity-60'
 
 export function ReviewsList({ browser, locale, slug, productId, storeName, verifiedOnly }: ReviewsListProps) {
   const t = copy[locale]
-  const ctx: RequestContext = useMemo(() => ({ apiUrl: browser.apiUrl, store: browser.store, locale }), [browser.apiUrl, browser.store, locale])
+  const ctx: RequestContext = useMemo(
+    () => ({ apiUrl: browser.apiUrl, store: browser.store, locale }),
+    [browser.apiUrl, browser.store, locale],
+  )
   const [token, setToken] = useState<string | null | undefined>(undefined)
   const [filter, setFilter] = useState<Filter>('all')
   const [sort, setSort] = useState<ReviewSort>('newest')
@@ -88,6 +99,7 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
   }, [])
 
   const say = (id: string, text: string) => setNotes((before) => [...before.filter((n) => n.id !== id), { id, text }])
+  const unsay = (id: string) => setNotes((before) => before.filter((n) => n.id !== id))
   const drop = (id: string) => setReviews((before) => before.filter((r) => r.id !== id))
   const hideButtons = (id: string) => setQuietIds((before) => new Set(before).add(id))
 
@@ -95,6 +107,7 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
   const load = useCallback(
     async (page: number, who: string | null) => {
       const call = ++asked.current
+      unsay('more') // a new try: an old "show more" failure no longer applies
       if (page === 1) setPhase('loading')
       else setMore(true)
       const result = await productReviews(ctx, slug, queryOf(filter, sort, page), who)
@@ -117,7 +130,9 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
         return
       }
       setMeta(next)
-      setReviews((before) => (page === 1 ? list : [...before, ...list.filter((r) => !before.some((b) => b.id === r.id))]))
+      setReviews((before) =>
+        page === 1 ? list : [...before, ...list.filter((r) => !before.some((b) => b.id === r.id))],
+      )
       setPhase('ready')
     },
     [ctx, slug, filter, sort, t.reviewsFailed],
@@ -222,7 +237,8 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
     photoDialog.current?.showModal()
   }
 
-  const date = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
+  const date = (iso: string) =>
+    new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
   const filters: { key: Filter; label: string }[] = [
     { key: 'all', label: t.filterAll },
     { key: 'photos', label: t.filterPhotos },
@@ -230,24 +246,34 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
     ...STARS.map((n) => ({ key: n as Filter, label: t.stars(n) })),
   ]
   const statusLabel = (s: OwnReview['status']) =>
-    ({ pending: t.statusPending, published: t.statusPublished, rejected: t.statusRejected, hidden: t.statusHidden })[s] ?? s
+    ({ pending: t.statusPending, published: t.statusPublished, rejected: t.statusRejected, hidden: t.statusHidden })[
+      s
+    ] ?? s
 
   return (
     <div className="nsm:flex nsm:flex-col nsm:gap-5">
       {own ? (
-        <section aria-labelledby="nsm-your-review" className="nsm:rounded-2xl nsm:border-2 nsm:border-primary nsm:bg-surface nsm:p-4">
+        <section
+          aria-labelledby="nsm-your-review"
+          className="nsm:rounded-2xl nsm:border-2 nsm:border-primary nsm:bg-surface nsm:p-4"
+        >
           <div className="nsm:flex nsm:flex-wrap nsm:items-center nsm:gap-2">
             <h3 id="nsm-your-review" className="nsm:font-bold">
               {t.yourReview}
             </h3>
             <Stars n={own.rating} label={t.starsOf(own.rating)} />
-            <span className="nsm:rounded-full nsm:bg-soft nsm:px-2.5 nsm:py-0.5 nsm:text-xs nsm:font-bold">{statusLabel(own.status)}</span>
+            <span className="nsm:rounded-full nsm:bg-soft nsm:px-2.5 nsm:py-0.5 nsm:text-xs nsm:font-bold">
+              {statusLabel(own.status)}
+            </span>
           </div>
           {own.title ? <p className="nsm:mt-2 nsm:font-bold nsm:break-words">{own.title}</p> : null}
           {own.body ? <p className="nsm:mt-1 nsm:whitespace-pre-line nsm:break-words">{own.body}</p> : null}
           {own.status !== 'published' ? <p className="nsm:mt-2 nsm:text-xs nsm:text-muted">{t.onlyYouSee}</p> : null}
           {own.can_edit ? (
-            <a href={localizedHref(locale, `/account/reviews/edit/${encodeURIComponent(own.id)}`)} className="nsm:mt-2 nsm:inline-block nsm:text-sm nsm:font-bold nsm:text-primary nsm:underline">
+            <a
+              href={localizedHref(locale, `/account/reviews/edit/${encodeURIComponent(own.id)}`)}
+              className="nsm:mt-2 nsm:inline-block nsm:text-sm nsm:font-bold nsm:text-primary nsm:underline"
+            >
               {t.edit}
             </a>
           ) : null}
@@ -257,7 +283,13 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
       <div className="nsm:flex nsm:flex-wrap nsm:items-center nsm:justify-between nsm:gap-3">
         <div className="nsm:flex nsm:flex-wrap nsm:gap-2" role="group" aria-label={t.filterLabel}>
           {filters.map((f) => (
-            <button key={String(f.key)} type="button" className={chip} aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+            <button
+              key={String(f.key)}
+              type="button"
+              className={chip}
+              aria-pressed={filter === f.key}
+              onClick={() => setFilter(f.key)}
+            >
               {f.label}
             </button>
           ))}
@@ -307,7 +339,10 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
               <li key={r.id} className="nsm:py-5 nsm:first:pt-0">
                 <article aria-labelledby={`nsm-rv-${r.id}`} className="nsm:flex nsm:flex-col nsm:gap-2">
                   <div className="nsm:flex nsm:flex-wrap nsm:items-center nsm:gap-2">
-                    <span aria-hidden="true" className="nsm:grid nsm:h-9 nsm:w-9 nsm:shrink-0 nsm:place-items-center nsm:rounded-full nsm:bg-soft nsm:font-bold">
+                    <span
+                      aria-hidden="true"
+                      className="nsm:grid nsm:h-9 nsm:w-9 nsm:shrink-0 nsm:place-items-center nsm:rounded-full nsm:bg-soft nsm:font-bold"
+                    >
                       {Array.from(r.author_name)[0] ?? ''}
                     </span>
                     <b id={`nsm-rv-${r.id}`} className="nsm:min-w-0 nsm:break-words">
@@ -315,9 +350,13 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
                     </b>
                     <Stars n={r.rating} label={t.starsOf(r.rating)} />
                     {r.verified_purchase ? (
-                      <span className="nsm:rounded-full nsm:bg-soft nsm:px-2.5 nsm:py-0.5 nsm:text-xs nsm:font-bold nsm:text-primary">{t.verifiedBadge}</span>
+                      <span className="nsm:rounded-full nsm:bg-soft nsm:px-2.5 nsm:py-0.5 nsm:text-xs nsm:font-bold nsm:text-primary">
+                        {t.verifiedBadge}
+                      </span>
                     ) : r.from_store ? (
-                      <span className="nsm:rounded-full nsm:bg-soft-2 nsm:px-2.5 nsm:py-0.5 nsm:text-xs nsm:font-bold">{t.storeBadge}</span>
+                      <span className="nsm:rounded-full nsm:bg-soft-2 nsm:px-2.5 nsm:py-0.5 nsm:text-xs nsm:font-bold">
+                        {t.storeBadge}
+                      </span>
                     ) : null}
                   </div>
                   {r.title ? <p className="nsm:font-bold nsm:break-words">{r.title}</p> : null}
@@ -339,8 +378,21 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
                         const label = t.photoOf(i + 1, r.photos.length)
                         return (
                           <li key={src}>
-                            <button type="button" aria-label={label} aria-haspopup="dialog" onClick={() => showPhoto(src, label)} className="nsm:block nsm:overflow-hidden nsm:rounded-lg">
-                              <img src={src} alt="" width={72} height={72} loading="lazy" className="nsm:h-[72px] nsm:w-[72px] nsm:bg-soft nsm:object-cover" />
+                            <button
+                              type="button"
+                              aria-label={label}
+                              aria-haspopup="dialog"
+                              onClick={() => showPhoto(src, label)}
+                              className="nsm:block nsm:overflow-hidden nsm:rounded-lg"
+                            >
+                              <img
+                                src={src}
+                                alt=""
+                                width={72}
+                                height={72}
+                                loading="lazy"
+                                className="nsm:h-[72px] nsm:w-[72px] nsm:bg-soft nsm:object-cover"
+                              />
                             </button>
                           </li>
                         )
@@ -351,17 +403,31 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
                     <div className="nsm:rounded-xl nsm:bg-soft nsm:p-3 nsm:text-sm">
                       <p className="nsm:font-bold">
                         {t.replyFrom(storeName)}
-                        {r.reply.at ? <span className="nsm:font-normal nsm:text-muted"> · {date(r.reply.at)}</span> : null}
+                        {r.reply.at ? (
+                          <span className="nsm:font-normal nsm:text-muted"> · {date(r.reply.at)}</span>
+                        ) : null}
                       </p>
                       <p className="nsm:mt-1 nsm:whitespace-pre-line nsm:break-words">{r.reply.body}</p>
                     </div>
                   ) : null}
                   {mine ? null : (
                     <div className="nsm:flex nsm:flex-wrap nsm:gap-1">
-                      <button type="button" className={quiet} aria-pressed={r.helpful_by_me} disabled={busy.has(r.id)} onClick={() => void helpful(r)}>
+                      <button
+                        type="button"
+                        className={quiet}
+                        aria-pressed={r.helpful_by_me}
+                        disabled={busy.has(r.id)}
+                        onClick={() => void helpful(r)}
+                      >
                         {t.helpful(r.helpful_count)}
                       </button>
-                      <button type="button" className={quiet} aria-haspopup="dialog" disabled={reported.has(r.id)} onClick={() => openReport(r.id)}>
+                      <button
+                        type="button"
+                        className={quiet}
+                        aria-haspopup="dialog"
+                        disabled={reported.has(r.id)}
+                        onClick={() => openReport(r.id)}
+                      >
                         {t.report}
                       </button>
                     </div>
@@ -434,7 +500,12 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
             <button type="button" className={chip} onClick={() => reportDialog.current?.close()}>
               {t.cancel}
             </button>
-            <button type="submit" disabled={sending} aria-busy={sending || undefined} className="nsm:rounded-full nsm:bg-primary nsm:px-4 nsm:py-1.5 nsm:text-sm nsm:font-bold nsm:text-on-primary">
+            <button
+              type="submit"
+              disabled={sending}
+              aria-busy={sending || undefined}
+              className="nsm:rounded-full nsm:bg-primary nsm:px-4 nsm:py-1.5 nsm:text-sm nsm:font-bold nsm:text-on-primary"
+            >
               {t.sendReport}
             </button>
           </div>
@@ -447,7 +518,9 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
         onClose={() => setPhoto(null)}
         className="nsm:m-auto nsm:max-h-[90vh] nsm:max-w-[min(48rem,calc(100%-2rem))] nsm:rounded-2xl nsm:bg-surface nsm:p-3 nsm:backdrop:bg-black/60"
       >
-        {photo ? <img src={photo.src} alt={photo.label} className="nsm:max-h-[80vh] nsm:w-auto nsm:rounded-xl" /> : null}
+        {photo ? (
+          <img src={photo.src} alt={photo.label} className="nsm:max-h-[80vh] nsm:w-auto nsm:rounded-xl" />
+        ) : null}
         <form method="dialog" className="nsm:mt-2 nsm:text-center">
           <button type="submit" className={chip}>
             {t.close}
