@@ -42,7 +42,10 @@ export function optionGroups(variants: ProductEntity['variants']): OptionGroup[]
       groups.set(key, values)
     }
   }
-  return [...groups].map(([key, values]) => ({ key, values: [...values].map(([value, inStock]) => ({ value, inStock })) }))
+  return [...groups].map(([key, values]) => ({
+    key,
+    values: [...values].map(([value, inStock]) => ({ value, inStock })),
+  }))
 }
 
 interface OptionVariant {
@@ -55,7 +58,11 @@ interface OptionVariant {
  * most options. A variant with fewer options (sizes only, next to size × colour ones) is still reachable, and no
  * near match is ever taken. inStockOnly leaves sold-out ones out (for adding); the price shows either.
  */
-export function findVariant<V extends OptionVariant>(variants: V[], chosen: Record<string, string>, inStockOnly = true): V | null {
+export function findVariant<V extends OptionVariant>(
+  variants: V[],
+  chosen: Record<string, string>,
+  inStockOnly = true,
+): V | null {
   let best: V | null = null
   for (const v of variants) {
     if (inStockOnly && !v.in_stock) continue

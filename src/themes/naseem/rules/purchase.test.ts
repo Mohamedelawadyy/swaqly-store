@@ -5,7 +5,9 @@ import fixture from '@/core/test/fixtures/render-index.demo.json'
 import { canQuickAdd, optionGroups, purchaseState } from './purchase'
 
 const tee = Object.values(fixture.data.products).find((p) => p.slug === 'basic-t-shirt') as unknown as StorefrontProduct
-const shirt = Object.values(fixture.data.products).find((p) => p.slug === 'white-cotton-shirt') as unknown as StorefrontProduct
+const shirt = Object.values(fixture.data.products).find(
+  (p) => p.slug === 'white-cotton-shirt',
+) as unknown as StorefrontProduct
 const live = (extra: Record<string, unknown>) => ({ ...tee, ...extra }) as unknown as StorefrontProduct
 
 describe('canQuickAdd', () => {
@@ -26,7 +28,9 @@ describe('canQuickAdd', () => {
 describe('purchaseState', () => {
   it('available', () => expect(purchaseState(demo.product())).toBe('available'))
   it('needs_input comes first', () =>
-    expect(purchaseState({ ...demo.product(), input_fields: [{}], purchasable: false, in_stock: false })).toBe('needs_input'))
+    expect(purchaseState({ ...demo.product(), input_fields: [{}], purchasable: false, in_stock: false })).toBe(
+      'needs_input',
+    ))
   it('blocked when not purchasable or for any purchase_block other than none', () => {
     expect(purchaseState({ ...demo.product(), purchasable: false, in_stock: false })).toBe('blocked')
     expect(purchaseState({ ...demo.product(), purchase_block: 'some_future_reason' })).toBe('blocked')
@@ -48,10 +52,26 @@ describe('optionGroups', () => {
     ])
   })
   it('several keys, and a value in stock through any variant', () => {
-    const v = (size: string, color: string, in_stock: boolean) => ({ ...demo.product().variants[0]!, options: { size, color }, in_stock })
+    const v = (size: string, color: string, in_stock: boolean) => ({
+      ...demo.product().variants[0]!,
+      options: { size, color },
+      in_stock,
+    })
     expect(optionGroups([v('S', 'red', false), v('S', 'blue', true), v('M', 'red', false)])).toEqual([
-      { key: 'size', values: [{ value: 'S', inStock: true }, { value: 'M', inStock: false }] },
-      { key: 'color', values: [{ value: 'red', inStock: false }, { value: 'blue', inStock: true }] },
+      {
+        key: 'size',
+        values: [
+          { value: 'S', inStock: true },
+          { value: 'M', inStock: false },
+        ],
+      },
+      {
+        key: 'color',
+        values: [
+          { value: 'red', inStock: false },
+          { value: 'blue', inStock: true },
+        ],
+      },
     ])
   })
   it('no variants, no groups', () => expect(optionGroups([])).toEqual([]))

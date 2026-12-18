@@ -1,5 +1,5 @@
 import type { StorefrontProduct } from '@/core'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import fixture from '@/core/test/fixtures/render-index.demo.json'
 import { Button } from './button'
@@ -7,7 +7,13 @@ import { Input } from './input'
 import { Media } from './media'
 import { ProductCard } from './product-card'
 
-const shirt = Object.values(fixture.data.products).find((p) => p.price.compare_at_amount === 60000) as unknown as StorefrontProduct
+const shirt = Object.values(fixture.data.products).find(
+  (p) => p.price.compare_at_amount === 60000,
+) as unknown as StorefrontProduct
+const tee = Object.values(fixture.data.products).find((p) => p.slug === 'basic-t-shirt') as unknown as StorefrontProduct
+const sized = Object.values(fixture.data.products).find(
+  (p) => p.slug === 'white-cotton-shirt',
+) as unknown as StorefrontProduct
 const plain: StorefrontProduct = { ...shirt, price: { ...shirt.price, compare_at_amount: null } }
 
 describe('ProductCard', () => {
@@ -58,6 +64,30 @@ describe('ProductCard', () => {
   })
 })
 
+describe('ProductCard quick add', () => {
+  it('a product with nothing to choose gets a «+» named after it', () => {
+    render(<ProductCard product={tee} locale="ar" />)
+    expect(screen.getByRole('button', { name: `أضف ${tee.name} للسلة` })).toBeInTheDocument()
+  })
+
+  it('English label', () => {
+    render(<ProductCard product={tee} locale="en" />)
+    expect(screen.getByRole('button', { name: `Add ${tee.name} to cart` })).toBeInTheDocument()
+  })
+
+  it('a product with sizes gets none: its page is where the size is chosen', () => {
+    render(<ProductCard product={sized} locale="ar" />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('pressing it stays on the page', () => {
+    const before = location.href
+    render(<ProductCard product={tee} locale="ar" />)
+    fireEvent.click(screen.getByRole('button', { name: `أضف ${tee.name} للسلة` }))
+    expect(location.href).toBe(before)
+  })
+})
+
 describe('Button', () => {
   it('a link when it has an href, a button otherwise', () => {
     render(
@@ -81,7 +111,9 @@ describe('Input', () => {
 describe('Media', () => {
   it('sends pictures from an allowed host through the optimizer', () => {
     process.env.NEXT_PUBLIC_IMAGE_HOSTS = 'api.example.com'
-    const { container } = render(<Media src="https://api.example.com/storage/a.jpg" alt="a" ratio="1/1" sizes="100vw" />)
+    const { container } = render(
+      <Media src="https://api.example.com/storage/a.jpg" alt="a" ratio="1/1" sizes="100vw" />,
+    )
     expect(container.querySelector('img')?.getAttribute('src')).toMatch(/^\/_next\/image\?url=/)
   })
 

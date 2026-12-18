@@ -1,0 +1,74 @@
+'use client'
+
+import { addToCart } from '@/core/modules/cart'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { cn } from './cn'
+
+type Status = 'added' | 'failed' | null
+
+const noSubscribe = () => () => {}
+
+/**
+ * The card's «+»: one of the product into the browser's cart, for products with nothing to choose (canQuickAdd).
+ * Not drawn on the server or while hydrating: without JavaScript it could do nothing.
+ */
+export function QuickAdd({
+  productId,
+  labels,
+}: {
+  productId: string
+  labels: { add: string; added: string; cantSave: string }
+}) {
+  const mounted = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  )
+  const [status, setStatus] = useState<Status>(null)
+
+  useEffect(() => {
+    if (status !== 'added') return
+    const timer = setTimeout(() => setStatus(null), 2000)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  if (!mounted) return null
+
+  function add() {
+    const saved = addToCart(window, location.host, { product_id: productId, variant_id: null, quantity: 1 })
+    setStatus(saved.ok ? 'added' : 'failed')
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={add}
+        aria-label={labels.add}
+        data-added={status === 'added' ? '' : undefined}
+        className={cn(
+          // Above the card's covering link (its ::after), so the press adds instead of opening the page.
+          'nsm:absolute nsm:bottom-3 nsm:end-3 nsm:z-10 nsm:grid nsm:size-10 nsm:place-items-center nsm:rounded-[12px] nsm:shadow-soft nsm:transition nsm:duration-200 nsm:hover:brightness-95 nsm:motion-safe:active:scale-95',
+          status === 'added' ? 'nsm:bg-primary nsm:text-on-primary' : 'nsm:bg-surface nsm:text-ink',
+        )}
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {status === 'added' ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M12 5v14M5 12h14" />}
+        </svg>
+      </button>
+      <p aria-live="polite" className="nsm:sr-only">
+        {status === 'added' ? labels.added : status === 'failed' ? labels.cantSave : ''}
+      </p>
+    </>
+  )
+}
