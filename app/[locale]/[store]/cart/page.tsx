@@ -43,6 +43,7 @@ async function CartContent({ params }: { params: Params }) {
         locale={locale}
         deviceId={jar.get(DEVICE_COOKIE)?.value ?? null}
         copy={copy}
+        coupons={bundle.value.store.capabilities?.coupons !== 'off'}
       />
     </>
   )

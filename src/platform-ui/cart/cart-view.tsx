@@ -25,7 +25,15 @@ import type { CartCopy } from './copy'
 
 const DEBOUNCE_MS = 400
 
-type Props = { apiUrl: string; store: string; locale: Locale; deviceId: string | null; copy: CartCopy }
+type Props = {
+  apiUrl: string
+  store: string
+  locale: Locale
+  deviceId: string | null
+  copy: CartCopy
+  /** The store's coupons capability (GET /storefront/store): off = no coupon box, and a saved code is not sent. */
+  coupons: boolean
+}
 type QuoteItem = QuoteLive['items'][number]
 type Known = Pick<QuoteItem, 'name' | 'options' | 'image'>
 
@@ -34,7 +42,7 @@ const fill = (template: string, values: Record<string, string | number>) =>
 
 const keyOf = (l: CartLine): LineKey => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })
 
-export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
+export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Props) {
   const [lines, setLines] = useState<CartLine[] | null>(null)
   const [priced, setPriced] = useState<PricedCart | null>(null)
   const [busy, setBusy] = useState(false)
@@ -82,7 +90,9 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
       setBusy(false)
 
       if (result.status === 'priced') {
-        const seen = Object.fromEntries(result.quote.items.map((i) => [lineKey(i), { name: i.name, options: i.options, image: i.image }]))
+        const seen = Object.fromEntries(
+          result.quote.items.map((i) => [lineKey(i), { name: i.name, options: i.options, image: i.image }]),
+        )
         setKnown((before) => ({ ...before, ...seen }))
         const lowered = Object.entries(result.quantities)
         if (lowered.length) {
@@ -125,9 +135,11 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
     [price],
   )
 
-  // First read, and changes from other tabs (or other islands on this page).
+  // First read, and changes from other tabs (or other islands on this page). With the store's coupons off, a code saved
+  // earlier is left in the browser (it works again if they come back) but never shown or sent.
   useEffect(() => {
-    const coupon = readCoupon(window, location.host)
+    const savedCoupon = () => (coupons ? readCoupon(window, location.host) : null)
+    const coupon = savedCoupon()
     const current = readCart(window, location.host)
     /* eslint-disable react-hooks/set-state-in-effect -- the browser's cart is only readable after hydration */
     setLines(current)
@@ -137,7 +149,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
     void price(current, coupon)
     const stop = subscribeCart(window, location.host, (next) => {
       if (ownWrite.current) return
-      const nextCoupon = readCoupon(window, location.host)
+      const nextCoupon = savedCoupon()
       setLines(next)
       setAppliedCoupon(nextCoupon)
       void price(next, nextCoupon)
@@ -146,7 +158,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
       stop()
       if (timer.current) clearTimeout(timer.current)
     }
-  }, [price])
+  }, [price, coupons])
 
   // After a remove: the next line's heading, or the page title when none is left.
   useEffect(() => {
@@ -227,7 +239,8 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
   const windingDown = priced?.status === 'winding_down'
   const failed = priced?.status === 'failed'
   const minOrderLeft = quote?.min_order_remaining?.state === 'remaining' ? quote.min_order_remaining.amount : 0
-  const freeShippingLeft = quote?.free_shipping_remaining?.state === 'remaining' ? quote.free_shipping_remaining.amount : 0
+  const freeShippingLeft =
+    quote?.free_shipping_remaining?.state === 'remaining' ? quote.free_shipping_remaining.amount : 0
   const canCheckout = !!quote && !busy && unavailable.length === 0 && quote.can_place !== false && minOrderLeft === 0
   const count = lines.reduce((sum, l) => sum + l.quantity, 0)
 
@@ -257,7 +270,11 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
             const options = Object.values(info?.options ?? {}).join(' · ')
             return (
               <li key={key} className={isUnavailable ? 'plt-line plt-line--off' : 'plt-line'} aria-busy={busy}>
-                {info?.image ? <img className="plt-line__image" src={info.image} alt="" width={80} height={80} /> : <span className="plt-line__image" aria-hidden="true" />}
+                {info?.image ? (
+                  <img className="plt-line__image" src={info.image} alt="" width={80} height={80} />
+                ) : (
+                  <span className="plt-line__image" aria-hidden="true" />
+                )}
                 <div className="plt-line__body">
                   <h2
                     className="plt-line__name"
@@ -271,7 +288,9 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
                   </h2>
                   {options ? <p className="plt-line__options">{options}</p> : null}
                   {isUnavailable ? <p className="plt-line__issue">{copy.unavailable}</p> : null}
-                  {issue?.kind === 'reduced' ? <p className="plt-line__issue">{fill(copy.onlyLeft, { n: issue.to })}</p> : null}
+                  {issue?.kind === 'reduced' ? (
+                    <p className="plt-line__issue">{fill(copy.onlyLeft, { n: issue.to })}</p>
+                  ) : null}
                   {!isUnavailable ? (
                     <div className="plt-line__row">
                       {item && !windingDown ? (
@@ -303,10 +322,17 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
                           +
                         </button>
                       </div>
-                      {item && !windingDown ? <span className="plt-line__total">{money(item.total_amount, quote!.currency)}</span> : null}
+                      {item && !windingDown ? (
+                        <span className="plt-line__total">{money(item.total_amount, quote!.currency)}</span>
+                      ) : null}
                     </div>
                   ) : null}
-                  <button type="button" className="plt-link" aria-label={fill(copy.removeLabel, { name })} onClick={() => remove([keyOf(line)])}>
+                  <button
+                    type="button"
+                    className="plt-link"
+                    aria-label={fill(copy.removeLabel, { name })}
+                    onClick={() => remove([keyOf(line)])}
+                  >
                     {copy.remove}
                   </button>
                 </div>
@@ -320,7 +346,11 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
           {failed ? (
             <div className="plt-alert">
               <p>{priced.message || copy.failed}</p>
-              <button type="button" className="plt-button plt-button--quiet" onClick={() => void price(lines, appliedCoupon)}>
+              <button
+                type="button"
+                className="plt-button plt-button--quiet"
+                onClick={() => void price(lines, appliedCoupon)}
+              >
                 {copy.retry}
               </button>
             </div>
@@ -340,7 +370,9 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
               ) : null}
               <div data-testid="plt-shipping">
                 <dt>{copy.shipping}</dt>
-                <dd>{quote.shipping?.basis === 'flat' ? money(quote.shipping_amount, quote.currency) : copy.shippingLater}</dd>
+                <dd>
+                  {quote.shipping?.basis === 'flat' ? money(quote.shipping_amount, quote.currency) : copy.shippingLater}
+                </dd>
               </div>
               <div data-testid="plt-total" className="plt-summary__total">
                 <dt>{copy.total}</dt>
@@ -348,10 +380,16 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
               </div>
             </dl>
           ) : null}
-          {quote && freeShippingLeft > 0 ? <p className="plt-note">{fill(copy.freeShippingLeft, { amount: money(freeShippingLeft, quote.currency) })}</p> : null}
-          {quote && minOrderLeft > 0 ? <p className="plt-note">{fill(copy.minOrderLeft, { amount: money(minOrderLeft, quote.currency) })}</p> : null}
+          {quote && freeShippingLeft > 0 ? (
+            <p className="plt-note">
+              {fill(copy.freeShippingLeft, { amount: money(freeShippingLeft, quote.currency) })}
+            </p>
+          ) : null}
+          {quote && minOrderLeft > 0 ? (
+            <p className="plt-note">{fill(copy.minOrderLeft, { amount: money(minOrderLeft, quote.currency) })}</p>
+          ) : null}
 
-          {!windingDown ? (
+          {coupons && !windingDown ? (
             <form className="plt-coupon" onSubmit={applyCoupon}>
               <label htmlFor="plt-coupon">{copy.couponLabel}</label>
               <div className="plt-coupon__row">
@@ -387,7 +425,11 @@ export function CartView({ apiUrl, store, locale, deviceId, copy }: Props) {
           {unavailable.length > 0 ? (
             <div className="plt-note">
               <p>{copy.removeUnavailableHint}</p>
-              <button type="button" className="plt-button plt-button--quiet" onClick={() => remove(unavailable.map(keyOf))}>
+              <button
+                type="button"
+                className="plt-button plt-button--quiet"
+                onClick={() => remove(unavailable.map(keyOf))}
+              >
                 {copy.removeUnavailable}
               </button>
             </div>

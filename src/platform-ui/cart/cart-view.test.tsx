@@ -30,8 +30,8 @@ const shirt = (variant_id: string, quantity = 1): Line => ({ product_id: SHIRT, 
 let calls: Array<{ items: Line[]; coupon_code?: string }> = []
 const answer = (status: number, body: unknown) => HttpResponse.json(body as Record<string, unknown>, { status })
 
-function renderCart() {
-  return draw(<CartView apiUrl={API} store="demo" locale="en" deviceId="device-1" copy={copy} />)
+function renderCart({ coupons = true }: { coupons?: boolean } = {}) {
+  return draw(<CartView apiUrl={API} store="demo" locale="en" deviceId="device-1" copy={copy} coupons={coupons} />)
 }
 
 const summary = () => screen.getByRole('region', { name: copy.summary })
@@ -155,6 +155,16 @@ describe('CartView', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Quantity reduced to 11')
   })
 
+  it("the store's coupons off: no coupon box, and a saved code is not sent (nor forgotten)", async () => {
+    seed([shirt(S, 2)], 'SAVE10')
+    renderCart({ coupons: false })
+    expect(await screen.findByRole('heading', { name: 'قميص قطن أبيض' })).toBeInTheDocument()
+    await waitFor(() => expect(calls.length).toBeGreaterThan(0))
+    expect(calls.every((c) => c.coupon_code === undefined)).toBe(true)
+    expect(screen.queryByLabelText(copy.couponLabel)).toBeNull()
+    expect(localStorage.getItem(couponKey(location.host))).toBe('SAVE10')
+  })
+
   it('a good coupon is applied and saved; a bad one shows why and is not saved', async () => {
     seed([shirt(S, 2)])
     renderCart()
@@ -162,7 +172,9 @@ describe('CartView', () => {
     const input = screen.getByLabelText(copy.couponLabel)
     fireEvent.change(input, { target: { value: 'SAVE10' } })
     fireEvent.click(screen.getByRole('button', { name: copy.couponApply }))
-    await waitFor(() => expect(text(within(summary()).getByTestId('plt-discount').textContent!)).toContain(text(egp(9000))))
+    await waitFor(() =>
+      expect(text(within(summary()).getByTestId('plt-discount').textContent!)).toContain(text(egp(9000))),
+    )
     expect(localStorage.getItem(couponKey(location.host))).toBe('SAVE10')
 
     fireEvent.click(screen.getByRole('button', { name: copy.couponRemove }))
@@ -177,8 +189,12 @@ describe('CartView', () => {
   it('shipping, free-shipping and minimum-order lines follow the quote', async () => {
     seed([shirt(S, 2)])
     renderCart()
-    await waitFor(() => expect(text(within(summary()).getByTestId('plt-shipping').textContent!)).toContain(text(egp(5000))))
-    expect(screen.getByText(`${text(egp(60000))} left for free shipping`.replace(/\s/g, ' '), { normalizer: text })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(text(within(summary()).getByTestId('plt-shipping').textContent!)).toContain(text(egp(5000))),
+    )
+    expect(
+      screen.getByText(`${text(egp(60000))} left for free shipping`.replace(/\s/g, ' '), { normalizer: text }),
+    ).toBeInTheDocument()
 
     server.use(
       http.post(QUOTE, () =>
@@ -197,7 +213,9 @@ describe('CartView', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of قميص قطن أبيض' }))
     expect(await screen.findByText(copy.shippingLater)).toBeInTheDocument()
-    expect(screen.getByText(`${text(egp(10000))} left to reach the minimum order`, { normalizer: text })).toBeInTheDocument()
+    expect(
+      screen.getByText(`${text(egp(10000))} left to reach the minimum order`, { normalizer: text }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: copy.checkout })).toBeDisabled()
   })
 
@@ -212,7 +230,13 @@ describe('CartView', () => {
     seed([shirt(S, 1)])
     server.use(
       http.post(QUOTE, () =>
-        answer(409, { success: false, message: 'winding', data: null, errors: { store_status: 'winding_down' }, code: 'store_winding_down' }),
+        answer(409, {
+          success: false,
+          message: 'winding',
+          data: null,
+          errors: { store_status: 'winding_down' },
+          code: 'store_winding_down',
+        }),
       ),
     )
     renderCart()
