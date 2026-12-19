@@ -8,7 +8,7 @@ import { ShareButton } from './share-button'
 import { VariantPrice } from './variant-price'
 
 const FORM = 'f'
-const labels = { add: 'أضف للسلة', added: 'اتضاف للسلة ✓', pickOption: 'اختار {name}', cantSave: 'مش قادرين نحفظ السلة', unavailableChoice: 'الاختيار ده خلص' }
+const labels = { add: 'أضف للسلة', added: 'اتضاف للسلة ✓', pickOption: 'اختار {name}', cantSave: 'مش قادرين نحفظ السلة', unavailableChoice: 'الاختيار ده خلص', full: 'عندك أقصى كمية' }
 const sizes = [
   { id: 'vS', options: { size: 'S' }, in_stock: true, price_amount: 45000, compare_at_amount: null },
   { id: 'vM', options: { size: 'M' }, in_stock: true, price_amount: 50000, compare_at_amount: null },
@@ -66,6 +66,22 @@ describe('AddToCart', () => {
     fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
     expect(screen.getByText('اختار اللون')).toBeInTheDocument()
     expect(readCart(window, location.host)).toEqual([])
+  })
+
+  it('a line already at 99: the full message, never the added one', () => {
+    addToCart(window, location.host, { product_id: 'p', variant_id: null, quantity: 99 })
+    draw(<Form>{addButton([], [])}</Form>)
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('عندك أقصى كمية')).toBeInTheDocument()
+    expect(screen.queryByText('اتضاف للسلة ✓')).toBeNull()
+  })
+
+  it('a partial add (97 + 5) still says added', () => {
+    addToCart(window, location.host, { product_id: 'p', variant_id: null, quantity: 97 })
+    draw(<Form>{addButton([], [])}</Form>)
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية' }), { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('اتضاف للسلة ✓')).toBeInTheDocument()
   })
 
   it('a product with no variants adds variant_id null', () => {
@@ -221,5 +237,20 @@ describe('ShareButton', () => {
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'مشاركة' })))
     expect(writeText).toHaveBeenCalledWith(location.href)
     expect(screen.getByText('اتنسخ الرابط')).toBeInTheDocument()
+  })
+
+  it('the copied note goes away after three seconds', async () => {
+    vi.useFakeTimers()
+    try {
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true })
+      draw(<ShareButton title="قميص" labels={{ share: 'مشاركة', linkCopied: 'اتنسخ الرابط' }} />)
+      await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'مشاركة' })))
+      expect(screen.getByText('اتنسخ الرابط')).toBeInTheDocument()
+      act(() => vi.advanceTimersByTime(3000))
+      expect(screen.queryByText('اتنسخ الرابط')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

@@ -95,6 +95,15 @@ describe('Naseem productMain', () => {
     for (const b of buttons) expect(b).toBeDisabled()
   })
 
+  it('an html description with nothing left after sanitizing has no heading; text left from a dropped link keeps it', () => {
+    const { unmount } = drawProduct({ description_format: 'html', description: '<script>x</script>' })
+    expect(screen.queryByRole('region', { name: 'الوصف' })).toBeNull()
+    expect(screen.queryByText('الوصف')).toBeNull()
+    unmount()
+    drawProduct({ description_format: 'html', description: '<p><a href="javascript:x">قطن</a>&nbsp;</p>' })
+    expect(screen.getByRole('region', { name: 'الوصف' })).toHaveTextContent('قطن')
+  })
+
   it('html description is sanitized; text description becomes paragraphs', () => {
     const { unmount } = drawProduct({ description_format: 'html', description: '<p>a</p><script>x</script>' })
     expect(screen.getByRole('region', { name: 'الوصف' })).toHaveTextContent('a')

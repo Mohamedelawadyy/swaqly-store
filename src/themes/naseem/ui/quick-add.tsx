@@ -4,7 +4,7 @@ import { addToCart } from '@/core/modules/cart'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cn } from './cn'
 
-type Status = 'added' | 'failed' | null
+type Status = 'added' | 'full' | 'failed' | null
 
 const noSubscribe = () => () => {}
 
@@ -17,7 +17,7 @@ export function QuickAdd({
   labels,
 }: {
   productId: string
-  labels: { add: string; added: string; cantSave: string }
+  labels: { add: string; added: string; cantSave: string; full: string }
 }) {
   const mounted = useSyncExternalStore(
     noSubscribe,
@@ -36,7 +36,7 @@ export function QuickAdd({
 
   function add() {
     const saved = addToCart(window, location.host, { product_id: productId, variant_id: null, quantity: 1 })
-    setStatus(saved.ok ? 'added' : 'failed')
+    setStatus(!saved.ok ? 'failed' : saved.added === 0 ? 'full' : 'added')
   }
 
   return (
@@ -67,7 +67,13 @@ export function QuickAdd({
         </svg>
       </button>
       <p aria-live="polite" className="nsm:sr-only">
-        {status === 'added' ? labels.added : status === 'failed' ? labels.cantSave : ''}
+        {status === 'added'
+          ? labels.added
+          : status === 'full'
+            ? labels.full
+            : status === 'failed'
+              ? labels.cantSave
+              : ''}
       </p>
     </>
   )

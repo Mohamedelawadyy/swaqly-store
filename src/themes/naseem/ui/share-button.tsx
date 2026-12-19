@@ -1,10 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /** The phone's share sheet when there is one; otherwise copies the page's link. */
 export function ShareButton({ title, labels }: { title: string; labels: { share: string; linkCopied: string } }) {
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 3000)
+    return () => clearTimeout(timer)
+  }, [copied])
 
   async function share() {
     const url = location.href

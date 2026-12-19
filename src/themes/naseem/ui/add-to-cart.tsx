@@ -20,7 +20,7 @@ interface AddToCartProps {
   optionKeys: string[]
   optionNames: Record<string, string>
   /** pickOption is a template: {name} is replaced with the option's name. */
-  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string }
+  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string; full: string }
   /** The phone's sticky bar: the same add, its message above the button; the in-page one handles the form's submit. */
   compact?: boolean
 }
@@ -60,7 +60,10 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
     }
     const quantity = Number(data.get('quantity')) || 1
     const saved = addToCart(window, location.host, { product_id: productId, variant_id: variant?.id ?? null, quantity })
-    setStatus(saved.ok ? { tone: 'ok', text: labels.added } : { tone: 'error', text: labels.cantSave })
+    if (!saved.ok) setStatus({ tone: 'error', text: labels.cantSave })
+    // Nothing added: the line was already at the most a line can hold.
+    else if (saved.added === 0) setStatus({ tone: 'error', text: labels.full })
+    else setStatus({ tone: 'ok', text: labels.added })
   }
 
   // Enter in the quantity box submits the form: add instead of letting the browser reload the page with a query.

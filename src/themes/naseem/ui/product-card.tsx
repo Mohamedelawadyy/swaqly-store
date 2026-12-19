@@ -13,6 +13,7 @@ const copy = {
     add: (name: string) => `أضف ${name} للسلة`,
     added: 'اتضافت للسلة',
     cantSave: 'مقدرناش نحفظ السلة في المتصفح',
+    full: 'عندك أقصى كمية من المنتج ده في السلة (99)',
     soldOut: 'نفدت الكمية',
     off: (n: number) => `خصم ${n}%`,
     rating: (avg: number, count: number) => `تقييم ${avg} من 5، ${count} تقييم`,
@@ -21,6 +22,7 @@ const copy = {
     add: (name: string) => `Add ${name} to cart`,
     added: 'Added to cart',
     cantSave: "Couldn't save the cart in this browser",
+    full: 'Your cart already has the most of this you can add (99)',
     soldOut: 'Sold out',
     off: (n: number) => `${n}% off`,
     rating: (avg: number, count: number) => `Rated ${avg} out of 5, ${count} reviews`,
@@ -67,7 +69,7 @@ export function ProductCard({
         {canQuickAdd(product) ? (
           <QuickAdd
             productId={product.id}
-            labels={{ add: t.add(product.name), added: t.added, cantSave: t.cantSave }}
+            labels={{ add: t.add(product.name), added: t.added, cantSave: t.cantSave, full: t.full }}
           />
         ) : null}
       </div>

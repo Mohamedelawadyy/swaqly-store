@@ -56,13 +56,25 @@ function write(target: Window, host: string, lines: CartLine[]): WriteResult {
 }
 
 /** Adds a line, merging with the same product and variant; ok:false when the browser will not save (full, blocked). */
-export function addToCart(target: Window, host: string, line: CartLine): WriteResult {
+export function addToCart(
+  target: Window,
+  host: string,
+  line: CartLine,
+): { ok: true; lines: CartLine[]; added: number } | { ok: false } {
   const variant = line.variant_id ?? null
   const lines = readCart(target, host)
   const same = lines.find((l) => l.product_id === line.product_id && (l.variant_id ?? null) === variant)
-  if (same) same.quantity = clamp(same.quantity + clamp(line.quantity))
-  else lines.push({ product_id: line.product_id, variant_id: variant, quantity: clamp(line.quantity) })
-  return write(target, host, lines)
+  let added: number
+  if (same) {
+    const before = same.quantity
+    same.quantity = clamp(before + clamp(line.quantity))
+    added = same.quantity - before // 0 when the line was already at MAX_LINE_QUANTITY
+  } else {
+    added = clamp(line.quantity)
+    lines.push({ product_id: line.product_id, variant_id: variant, quantity: added })
+  }
+  const saved = write(target, host, lines)
+  return saved.ok ? { ...saved, added } : saved
 }
 
 /** A cart line's identity: the product and its variant (null when the product has none). */
@@ -128,7 +140,9 @@ export const cartCount = (lines: CartLine[]) => lines.reduce((sum, l) => sum + l
 export function subscribeCart(target: Window, host: string, onChange: (lines: CartLine[]) => void): () => void {
   const read = () => onChange(readCart(target, host))
   const onStorage = (event: Event) => {
-    if ((event as StorageEvent).key === cartKey(host)) read()
+    // key null: another tab cleared the whole storage, the cart with it.
+    const key = (event as StorageEvent).key
+    if (key === null || key === cartKey(host)) read()
   }
   target.addEventListener(CART_EVENT, read)
   target.addEventListener('storage', onStorage)

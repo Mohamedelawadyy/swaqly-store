@@ -71,10 +71,17 @@ function ProductPrice({ product, locale }: { product: ProductEntity; locale: 'ar
   )
 }
 
-function Description({ product, locale }: { product: ProductEntity; locale: 'ar' | 'en' }) {
+/** Sanitized markup with no text reads as nothing to the shopper (the sanitizer keeps no images). */
+const emptyHtml = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/g, ' ').trim() === ''
+
+/** The description ready to draw, or null when there is nothing to show (so no heading over nothing). */
+function description(product: ProductEntity, locale: 'ar' | 'en') {
   const text = product.description?.trim()
   if (!text) return null
-  if (product.description_format === 'html') return <RichText sanitizedHtml={sanitizeRichText(text, locale)} />
+  if (product.description_format === 'html') {
+    const html = sanitizeRichText(text, locale)
+    return emptyHtml(html) ? null : <RichText sanitizedHtml={html} />
+  }
   return (
     <div className="nsm:flex nsm:flex-col nsm:gap-3 nsm:leading-relaxed">
       {text.split(/\n\s*\n/).map((para, i) => (
@@ -96,6 +103,7 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
   const reason = blockedReason(state, t)
   const specs = productSpecs(product, store.product_fields, t)
   const showQuantity = section.settings.show_quantity !== false
+  const about = description(product, locale)
   // Plain data only: these props cross into client code.
   const buy = {
     formId: PRODUCT_FORM_ID,
@@ -103,7 +111,7 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
     variants: product.variants.map(({ id, options, in_stock }) => ({ id, options, in_stock })),
     optionKeys: optionKeys(product),
     optionNames: t.optionNames,
-    labels: { add: t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice },
+    labels: { add: t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full },
   }
 
   return (
@@ -179,7 +187,7 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
             </section>
           ) : null}
 
-          {product.description?.trim() ? (
+          {about ? (
             <section
               aria-labelledby="nsm-description"
               className="nsm:flex nsm:flex-col nsm:gap-3 nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-surface nsm:p-5 nsm:shadow-soft"
@@ -188,7 +196,7 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
                 <span aria-hidden="true" className="nsm:h-5 nsm:w-1 nsm:rounded-full nsm:bg-brand" />
                 {t.description}
               </h2>
-              <Description product={product} locale={locale} />
+              {about}
             </section>
           ) : null}
         </div>

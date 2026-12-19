@@ -1,9 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { readCart } from '@/core/modules/cart'
+import { addToCart, readCart } from '@/core/modules/cart'
 import { QuickAdd } from './quick-add'
 
-const labels = { add: 'أضف تيشيرت للسلة', added: 'اتضافت للسلة', cantSave: 'مقدرناش نحفظ السلة في المتصفح' }
+const labels = {
+  add: 'أضف تيشيرت للسلة',
+  added: 'اتضافت للسلة',
+  cantSave: 'مقدرناش نحفظ السلة في المتصفح',
+  full: 'عندك أقصى كمية',
+}
 
 describe('QuickAdd', () => {
   beforeEach(() => localStorage.clear())
@@ -35,6 +40,15 @@ describe('QuickAdd', () => {
     act(() => vi.advanceTimersByTime(2000))
     expect(container.querySelector('[data-added]')).toBeNull()
     expect(screen.queryByText(labels.added)).toBeNull()
+  })
+
+  it('a line already at 99: says full, with no check mark', () => {
+    addToCart(window, location.host, { product_id: 'p', variant_id: null, quantity: 99 })
+    const { container } = render(<QuickAdd productId="p" labels={labels} />)
+    fireEvent.click(screen.getByRole('button', { name: labels.add }))
+    expect(screen.getByText(labels.full)).toBeInTheDocument()
+    expect(screen.queryByText(labels.added)).toBeNull()
+    expect(container.querySelector('[data-added]')).toBeNull()
   })
 
   it("a browser that won't save: the can't-save message, never the added one", () => {

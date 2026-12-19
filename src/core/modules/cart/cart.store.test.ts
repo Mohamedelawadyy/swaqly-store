@@ -45,6 +45,7 @@ describe('cart store', () => {
     expect(addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 1 })).toEqual({
       ok: true,
       lines: [{ product_id: 'p', variant_id: 'v', quantity: 1 }],
+      added: 1,
     })
     expect(readCart(s, host)).toEqual([{ product_id: 'p', variant_id: 'v', quantity: 1 }])
   })
@@ -75,6 +76,14 @@ describe('cart store', () => {
     addToCart(s, host, { product_id: 'q', quantity: 0 })
     addToCart(s, host, { product_id: 'r', quantity: 500 })
     expect(readCart(s, host).map((l) => l.quantity)).toEqual([99, 1, 99])
+  })
+
+  it('addToCart says how many it really added: all, what fit, or none at 99', () => {
+    const s = fakeWindow()
+    expect(addToCart(s, host, { product_id: 'p', quantity: 97 })).toMatchObject({ ok: true, added: 97 })
+    expect(addToCart(s, host, { product_id: 'p', quantity: 5 })).toMatchObject({ ok: true, added: 2 })
+    expect(addToCart(s, host, { product_id: 'p', quantity: 1 })).toMatchObject({ ok: true, added: 0 })
+    expect(readCart(s, host)[0]!.quantity).toBe(99)
   })
 
   it('bad JSON reads as an empty cart', () => {
@@ -120,6 +129,16 @@ describe('cart store', () => {
     stop()
     win.dispatchEvent(new Event(CART_EVENT))
     expect(seen).toEqual([2, 2])
+  })
+
+  it('subscribeCart reads the cart again when another tab clears the whole storage (key null)', () => {
+    const win = fakeWindow()
+    addToCart(win, host, { product_id: 'p', quantity: 2 })
+    const seen: number[] = []
+    subscribeCart(win, host, (lines) => seen.push(cartCount(lines)))
+    win.localStorage.clear()
+    win.dispatchEvent(Object.assign(new Event('storage'), { key: null }))
+    expect(seen).toEqual([0])
   })
 
   it('cartCount sums quantities', () => {
