@@ -9,7 +9,11 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
   const t = copy[locale]
   const links = navLinks(nav, locale)
   const copyright = pickText(section.settings.copyright_text, locale)
-  const s = store as { contact?: { whatsapp?: string | null }; payment_methods?: string[] }
+  const s = store as {
+    contact?: { whatsapp?: string | null }
+    payment_methods?: string[]
+    branding?: { powered_by?: boolean }
+  }
   const whatsapp = s.contact?.whatsapp?.replace(/[^\d]/g, '')
   const cod = section.settings.show_payment_icons !== false && (s.payment_methods ?? []).includes('cod')
 
@@ -51,6 +55,12 @@ export function FooterV1({ section, store, locale, nav }: SectionProps<Settings>
       {copyright ? (
         <div data-copyright="" className="nsm:pb-6 nsm:text-center nsm:text-xs">
           {copyright}
+        </div>
+      ) : null}
+      {/* The platform's mark, while the store's plan keeps it (GET /storefront/store branding.powered_by). */}
+      {s.branding?.powered_by === true ? (
+        <div data-powered-by="" className="nsm:pb-6 nsm:text-center nsm:text-xs">
+          {t.poweredBy}
         </div>
       ) : null}
     </footer>

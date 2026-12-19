@@ -3,9 +3,20 @@ import { describe, expect, it } from 'vitest'
 import { demo } from '../test/fixtures'
 import { ThemeLayout } from './theme-layout'
 
-const layout = (overrides: { locale?: 'ar' | 'en'; theme?: ReturnType<typeof demo.theme> } = {}) =>
+const layout = (
+  overrides: {
+    locale?: 'ar' | 'en'
+    theme?: ReturnType<typeof demo.theme>
+    store?: ReturnType<typeof demo.store>
+  } = {},
+) =>
   draw(
-    <ThemeLayout theme={overrides.theme ?? demo.theme()} store={demo.store()} categories={demo.categories()} locale={overrides.locale ?? 'ar'}>
+    <ThemeLayout
+      theme={overrides.theme ?? demo.theme()}
+      store={overrides.store ?? demo.store()}
+      categories={demo.categories()}
+      locale={overrides.locale ?? 'ar'}
+    >
       <p>المحتوى</p>
     </ThemeLayout>,
   )
@@ -55,5 +66,25 @@ describe('Naseem layout', () => {
   it('no theme logo: the store name is the logo', () => {
     layout()
     expect(screen.getByRole('link', { name: 'متجر النيل' })).toHaveAttribute('href', '/')
+  })
+
+  it("the platform's mark in the footer when the plan keeps it", () => {
+    const store = demo.store()
+    const kept = { ...store, branding: { ...store.branding, powered_by: true } }
+    const { container, unmount } = layout({ store: kept })
+    expect(container.querySelector('[data-powered-by]')).toHaveTextContent(/^سوقلي$/)
+    unmount()
+    const en = layout({ store: kept, locale: 'en' })
+    expect(en.container.querySelector('[data-powered-by]')).toHaveTextContent(/^Powered by Souqly$/)
+  })
+
+  it('no mark when the plan removes it, or the backend does not say', () => {
+    const store = demo.store()
+    const { container, unmount } = layout({ store: { ...store, branding: { ...store.branding, powered_by: false } } })
+    expect(container.querySelector('[data-powered-by]')).toBeNull()
+    unmount()
+    const { powered_by: _, ...older } = store.branding
+    const old = layout({ store: { ...store, branding: older as typeof store.branding } })
+    expect(old.container.querySelector('[data-powered-by]')).toBeNull()
   })
 })
