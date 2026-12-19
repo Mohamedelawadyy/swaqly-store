@@ -15,6 +15,12 @@ describe('GET /robots.txt', () => {
     expect(body).toContain('Sitemap: https://shop.example.com/sitemap.xml')
   })
 
+  it("Vercel's own address names no sitemap, and still lets crawlers in to see its noindex", async () => {
+    const body = await GET(new Request('https://x.vercel.app/robots.txt', { headers: { host: 'x.vercel.app' } })).text()
+    expect(body).not.toContain('Sitemap:')
+    expect(body).toContain('Allow: /\n')
+  })
+
   it('localhost speaks http', async () => {
     const body = await GET(
       new Request('http://localhost:3000/robots.txt', { headers: { host: 'localhost:3000' } }),

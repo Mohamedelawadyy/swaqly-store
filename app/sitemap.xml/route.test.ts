@@ -29,6 +29,12 @@ describe('GET /sitemap.xml', () => {
     expect(res.headers.get('retry-after')).toBe('3600')
   })
 
+  it("Vercel's own address: 404, the store's copy there is not advertised", async () => {
+    loadSitemapPaths.mockResolvedValue({ ok: true, value: ['/'] })
+    expect((await get('x.vercel.app')).status).toBe(404)
+    expect(loadSitemapPaths).not.toHaveBeenCalled()
+  })
+
   it('an unknown store, or a host that names none: 404', async () => {
     loadSitemapPaths.mockResolvedValue({ ok: false, problem: 'store_not_found' })
     expect((await get('ghost.example.com')).status).toBe(404)

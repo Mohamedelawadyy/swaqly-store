@@ -14,6 +14,12 @@ describe('robotsTxt', () => {
     expect(text.startsWith('User-agent: *\nAllow: /\n')).toBe(true)
     expect(text.trimEnd().endsWith(`Sitemap: ${origin}/sitemap.xml`)).toBe(true)
   })
+
+  it('without a sitemap: the same rules, no Sitemap line', () => {
+    const text = robotsTxt(origin, false)
+    expect(text).toContain('Disallow: /checkout\n')
+    expect(text).not.toContain('Sitemap:')
+  })
 })
 
 describe('sitemapXml', () => {

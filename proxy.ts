@@ -28,7 +28,10 @@ export function proxy(request: NextRequest) {
   }
   // A preview link: keep the token in a cookie and take it out of the address (frontend guide 20.15).
   if (resolved.redirectTo !== null)
-    return withCookies(NextResponse.redirect(new URL(resolved.redirectTo, request.url), 303), resolved)
+    return answer(
+      withCookies(NextResponse.redirect(new URL(resolved.redirectTo, request.url), 303), resolved),
+      resolved,
+    )
   const url = request.nextUrl.clone()
   url.pathname = resolved.rewriteTo
   // A new device cookie goes on the forwarded request too, so the page (the cart's quote) has it on the first visit.
@@ -44,6 +47,12 @@ export function proxy(request: NextRequest) {
     response.headers.set('Cache-Control', 'private, no-store')
     response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   }
+  return answer(response, resolved)
+}
+
+/** Vercel's own addresses: every answer keeps the copy out of search engines. */
+function answer(response: NextResponse, resolved: Resolved): NextResponse {
+  if (!resolved.indexable) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }
 

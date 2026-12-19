@@ -1,11 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { DEVICE_COOKIE, forwardedCookieHeader, PREVIEW_COOKIE, REF_COOKIE, resolveIncoming } from './request'
+import {
+  DEVICE_COOKIE,
+  forwardedCookieHeader,
+  indexableHost,
+  PREVIEW_COOKIE,
+  REF_COOKIE,
+  resolveIncoming,
+} from './request'
 
 const env = { DEV_STORE: 'demo' }
 const incoming = (host: string, pathname: string, cookies: Record<string, string> = {}) => ({
   host,
   pathname,
   cookies: new Map(Object.entries(cookies)),
+})
+
+describe('indexableHost', () => {
+  it("Vercel's own addresses are kept out of search engines, whatever the case or port", () => {
+    expect(indexableHost('swaqly-store.vercel.app')).toBe(false)
+    expect(indexableHost('X.Vercel.App:443')).toBe(false)
+  })
+
+  it("a store's domain, a local address, or a domain that only contains vercel.app are indexable", () => {
+    expect(indexableHost('shop.example.com')).toBe(true)
+    expect(indexableHost('localhost:3210')).toBe(true)
+    expect(indexableHost('vercel.app.example.com')).toBe(true)
+  })
+
+  it('resolveIncoming says the same', () => {
+    expect(resolveIncoming(incoming('x.vercel.app', '/'), env).indexable).toBe(false)
+    expect(resolveIncoming(incoming('shop.example.com', '/'), env).indexable).toBe(true)
+  })
 })
 
 describe('resolveIncoming', () => {

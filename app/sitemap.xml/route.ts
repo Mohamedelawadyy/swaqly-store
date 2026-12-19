@@ -1,6 +1,6 @@
 import { loadSitemapPaths } from '@/lib/data'
 import { originOf } from '@/lib/origin'
-import { resolveIncoming } from '@/lib/request'
+import { indexableHost, resolveIncoming } from '@/lib/request'
 import { sitemapXml } from '@/lib/sitemap'
 
 /**
@@ -8,6 +8,8 @@ import { sitemapXml } from '@/lib/sitemap'
  * A store that cannot be listed now is a 503 to try again later, never an empty file that would drop its pages.
  */
 export async function GET(request: Request): Promise<Response> {
+  // Vercel's own addresses are a copy of a store kept out of search engines: nothing to advertise.
+  if (!indexableHost(request.headers.get('host') ?? '')) return new Response('Not found', { status: 404 })
   let store: string
   try {
     store = resolveIncoming(

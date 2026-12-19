@@ -3,11 +3,15 @@ import { LOCALES, localizedHref, type Locale } from '@/core'
 /** Pages for one shopper only, or endless (search): kept out of search engines. */
 const PRIVATE = ['/cart', '/checkout', '/account', '/orders', '/track', '/unsubscribe', '/search']
 
-/** robots.txt for one store: everything public, the private pages in both languages left out, and where the sitemap is. */
-export function robotsTxt(origin: string): string {
+/**
+ * robots.txt for one store: everything public, the private pages in both languages left out, and where the sitemap is
+ * (unless `sitemap` is false: an address whose copy must not be advertised).
+ */
+export function robotsTxt(origin: string, sitemap = true): string {
   const lines = ['User-agent: *', 'Allow: /']
   for (const locale of LOCALES) for (const path of PRIVATE) lines.push(`Disallow: ${localizedHref(locale, path)}`)
-  lines.push('Disallow: /api/', '', `Sitemap: ${origin}/sitemap.xml`)
+  lines.push('Disallow: /api/')
+  if (sitemap) lines.push('', `Sitemap: ${origin}/sitemap.xml`)
   return lines.join('\n') + '\n'
 }
 

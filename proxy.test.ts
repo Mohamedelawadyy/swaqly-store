@@ -5,6 +5,20 @@ import { proxy } from './proxy'
 const visit = (url: string, headers: Record<string, string> = {}) =>
   proxy(new NextRequest(url, { headers: { host: 'shop.example.com', cookie: 'sq_did=d', ...headers } }))
 
+describe('proxy: search engines', () => {
+  it("Vercel's own address: every answer says noindex", () => {
+    const page = visit('https://x.vercel.app/products/x', { host: 'x.vercel.app' })
+    expect(page.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    const link = visit('https://x.vercel.app/?preview_token=pv1.a.b.c', { host: 'x.vercel.app' })
+    expect(link.status).toBe(303)
+    expect(link.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+  })
+
+  it("a store's own domain: no such header", () => {
+    expect(visit('https://shop.example.com/products/x').headers.get('x-robots-tag')).toBeNull()
+  })
+})
+
 describe('proxy: preview', () => {
   it('a preview link answers 303 to the address without the token, setting an HttpOnly cookie', () => {
     const res = visit('https://shop.example.com/products/x?preview_token=pv1.a.b.c&page=2')

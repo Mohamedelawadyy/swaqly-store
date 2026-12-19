@@ -41,6 +41,13 @@ export interface Resolved {
   preview: string | null
   /** Cookies to clear on this answer: a preview cookie that a broken link ended, or that holds no token. */
   clearCookies: string[]
+  /** False on Vercel's own addresses: a copy of a store that search engines must leave out. */
+  indexable: boolean
+}
+
+/** Vercel's own addresses show a store that has its own domain: a duplicate, kept out of search engines. */
+export function indexableHost(host: string): boolean {
+  return !VERCEL_HOST.test(host.replace(/:\d+$/, '').toLowerCase())
 }
 
 function newDeviceId(): string {
@@ -86,7 +93,17 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   }
   // A broken link ends the preview, as this visit shows: otherwise the next page would bring the old draft back.
   const clearCookies = saved !== undefined && preview === null ? [PREVIEW_COOKIE] : []
-  return { store, locale, path, rewriteTo, setCookies, redirectTo, preview, clearCookies }
+  return {
+    store,
+    locale,
+    path,
+    rewriteTo,
+    setCookies,
+    redirectTo,
+    preview,
+    clearCookies,
+    indexable: indexableHost(incoming.host),
+  }
 }
 
 const usable = (token: string | null | undefined): string | null => (token && PREVIEW_TOKEN.test(token) ? token : null)
