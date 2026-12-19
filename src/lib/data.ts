@@ -1,5 +1,17 @@
 import 'server-only'
-import type { CatalogListing, CatalogQuery, Category, Locale, PageMeta, PublicStore, RequestContext, StorefrontFilter, StorefrontProduct, StorefrontRender, StorefrontTheme } from '@/core'
+import type {
+  CatalogListing,
+  CatalogQuery,
+  Category,
+  Locale,
+  PageMeta,
+  PublicStore,
+  RequestContext,
+  StorefrontFilter,
+  StorefrontProduct,
+  StorefrontRender,
+  StorefrontTheme,
+} from '@/core'
 import { getCategories, getFilters, keepKnownFields, listProducts, toProductsParams } from '@/core/modules/catalog'
 import { renderPath } from '@/core/modules/pages'
 import { getStore, getTheme } from '@/core/modules/store'
@@ -38,11 +50,7 @@ export async function loadStoreBundle(store: string, locale: Locale): Promise<Lo
   const c = ctx(store, locale)
   let storeInfo: PublicStore, theme: StorefrontTheme, categories: Category[]
   try {
-    ;[storeInfo, theme, categories] = await Promise.all([
-      getStore(c),
-      getTheme(c),
-      getCategories(c),
-    ])
+    ;[storeInfo, theme, categories] = await Promise.all([getStore(c), getTheme(c), getCategories(c)])
   } catch (error) {
     return failed(error)
   }
@@ -70,7 +78,11 @@ export async function loadRender(store: string, locale: Locale, path: string): P
 const gridTag = (category: { id: string } | null) => (category ? `grid:category:${category.id}` : 'grid:store')
 
 /** null when the call failed: the page is drawn without the filter form, and f.* goes through unchecked. */
-async function loadFilters(store: string, locale: Locale, category: { id: string; slug: string } | null): Promise<StorefrontFilter[] | null> {
+async function loadFilters(
+  store: string,
+  locale: Locale,
+  category: { id: string; slug: string } | null,
+): Promise<StorefrontFilter[] | null> {
   'use cache'
   cacheTag(`site:${store}`, gridTag(category))
   try {
@@ -127,18 +139,72 @@ export async function loadListing(
   const known = keepKnownFields(args.query, filters)
   let query = known.query
   const dropped = [...known.dropped]
-  const fetchFor = (q: CatalogQuery) => loadProducts(store, locale, category, toProductsParams(q, { category: category?.slug ?? null, filters }), Boolean(q.q))
+  const fetchFor = (q: CatalogQuery) =>
+    loadProducts(
+      store,
+      locale,
+      category,
+      toProductsParams(q, { category: category?.slug ?? null, filters }),
+      Boolean(q.q),
+    )
   let answer = await fetchFor(query)
   if (!answer.ok && answer.invalid.length > 0) {
     const refused = answer.invalid.filter((k) => k in query.fields)
     if (refused.length > 0) {
-      query = { ...query, fields: Object.fromEntries(Object.entries(query.fields).filter(([k]) => !refused.includes(k))) }
+      query = {
+        ...query,
+        fields: Object.fromEntries(Object.entries(query.fields).filter(([k]) => !refused.includes(k))),
+      }
       dropped.push(...refused)
       answer = await fetchFor(query)
     }
   }
   if (!answer.ok) {
-    return { query, products: [], meta: { current_page: query.page, per_page: 0, total: 0, last_page: 1 }, filters, dropped, failed: true }
+    return {
+      query,
+      products: [],
+      meta: { current_page: query.page, per_page: 0, total: 0, last_page: 1 },
+      filters,
+      dropped,
+      failed: true,
+    }
   }
   return { query, products: answer.items, meta: answer.meta, filters, dropped, failed: false }
+}
+
+/** GET /storefront/products' largest page. */
+const SITEMAP_PAGE = 60
+
+/**
+ * Every public path of a store, for sitemap.xml: the home page, the active categories, every product (all pages of the
+ * list) and the published free pages the theme links to (the API lists no pages). Any call failing fails the whole
+ * list: a partial sitemap would tell search engines the missing pages are gone.
+ */
+export async function loadSitemapPaths(store: string): Promise<Loaded<string[]>> {
+  'use cache'
+  cacheTag(`site:${store}`, 'grid:store', 'categories:top')
+  const c = ctx(store, 'ar')
+  const paths = ['/']
+  try {
+    const [theme, categories] = await Promise.all([getTheme(c), getCategories(c)])
+    cacheTag(...theme.cache_tags)
+    for (const category of categories) {
+      if (category.is_active && (category.status ?? 'active') === 'active') paths.push(`/categories/${category.slug}`)
+    }
+    for (let page = 1, last = 1; page <= last; page++) {
+      const { items, meta } = await listProducts(c, [
+        ['per_page', String(SITEMAP_PAGE)],
+        ['page', String(page)],
+      ])
+      for (const product of items) paths.push(`/products/${product.slug}`)
+      last = meta.last_page
+    }
+    for (const page of Object.values(theme.data?.pages ?? {})) {
+      if (page.status === 'published') paths.push(`/pages/${page.slug}`)
+    }
+  } catch (error) {
+    return failed(error)
+  }
+  cacheLife('hours')
+  return { ok: true, value: [...new Set(paths)] }
 }
