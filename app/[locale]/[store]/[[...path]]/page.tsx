@@ -8,6 +8,7 @@ import { env } from '@/env'
 import { loadListing, loadRender, loadStoreBundle } from '@/lib/data'
 import { decodeSegments } from '@/lib/path'
 import { DEVICE_COOKIE } from '@/lib/request'
+import { originOf } from '@/lib/origin'
 import { catalogRobots, pageMeta, productJsonLd } from '@/lib/seo'
 import { loadPreviewRender, loadPreviewTheme, previewToken } from '@/lib/preview'
 import { loadTheme } from '@/themes/registry'
@@ -106,9 +107,5 @@ async function PageContent({ params, searchParams }: { params: Params; searchPar
 
 /** The site's own address (the store's domain), for absolute hreflang links. */
 async function requestOrigin(): Promise<string> {
-  const h = await headers()
-  const host = h.get('x-forwarded-host') ?? h.get('host') ?? ''
-  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
-  const proto = h.get('x-forwarded-proto') ?? (local ? 'http' : 'https')
-  return `${proto}://${host}`
+  return originOf(await headers())
 }
