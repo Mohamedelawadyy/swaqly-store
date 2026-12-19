@@ -22,15 +22,25 @@ const xml = (text: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
 
+/** A path percent-encoded exactly once (sitemaps want encoded addresses), whether the store sent it encoded or not. */
+function encoded(path: string): string {
+  try {
+    return encodeURI(decodeURI(path))
+  } catch {
+    return path
+  }
+}
+
 /**
  * sitemap.xml for one store: every path once per language (Arabic without a prefix, English under /en), each naming
- * its other language and x-default (Arabic), as the pages' own hreflang links do. Paths come as the store gave them
- * (already percent-encoded); only XML's own characters are escaped here.
+ * its other language and x-default (Arabic), as the pages' own hreflang links do. Paths are percent-encoded once, then
+ * XML's own characters are escaped.
  */
 export function sitemapXml(origin: string, paths: string[]): string {
   const at = (locale: Locale, path: string) => xml(origin + localizedHref(locale, path))
   const urls: string[] = []
-  for (const path of paths) {
+  for (const given of paths) {
+    const path = encoded(given)
     const links = [
       `<xhtml:link rel="alternate" hreflang="ar" href="${at('ar', path)}"/>`,
       `<xhtml:link rel="alternate" hreflang="en" href="${at('en', path)}"/>`,

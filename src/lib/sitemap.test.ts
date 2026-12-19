@@ -32,8 +32,9 @@ describe('sitemapXml', () => {
     )
   })
 
-  it('an Arabic slug stays as the store gave it', () => {
+  it('an Arabic slug is percent-encoded once, however the store gave it', () => {
     expect(sitemapXml(origin, ['/products/%D8%AA'])).toContain('<loc>https://shop.test/products/%D8%AA</loc>')
+    expect(sitemapXml(origin, ['/products/ت'])).toContain('<loc>https://shop.test/products/%D8%AA</loc>')
   })
 
   it('stops at 50,000 addresses', () => {
