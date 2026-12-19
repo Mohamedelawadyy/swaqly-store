@@ -16,7 +16,8 @@ export interface StorefrontProductLive extends StorefrontProduct {
   purchase_block: PurchaseBlock
   /** Questions the shopper answers when buying. Shape undocumented: only "is it empty" is used. */
   input_fields: unknown[]
-  seo: { title: Bilingual; description: Bilingual }
+  /** Undocumented, so it may be missing, or lack a language: the page falls back to the product's name. */
+  seo?: { title?: Partial<Bilingual>; description?: Partial<Bilingual> } | null
 }
 
 /**

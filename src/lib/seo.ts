@@ -22,7 +22,10 @@ export function productJsonLd(product: ProductEntity, url: string): string {
   const low = Math.min(...prices)
   const high = Math.max(...prices)
   const currency = product.price.currency
-  const availability = `https://schema.org/${product.in_stock ? 'InStock' : 'OutOfStock'}`
+  // Buyable now, as the store says. A product with questions stays InStock: the merchant sells it, and only the cart
+  // cannot carry the answers yet.
+  const buyable = product.in_stock && product.purchasable && product.purchase_block === 'none'
+  const availability = `https://schema.org/${buyable ? 'InStock' : 'OutOfStock'}`
   const offers =
     low === high
       ? { '@type': 'Offer', price: pounds(low), priceCurrency: currency, availability, url }
@@ -87,8 +90,8 @@ export function pageMeta(
     return { title: `${title} | ${storeName}`, description: entity.seo.description[locale]?.trim() || null }
   }
   if (!isProductEntity(entity)) return { title: storeName, description: null }
-  const title = entity.seo.title[locale]?.trim() || entity.name
-  const description = entity.seo.description[locale]?.trim() || null
+  const title = entity.seo?.title?.[locale]?.trim() || entity.name
+  const description = entity.seo?.description?.[locale]?.trim() || null
   return { title: `${title} | ${storeName}`, description }
 }
 

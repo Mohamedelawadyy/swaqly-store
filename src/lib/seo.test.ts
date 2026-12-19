@@ -27,6 +27,16 @@ describe('productJsonLd', () => {
   it('sold out is OutOfStock', () =>
     expect(ld({ ...shirt, in_stock: false }).offers.availability).toBe('https://schema.org/OutOfStock'))
 
+  it('a product the store will not sell now is OutOfStock, even in stock', () => {
+    expect(ld({ ...shirt, purchasable: false }).offers.availability).toBe('https://schema.org/OutOfStock')
+    expect(ld({ ...shirt, purchase_block: 'paused' }).offers.availability).toBe('https://schema.org/OutOfStock')
+    const variants = shirt.variants.map((v, i) => ({ ...v, price_amount: 45000 + i * 5000 }))
+    expect(ld({ ...shirt, variants, purchasable: false }).offers.availability).toBe('https://schema.org/OutOfStock')
+  })
+
+  it('a product with questions stays InStock: the merchant sells it, only the cart cannot carry the answers yet', () =>
+    expect(ld({ ...shirt, input_fields: [{ key: 'name' }] }).offers.availability).toBe('https://schema.org/InStock'))
+
   it('no aggregateRating when count is 0, nor when ratings are off', () => {
     expect(ld(shirt).aggregateRating).toBeUndefined()
     expect(ld({ ...shirt, rating_status: 'disabled', rating: null }).aggregateRating).toBeUndefined()
@@ -84,6 +94,13 @@ describe('pageMeta', () => {
       title: 'قميص قطن أبيض | Nile',
       description: null,
     })
+  })
+
+  it('a product sent without SEO text, or without this language: its name, no description, no crash', () => {
+    for (const seo of [undefined, null, { title: {}, description: {} }]) {
+      const meta = pageMeta({ ...render, entity: { ...shirt, seo } } as unknown as StorefrontRender, 'Nile', 'en')
+      expect(meta).toEqual({ title: `${shirt.name} | Nile`, description: null })
+    }
   })
 
   it('a page that is not a product is the store name', () => {
