@@ -23,6 +23,16 @@ describe('proxy: preview', () => {
     expect(res.headers.get('cache-control')).toBe('private, no-store')
   })
 
+  it('a broken preview link clears the old preview cookie on its 303', () => {
+    const res = visit('https://shop.example.com/?preview_token=nope', { cookie: 'sq_did=d; sq_preview=pv1.old' })
+    expect(res.status).toBe(303)
+    const cookie = res.headers.get('set-cookie') ?? ''
+    expect(cookie).toMatch(/sq_preview=;/)
+    expect(cookie).toMatch(/Max-Age=0/i)
+    expect(cookie).toMatch(/Path=\//i)
+    expect(cookie).toMatch(/HttpOnly/i)
+  })
+
   it("a browser's own preview header is not passed on", () => {
     const res = visit('https://shop.example.com/', { 'x-souqly-preview': 'pv1.forged' })
     expect(res.headers.get('x-middleware-request-x-souqly-preview')).toBeNull()

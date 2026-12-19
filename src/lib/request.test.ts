@@ -108,6 +108,23 @@ describe('resolveIncoming: preview', () => {
     expect(r.preview).toBe('pv1.k')
   })
 
+  it('a broken link ends the preview: the cookie is cleared, so the next page is the published store too', () => {
+    const r = at('/', '?preview_token=nope', { ...known, [PREVIEW_COOKIE]: 'pv1.old' })
+    expect(r.preview).toBeNull()
+    expect(r.clearCookies).toEqual([PREVIEW_COOKIE])
+  })
+
+  it('a cookie that holds no token is cleared', () => {
+    expect(at('/', '', { ...known, [PREVIEW_COOKIE]: 'not a token' }).clearCookies).toEqual([PREVIEW_COOKIE])
+  })
+
+  it('nothing is cleared without the cookie, with a good link, or with a good cookie', () => {
+    expect(at('/', '?preview_token=nope').clearCookies).toEqual([])
+    expect(at('/', '?preview_token=pv1.new', { ...known, [PREVIEW_COOKIE]: 'pv1.old' }).clearCookies).toEqual([])
+    expect(at('/', '', { ...known, [PREVIEW_COOKIE]: 'pv1.k' }).clearCookies).toEqual([])
+    expect(at('/', '').clearCookies).toEqual([])
+  })
+
   it('no preview: nothing changes', () => {
     expect(at('/', '')).toMatchObject({ redirectTo: null, preview: null })
     expect(at('/', '', { ...known, [PREVIEW_COOKIE]: 'not a token' }).preview).toBeNull()

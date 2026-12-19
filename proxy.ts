@@ -71,6 +71,10 @@ function withCookies(response: NextResponse, resolved: Resolved): NextResponse {
       })
     }
   }
+  for (const name of resolved.clearCookies) {
+    // The same attributes it was set with, or the browser keeps it.
+    response.cookies.set(name, '', { httpOnly: true, sameSite: 'lax', secure: true, path: '/', maxAge: 0 })
+  }
   return response
 }
 

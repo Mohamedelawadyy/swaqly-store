@@ -39,6 +39,8 @@ export interface Resolved {
   redirectTo: string | null
   /** The preview token this visit carries (a usable one from the link, else the cookie's), or null. */
   preview: string | null
+  /** Cookies to clear on this answer: a preview cookie that a broken link ended, or that holds no token. */
+  clearCookies: string[]
 }
 
 function newDeviceId(): string {
@@ -69,7 +71,8 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   const ref = query.get('ref')
   if (ref && REF.test(ref)) setCookies.push([REF_COOKIE, ref.toUpperCase()])
 
-  let preview = usable(incoming.cookies.get(PREVIEW_COOKIE))
+  const saved = incoming.cookies.get(PREVIEW_COOKIE)
+  let preview = usable(saved)
   let redirectTo: string | null = null
   if (query.has('preview_token')) {
     const fresh = usable(query.get('preview_token'))
@@ -81,7 +84,9 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
     const rest = query.toString()
     redirectTo = incoming.pathname + (rest ? `?${rest}` : '')
   }
-  return { store, locale, path, rewriteTo, setCookies, redirectTo, preview }
+  // A broken link ends the preview, as this visit shows: otherwise the next page would bring the old draft back.
+  const clearCookies = saved !== undefined && preview === null ? [PREVIEW_COOKIE] : []
+  return { store, locale, path, rewriteTo, setCookies, redirectTo, preview, clearCookies }
 }
 
 const usable = (token: string | null | undefined): string | null => (token && PREVIEW_TOKEN.test(token) ? token : null)
