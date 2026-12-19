@@ -1,12 +1,14 @@
 import { cookies } from 'next/headers'
 import { env } from '@/env'
-import { Suspense } from 'react'
 import { loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { lookupCopy } from '@/platform-ui/lookup/copy'
 import { LookupView } from '@/platform-ui/lookup/lookup-view'
 import '@/platform-ui/platform.css'
+
+/** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
+export const instant = false
 
 type Params = Promise<{ locale: string; store: string }>
 
@@ -15,11 +17,7 @@ type Params = Promise<{ locale: string; store: string }>
  * platform page, the same for every theme; the search runs in the browser, so this is a shell around one island.
  */
 export default function OrdersPage({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={null}>
-      <OrdersContent params={params} />
-    </Suspense>
-  )
+  return <OrdersContent params={params} />
 }
 
 async function OrdersContent({ params }: { params: Params }) {

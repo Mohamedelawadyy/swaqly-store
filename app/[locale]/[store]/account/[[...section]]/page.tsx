@@ -1,12 +1,14 @@
 import { cookies } from 'next/headers'
 import { env } from '@/env'
-import { Suspense } from 'react'
 import { loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { AccountView } from '@/platform-ui/account/account-view'
 import { accountCopy } from '@/platform-ui/account/copy'
 import '@/platform-ui/platform.css'
+
+/** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
+export const instant = false
 
 type Params = Promise<{ locale: string; store: string; section?: string[] }>
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
@@ -16,11 +18,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>
  * theme; the session lives in the browser and the API is called from there, so this is a shell around one island.
  */
 export default function AccountPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  return (
-    <Suspense fallback={null}>
-      <AccountContent params={params} searchParams={searchParams} />
-    </Suspense>
-  )
+  return <AccountContent params={params} searchParams={searchParams} />
 }
 
 async function AccountContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {

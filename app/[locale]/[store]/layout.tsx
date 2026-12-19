@@ -1,21 +1,23 @@
 import { cssVarsToStyleTag, styleKey } from '@/core'
 import { localeParam } from '@/lib/locale-param'
-import { Suspense, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { loadStoreBundle } from '@/lib/data'
 import { loadPreviewTheme, previewToken } from '@/lib/preview'
 import { PreviewBar, type PreviewState } from '@/platform-ui/preview/preview-bar'
 import { loadThemeShell } from '@/themes/shell-registry'
 import { StoreUnavailable } from './store-unavailable'
 
+/**
+ * Blocking: a store has no useful static shell, so the whole page is rendered before the first byte. Its content is
+ * then in the HTML itself, visible without JavaScript and to crawlers that do not run it.
+ */
+export const instant = false
+
 type Params = Promise<{ locale: string; store: string }>
 
-/** Not async: the store is only known per request, so the themed shell streams in behind Suspense. */
+/** Not async: the store is only known per request, so the themed shell is rendered per request. */
 export default function StoreLayout({ children, params }: { children: ReactNode; params: Params }) {
-  return (
-    <Suspense fallback={null}>
-      <ThemedShell params={params}>{children}</ThemedShell>
-    </Suspense>
-  )
+  return <ThemedShell params={params}>{children}</ThemedShell>
 }
 
 async function ThemedShell({ children, params }: { children: ReactNode; params: Params }) {

@@ -1,6 +1,5 @@
 import { cookies } from 'next/headers'
 import { env } from '@/env'
-import { Suspense } from 'react'
 import type { PublicStore } from '@/core/contract'
 import { readCheckoutForm } from '@/core/contract/live-extensions'
 import type { Locale } from '@/core/shared/i18n'
@@ -11,6 +10,9 @@ import { CheckoutView, type CheckoutShop } from '@/platform-ui/checkout/checkout
 import { checkoutCopy } from '@/platform-ui/checkout/copy'
 import '@/platform-ui/platform.css'
 
+/** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
+export const instant = false
+
 type Params = Promise<{ locale: string; store: string }>
 
 /**
@@ -18,11 +20,7 @@ type Params = Promise<{ locale: string; store: string }>
  * the order request live in the browser, so the page is a shell around one client island.
  */
 export default function CheckoutPage({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={null}>
-      <CheckoutContent params={params} />
-    </Suspense>
-  )
+  return <CheckoutContent params={params} />
 }
 
 /** newsletter.consent_text is sent by the backend but not typed in curated.ts. */

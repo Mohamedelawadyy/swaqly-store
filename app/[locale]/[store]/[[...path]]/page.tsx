@@ -3,7 +3,6 @@ import { parseCatalogQuery, type CatalogQuery } from '@/core/modules/catalog'
 import { cookies, headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { localeParam } from '@/lib/locale-param'
-import { Suspense } from 'react'
 import { env } from '@/env'
 import { loadListing, loadRender, loadStoreBundle } from '@/lib/data'
 import { decodeSegments } from '@/lib/path'
@@ -13,15 +12,14 @@ import { catalogRobots, openGraph, pageMeta, productJsonLd } from '@/lib/seo'
 import { loadPreviewRender, loadPreviewTheme, previewToken } from '@/lib/preview'
 import { loadTheme } from '@/themes/registry'
 
+/** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
+export const instant = false
+
 type Params = Promise<{ locale: string; store: string; path?: string[] }>
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export default function StorefrontPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  return (
-    <Suspense fallback={null}>
-      <PageContent params={params} searchParams={searchParams} />
-    </Suspense>
-  )
+  return <PageContent params={params} searchParams={searchParams} />
 }
 
 async function PageContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {

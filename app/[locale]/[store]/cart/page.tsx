@@ -1,12 +1,14 @@
 import { cookies } from 'next/headers'
 import { env } from '@/env'
-import { Suspense } from 'react'
 import { loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { CartView } from '@/platform-ui/cart/cart-view'
 import { cartCopy } from '@/platform-ui/cart/copy'
 import '@/platform-ui/platform.css'
+
+/** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
+export const instant = false
 
 type Params = Promise<{ locale: string; store: string }>
 
@@ -15,11 +17,7 @@ type Params = Promise<{ locale: string; store: string }>
  * in the browser, so the page is a shell around one client island.
  */
 export default function CartPage({ params }: { params: Params }) {
-  return (
-    <Suspense fallback={null}>
-      <CartContent params={params} />
-    </Suspense>
-  )
+  return <CartContent params={params} />
 }
 
 async function CartContent({ params }: { params: Params }) {

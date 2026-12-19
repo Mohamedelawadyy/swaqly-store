@@ -1,12 +1,14 @@
 import { cookies } from 'next/headers'
 import { env } from '@/env'
-import { Suspense } from 'react'
 import { loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { orderCopy } from '@/platform-ui/order/copy'
 import { OrderView } from '@/platform-ui/order/order-view'
 import '@/platform-ui/platform.css'
+
+/** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
+export const instant = false
 
 type Params = Promise<{ locale: string; store: string; token: string }>
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
@@ -16,11 +18,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
  * for every theme. The order is fetched in the browser by its token (rate limits are per device), so this is a shell.
  */
 export default function OrderPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  return (
-    <Suspense fallback={null}>
-      <OrderContent params={params} searchParams={searchParams} />
-    </Suspense>
-  )
+  return <OrderContent params={params} searchParams={searchParams} />
 }
 
 async function OrderContent({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
