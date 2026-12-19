@@ -10,8 +10,9 @@ duplicate copy can be indexed and outrank the real domain.
 
 ## What gets built
 
-- `indexableHost(host: string): boolean` in `src/lib/request.ts`: false for `*.vercel.app` and the local hosts
-  (`localhost`, `127.0.0.1`, `[::1]`), port ignored; true for any other host. `Resolved` gains `indexable` from it.
+- `indexableHost(host: string): boolean` in `src/lib/request.ts`: false for `*.vercel.app` (port and case ignored),
+  true for any other host. Local hosts stay indexable: nothing crawls them, and the e2e tests read their sitemap.
+  `Resolved` gains `indexable` from it.
 - The proxy: when the host is not indexable, every answer it gives (the rewrite and the preview 303) carries
   `X-Robots-Tag: noindex, nofollow`.
 - `robots.txt` on such a host: the same rules, without the `Sitemap:` line. Crawling stays allowed on purpose: a crawler
@@ -26,8 +27,8 @@ duplicate copy can be indexed and outrank the real domain.
 
 ## Tests
 
-- `request.test.ts`: `indexableHost` false for `x.vercel.app`, `localhost:3000`, `127.0.0.1`; true for
-  `shop.example.com`; `Resolved.indexable` follows it.
+- `request.test.ts`: `indexableHost` false for `x.vercel.app` and `X.Vercel.App:443`; true for `shop.example.com`,
+  `localhost:3210` and `vercel.app.example.com`; `Resolved.indexable` follows it.
 - `proxy.test.ts`: the header on a `vercel.app` rewrite and 303; absent on `shop.example.com`.
 - `app/robots.txt/route.test.ts`: no `Sitemap:` line on `x.vercel.app`, still there on `shop.example.com`.
 - `app/sitemap.xml/route.test.ts`: `404` on `x.vercel.app`.

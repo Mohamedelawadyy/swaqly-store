@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** `*.vercel.app` and local addresses answer with `noindex` and advertise no sitemap.
+**Goal:** `*.vercel.app` addresses answer with `noindex` and advertise no sitemap.
 
 **Architecture:** One host test in `request.ts`, used by the proxy and by the robots and sitemap routes.
 
@@ -17,15 +17,15 @@
 
 ## Review Focus
 
-- A host with a port (`localhost:3210`, used by e2e): treated as local.
+- A host with a port or in capitals (`X.Vercel.App:443`): still a Vercel address.
 - A preview on a `vercel.app` host: both reasons give the same header, once.
-- The e2e SEO tests run on localhost: their `robots.txt` expectation of a `Sitemap:` line changes.
+- A domain that only contains `vercel.app` (`vercel.app.example.com`): indexable.
 
 ---
 
-### Task 1: Not indexable on Vercel and local hosts
+### Task 1: Not indexable on Vercel addresses
 
-**Files:** Modify `src/lib/request.ts`, `src/lib/request.test.ts`, `proxy.ts`, `proxy.test.ts`, `src/lib/sitemap.ts`, `app/robots.txt/route.ts` (+test), `app/sitemap.xml/route.ts` (+test), and `e2e/seo.spec.ts` if it expects the `Sitemap:` line.
+**Files:** Modify `src/lib/request.ts`, `src/lib/request.test.ts`, `proxy.ts`, `proxy.test.ts`, `src/lib/sitemap.ts`, `app/robots.txt/route.ts` (+test), `app/sitemap.xml/route.ts` (+test).
 
 **Interfaces:** Produces `indexableHost(host: string): boolean`, `Resolved.indexable: boolean`, `robotsTxt(origin: string, sitemap: boolean)`.
 
