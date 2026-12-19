@@ -219,7 +219,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   const unavailable = (lines ?? []).filter((l) => issues[lineKey(l)]?.kind === 'unavailable')
 
   if (lines === null || (priced === null && lines.length > 0)) {
-    return <p className="plt-cart__loading">{copy.loading}</p>
+    return <p className="plt-cart__loading" data-plt-waiting="">{copy.loading}</p>
   }
 
   if (lines.length === 0) {

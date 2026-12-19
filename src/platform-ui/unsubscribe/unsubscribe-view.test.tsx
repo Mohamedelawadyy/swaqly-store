@@ -1,5 +1,6 @@
 import { fireEvent, render as draw, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import { marketingHandlers, MOCK_SUBSCRIBED_TOKEN, MOCK_UNSUBSCRIBED_TOKEN } from '@/core/modules/marketing/marketing.mocks'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
 import { unsubscribeCopy } from './copy'
@@ -78,4 +79,20 @@ describe('UnsubscribeView', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(copy.stopFailed)
     expect(screen.getByRole('button', { name: copy.stop })).toBeEnabled()
   })
+})
+
+// With JavaScript off the island never mounts: the page's <noscript> note hides this mark, so only the note shows.
+it('the waiting state drawn on the server is marked for no-JS pages', () => {
+  const html = renderToString(
+    <UnsubscribeView
+      apiUrl={API}
+      store="demo"
+      storeName="متجر النيل"
+      locale="ar"
+      deviceId="device-1"
+      token={MOCK_SUBSCRIBED_TOKEN}
+      copy={unsubscribeCopy('ar')}
+    />,
+  )
+  expect(html).toContain('data-plt-waiting')
 })

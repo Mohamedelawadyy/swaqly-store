@@ -1,5 +1,6 @@
 import { act, fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import { cartKey, couponKey, readCart } from '@/core/modules/cart'
 import { checkoutHandlers } from '@/core/modules/checkout/checkout.mocks'
 import { mockQuote } from '@/core/modules/checkout/mock-pricing'
@@ -303,4 +304,9 @@ describe('CartView', () => {
     expect(screen.getByLabelText('Quantity of قميص قطن أبيض')).toHaveTextContent('1')
     spy.mockRestore()
   })
+})
+
+// With JavaScript off the island never mounts: the page's <noscript> note hides this mark, so only the note shows.
+it('the waiting state drawn on the server is marked for no-JS pages', () => {
+  expect(renderToString(<CartView apiUrl={API} store="demo" locale="en" deviceId="device-1" copy={copy} coupons />)).toContain('data-plt-waiting')
 })

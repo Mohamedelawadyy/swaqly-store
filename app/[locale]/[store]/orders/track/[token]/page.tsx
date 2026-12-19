@@ -5,6 +5,7 @@ import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { orderCopy } from '@/platform-ui/order/copy'
 import { OrderView } from '@/platform-ui/order/order-view'
+import { NoScriptNote } from '@/platform-ui/no-script-note'
 import '@/platform-ui/platform.css'
 
 /** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
@@ -34,9 +35,7 @@ async function OrderContent({ params, searchParams }: { params: Params; searchPa
     <>
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>
       <meta name="robots" content="noindex" />
-      <noscript>
-        <p className="plt-cart__loading">{copy.needsJs}</p>
-      </noscript>
+      <NoScriptNote text={copy.needsJs} />
       <OrderView
         apiUrl={env.NEXT_PUBLIC_API_URL}
         store={store}

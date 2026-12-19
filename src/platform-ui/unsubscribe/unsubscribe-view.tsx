@@ -85,7 +85,7 @@ export function UnsubscribeView({ apiUrl, store, storeName, locale, deviceId, to
   switch (phase.kind) {
     case 'loading':
       body = (
-        <p className="plt-note" role="status">
+        <p className="plt-note" role="status" data-plt-waiting="">
           {copy.loading}
         </p>
       )

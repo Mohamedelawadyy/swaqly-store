@@ -5,6 +5,7 @@ import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { unsubscribeCopy } from '@/platform-ui/unsubscribe/copy'
 import { UnsubscribeView } from '@/platform-ui/unsubscribe/unsubscribe-view'
+import { NoScriptNote } from '@/platform-ui/no-script-note'
 import '@/platform-ui/platform.css'
 
 /** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
@@ -34,9 +35,7 @@ async function UnsubscribeContent({ params }: { params: Params }) {
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>
       <meta name="robots" content="noindex" />
       <meta name="referrer" content="no-referrer" />
-      <noscript>
-        <p className="plt-cart__loading">{copy.needsJs}</p>
-      </noscript>
+      <NoScriptNote text={copy.needsJs} />
       <UnsubscribeView
         apiUrl={env.NEXT_PUBLIC_API_URL}
         store={store}

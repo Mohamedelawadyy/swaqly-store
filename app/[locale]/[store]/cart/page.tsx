@@ -5,6 +5,7 @@ import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { CartView } from '@/platform-ui/cart/cart-view'
 import { cartCopy } from '@/platform-ui/cart/copy'
+import { NoScriptNote } from '@/platform-ui/no-script-note'
 import '@/platform-ui/platform.css'
 
 /** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
@@ -32,9 +33,7 @@ async function CartContent({ params }: { params: Params }) {
     <>
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>
       <meta name="robots" content="noindex" />
-      <noscript>
-        <p className="plt-cart__loading">{copy.needsJs}</p>
-      </noscript>
+      <NoScriptNote text={copy.needsJs} />
       <CartView
         apiUrl={env.NEXT_PUBLIC_API_URL}
         store={store}

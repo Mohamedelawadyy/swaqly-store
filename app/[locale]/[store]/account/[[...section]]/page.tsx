@@ -5,6 +5,7 @@ import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { AccountView } from '@/platform-ui/account/account-view'
 import { accountCopy } from '@/platform-ui/account/copy'
+import { NoScriptNote } from '@/platform-ui/no-script-note'
 import '@/platform-ui/platform.css'
 
 /** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
@@ -36,9 +37,7 @@ async function AccountContent({ params, searchParams }: { params: Params; search
     <>
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>
       <meta name="robots" content="noindex" />
-      <noscript>
-        <p className="plt-cart__loading">{copy.needsJs}</p>
-      </noscript>
+      <NoScriptNote text={copy.needsJs} />
       <AccountView
         apiUrl={env.NEXT_PUBLIC_API_URL}
         store={store}

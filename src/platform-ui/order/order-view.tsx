@@ -125,7 +125,7 @@ export function OrderView({
 
   if (phase.kind === 'loading') {
     return (
-      <div className="plt-page plt-order" aria-busy="true">
+      <div className="plt-page plt-order" aria-busy="true" data-plt-waiting="">
         <p className="plt-sr-only" role="status">
           {copy.loading}
         </p>

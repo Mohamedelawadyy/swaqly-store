@@ -1,5 +1,6 @@
 import { act, fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import { accountHandlers, MOCK_ACCOUNT_PHONE, MOCK_NEW_PHONE, MOCK_PASSWORD, MOCK_SESSION_TOKEN, resetAccountMocks } from '@/core/modules/account/account.mocks'
 import { checkoutHandlers, MOCK_OTP_CODE } from '@/core/modules/checkout/checkout.mocks'
 import { API, http, HttpResponse, mockApi } from '@/core/test/api'
@@ -243,3 +244,22 @@ describe('round two in the menu', () => {
   })
 })
 
+// With JavaScript off the island never mounts: the page's <noscript> note hides this mark, so only the note shows.
+it('the waiting state drawn on the server is marked for no-JS pages', () => {
+  const html = renderToString(
+    <AccountView
+      apiUrl={API}
+      store="demo"
+      locale="ar"
+      deviceId="device-1"
+      country="EG"
+      path={[]}
+      signup={false}
+      next={null}
+      features={{ invite: true, reviews: true }}
+      copy={copy}
+      navigate={() => {}}
+    />,
+  )
+  expect(html).toContain('data-plt-waiting')
+})

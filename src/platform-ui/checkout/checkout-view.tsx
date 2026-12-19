@@ -631,7 +631,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   }
 
   if (lines === null || !regionsReady || (priced === null && lines.length > 0)) {
-    return <p className="plt-cart__loading">{copy.loading}</p>
+    return <p className="plt-cart__loading" data-plt-waiting="">{copy.loading}</p>
   }
 
   if (lines.length === 0) {

@@ -1,5 +1,6 @@
 import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import { checkoutHandlers } from '@/core/modules/checkout/checkout.mocks'
 import { resetRewardsMocks, rewardsHandlers } from '@/core/modules/account/rewards.mocks'
 import type { StorefrontReviewsConfig } from '@/core/contract/curated'
@@ -191,4 +192,21 @@ describe('rate your purchases on the order page', () => {
     await new Promise((r) => setTimeout(r, 30))
     expect(screen.queryByRole('region', { name: copy.rateTitle })).toBeNull()
   })
+})
+
+// With JavaScript off the island never mounts: the page's <noscript> note hides this mark, so only the note shows.
+it('the waiting state drawn on the server is marked for no-JS pages', () => {
+  const html = renderToString(
+    <OrderView
+      apiUrl={API}
+      store="demo"
+      locale="ar"
+      deviceId="device-1"
+      token="demo-token"
+      placed={false}
+      copy={copy}
+      reviews={null}
+    />,
+  )
+  expect(html).toContain('data-plt-waiting')
 })

@@ -1,5 +1,6 @@
 import { fireEvent, render as draw, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import type { CustomField } from '@/core/contract/curated'
 import { readCheckoutForm } from '@/core/contract/live-extensions'
 import { accountHandlers, MOCK_SESSION_TOKEN, resetAccountMocks } from '@/core/modules/account/account.mocks'
@@ -822,4 +823,21 @@ describe('regions that fail to load', () => {
     fireEvent.click(await screen.findByRole('button', { name: copy.regionsRetry }))
     expect(await screen.findByLabelText(/المحافظة \/ المنطقة/)).toBeInTheDocument()
   })
+})
+
+// With JavaScript off the island never mounts: the page's <noscript> note hides this mark, so only the note shows.
+it('the waiting state drawn on the server is marked for no-JS pages', () => {
+  const html = renderToString(
+    <CheckoutView
+      apiUrl={API}
+      store="demo"
+      locale="ar"
+      deviceId="device-1"
+      copy={copy}
+      shop={baseShop}
+      referral={null}
+      navigate={() => {}}
+    />,
+  )
+  expect(html).toContain('data-plt-waiting')
 })

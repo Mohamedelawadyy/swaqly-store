@@ -122,7 +122,7 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
 
   if (session === undefined) {
     return (
-      <p className="plt-cart__loading" role="status">
+      <p className="plt-cart__loading" role="status" data-plt-waiting="">
         {copy.loading}
       </p>
     )

@@ -22,6 +22,8 @@ test.describe('store pages without JavaScript', () => {
     const start = html.indexOf('<main')
     expect(html.slice(0, start)).not.toContain('<div hidden id="S:')
     const main = html.slice(start, html.indexOf('</main>'))
-    expect(main).toContain(`<noscript><p class="plt-cart__loading">${cartCopy('ar').needsJs}</p></noscript>`)
+    expect(main).toContain(
+      `<noscript><style>[data-plt-waiting]{display:none}</style><p class="plt-cart__loading">${cartCopy('ar').needsJs}</p></noscript>`,
+    )
   })
 })
