@@ -9,7 +9,7 @@ import { loadListing, loadRender, loadStoreBundle } from '@/lib/data'
 import { decodeSegments } from '@/lib/path'
 import { DEVICE_COOKIE } from '@/lib/request'
 import { originOf } from '@/lib/origin'
-import { catalogRobots, pageMeta, productJsonLd } from '@/lib/seo'
+import { catalogRobots, openGraph, pageMeta, productJsonLd } from '@/lib/seo'
 import { loadPreviewRender, loadPreviewTheme, previewToken } from '@/lib/preview'
 import { loadTheme } from '@/themes/registry'
 
@@ -90,6 +90,24 @@ async function PageContent({ params, searchParams }: { params: Params; searchPar
       {!missing && robots.canonical ? <link rel="canonical" href={robots.canonical} /> : null}
       <title>{meta.title}</title>
       {meta.description ? <meta name="description" content={meta.description} /> : null}
+      {/* What a shared link shows (WhatsApp, Facebook, X); a missing page gets none. */}
+      {missing
+        ? null
+        : openGraph({
+            render,
+            store: bundle.store,
+            theme: bundle.theme,
+            locale,
+            url: origin + localizedHref(locale, path),
+            title: meta.title,
+            description: meta.description,
+          }).map((tag) =>
+            tag.property ? (
+              <meta key={tag.property} property={tag.property} content={tag.content} />
+            ) : (
+              <meta key={tag.name} name={tag.name} content={tag.content} />
+            ),
+          )}
       {product ? (
         // The one place outside the theme's rich text that writes raw HTML: productJsonLd escapes every "<".
         <script

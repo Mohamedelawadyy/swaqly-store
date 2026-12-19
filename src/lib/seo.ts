@@ -1,4 +1,15 @@
-import { isFiltered, isProductEntity, localizedHref, pickText, type CatalogQuery, type Locale, type ProductEntity, type StorefrontRender } from '@/core'
+import {
+  isFiltered,
+  isProductEntity,
+  localizedHref,
+  pickText,
+  type CatalogQuery,
+  type Locale,
+  type ProductEntity,
+  type PublicStore,
+  type StorefrontRender,
+  type StorefrontTheme,
+} from '@/core'
 
 const pounds = (minor: number) => (minor / 100).toFixed(2)
 
@@ -15,8 +26,16 @@ export function productJsonLd(product: ProductEntity, url: string): string {
   const offers =
     low === high
       ? { '@type': 'Offer', price: pounds(low), priceCurrency: currency, availability, url }
-      : { '@type': 'AggregateOffer', lowPrice: pounds(low), highPrice: pounds(high), priceCurrency: currency, availability, url }
-  const rating = product.rating_status === 'enabled' && product.rating && product.rating.count > 0 ? product.rating : null
+      : {
+          '@type': 'AggregateOffer',
+          lowPrice: pounds(low),
+          highPrice: pounds(high),
+          priceCurrency: currency,
+          availability,
+          url,
+        }
+  const rating =
+    product.rating_status === 'enabled' && product.rating && product.rating.count > 0 ? product.rating : null
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -25,7 +44,9 @@ export function productJsonLd(product: ProductEntity, url: string): string {
     description: product.description_text ?? undefined,
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     offers,
-    aggregateRating: rating ? { '@type': 'AggregateRating', ratingValue: rating.average, reviewCount: rating.count } : undefined,
+    aggregateRating: rating
+      ? { '@type': 'AggregateRating', ratingValue: rating.average, reviewCount: rating.count }
+      : undefined,
   }
   return JSON.stringify(ld).replaceAll('<', '\\u003c')
 }
@@ -57,7 +78,12 @@ export function pageMeta(
   }
   if (render.type === 'page' && entity && entity.type === 'page') {
     // This language first (its SEO title, then its title), then the other language's, like a product.
-    const title = entity.seo.title[locale]?.trim() || entity.title[locale]?.trim() || pickText(entity.seo.title, locale) || pickText(entity.title, locale) || entity.slug
+    const title =
+      entity.seo.title[locale]?.trim() ||
+      entity.title[locale]?.trim() ||
+      pickText(entity.seo.title, locale) ||
+      pickText(entity.title, locale) ||
+      entity.slug
     return { title: `${title} | ${storeName}`, description: entity.seo.description[locale]?.trim() || null }
   }
   if (!isProductEntity(entity)) return { title: storeName, description: null }
@@ -81,4 +107,43 @@ export function catalogRobots(
   if (render.type === 'page') return { noindex: false, canonical: origin + localizedHref(locale, render.path) }
   if (render.type !== 'category') return { noindex: false, canonical: null }
   return { noindex: query ? isFiltered(query) : false, canonical: origin + localizedHref(locale, render.path) }
+}
+
+export interface MetaTag {
+  /** Open Graph tags use property=; X (Twitter) cards use name=. */
+  property?: string
+  name?: string
+  content: string
+}
+
+/**
+ * What a shared link shows (WhatsApp, Facebook, X): the page's own title and description, its address, and a picture —
+ * the product's first image, else the logo the theme shows, else the store's logo, else none (and a small card).
+ */
+export function openGraph(args: {
+  render: StorefrontRender
+  store: PublicStore
+  theme: StorefrontTheme
+  locale: Locale
+  url: string
+  title: string
+  description: string | null
+}): MetaTag[] {
+  const { render, store, theme, locale, url, title, description } = args
+  const entity: StorefrontRender['entity'] | ProductEntity = render.entity
+  const product = isProductEntity(entity) ? entity : null
+  const image = product?.images[0] || theme.brand?.logo?.url || store.branding?.logo_url || null
+  const tags: MetaTag[] = [
+    { property: 'og:type', content: product ? 'product' : 'website' },
+    { property: 'og:title', content: title },
+  ]
+  if (description) tags.push({ property: 'og:description', content: description })
+  tags.push(
+    { property: 'og:url', content: url },
+    { property: 'og:site_name', content: store.name },
+    { property: 'og:locale', content: `${locale}_${store.country}` },
+  )
+  if (image) tags.push({ property: 'og:image', content: image })
+  tags.push({ name: 'twitter:card', content: image ? 'summary_large_image' : 'summary' })
+  return tags
 }
