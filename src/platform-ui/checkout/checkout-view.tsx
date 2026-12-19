@@ -456,7 +456,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
         host,
         readCart(window, host).map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })),
       )
-      clearCoupon(window, host)
+      // Only a code that went with the order is used up; while coupons are off it waits for them to come back.
+      if (shop.coupons) clearCoupon(window, host)
     })
     forgetFriendCode()
     clearDraft(window, host)

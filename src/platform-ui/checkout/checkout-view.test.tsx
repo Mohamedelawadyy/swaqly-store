@@ -366,6 +366,16 @@ describe('placing the order', () => {
     expect(sent[0]!.body).not.toHaveProperty('coupon_code')
   })
 
+  it("the store's coupons off: placing the order keeps the unused code for later", async () => {
+    answerOrders()
+    localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
+    await ready('01001234567', { coupons: false })
+    fireEvent.click(confirm())
+    await waitFor(() => expect(navigated).toEqual(['/orders/track/demo-token?placed=1']))
+    expect(readCart(window, location.host)).toEqual([])
+    expect(localStorage.getItem(`souqly:coupon:${location.host}`)).toBe('SAVE10')
+  })
+
   it('success clears the cart, coupon, draft and attempt, remembers the order and opens it', async () => {
     answerOrders()
     localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
