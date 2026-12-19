@@ -5,7 +5,14 @@ const CATALOG = 'pv1.demo.catalog.sig'
 const EXPIRED = 'pv1.demo.expired.sig'
 
 const primary = (page: Page) =>
-  page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toLowerCase())
+  page
+    .evaluate(() =>
+      // Mid-navigation there may be no document element yet: an empty answer, so a poll simply asks again.
+      document.documentElement
+        ? getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toLowerCase()
+        : '',
+    )
+    .catch(() => '')
 const bar = (page: Page) => page.getByRole('region', { name: 'المعاينة' })
 
 test.describe('preview mode', () => {
@@ -27,9 +34,10 @@ test.describe('preview mode', () => {
   test('leaving goes back to the same page, published', async ({ page }) => {
     await page.goto(`/products/basic-t-shirt?preview_token=${DRAFT}`)
     await page.getByRole('button', { name: 'اخرج من المعاينة' }).click()
+    // The address is the same before and after, so wait for the published colour itself, not for the URL.
+    await expect.poll(() => primary(page)).toBe('#0f766e')
     await expect(bar(page)).toHaveCount(0)
     expect(new URL(page.url()).pathname).toBe('/products/basic-t-shirt')
-    expect(await primary(page)).toBe('#0f766e')
   })
 
   test('a catalogue version names itself', async ({ page }) => {
