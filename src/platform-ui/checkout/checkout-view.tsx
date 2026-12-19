@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine } from '@/core/contract'
-import type { CustomerAddress, CustomerSession, CustomField, PhoneProof, PlaceOrderInput, ShippingRegions } from '@/core/contract/curated'
+import type {
+  CustomerAddress,
+  CustomerSession,
+  CustomField,
+  PhoneProof,
+  PlaceOrderInput,
+  ShippingRegions,
+} from '@/core/contract/curated'
 import type { CheckoutFormLive } from '@/core/contract/live-extensions'
 import { clearSession, listAddresses, logout, readSession, subscribeSession } from '@/core/modules/account'
 import {
@@ -59,6 +66,8 @@ export type CheckoutShop = {
   consentText: string | null
   checkoutForm: CheckoutFormLive | null
   checkoutFields: CustomField[]
+  /** The store's coupons capability (GET /storefront/store): off = no coupon box, and a saved code is not sent. */
+  coupons: boolean
 }
 
 type Props = {
@@ -80,7 +89,11 @@ const PARTS = ['city', 'area', 'street', 'building', 'notes'] as const
 
 /** A saved address's governorate counts only in a zones store that ships there. */
 const usableRegion = (address: CustomerAddress | null, regions: ShippingRegions | null): string | null =>
-  address && regions?.mode === 'zones' && regions.regions.some((r) => r.code === address.region && r.served !== 'not_served') ? address.region : null
+  address &&
+  regions?.mode === 'zones' &&
+  regions.regions.some((r) => r.code === address.region && r.served !== 'not_served')
+    ? address.region
+    : null
 
 const goTo = (url: string) => location.replace(url)
 
@@ -104,6 +117,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   const [couponInput, setCouponInput] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
+  /** A code saved earlier: left in the browser while the store's coupons are off, but never shown or sent. */
+  const savedCoupon = useCallback(() => (shop.coupons ? readCoupon(window, location.host) : null), [shop.coupons])
   const [announce, setAnnounce] = useState('')
   const [placing, setPlacing] = useState(false)
   const [alert, setAlert] = useState<Alert | null>(null)
@@ -134,7 +149,10 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   const tokenRef = useRef<string | null>(null)
 
   const closed = !shop.acceptingOrders || shop.holiday.stopOrders
-  const ctx = useMemo(() => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }), [apiUrl, store, locale, deviceId])
+  const ctx = useMemo(
+    () => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }),
+    [apiUrl, store, locale, deviceId],
+  )
   const host = () => location.host
 
   const own = <T,>(write: () => T): T => {
@@ -182,7 +200,13 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
           own(() => {
             for (const [key, quantity] of lowered) {
               const line = current.find((l) => lineKey(l) === key)
-              if (line) setLineQuantity(window, location.host, { product_id: line.product_id, variant_id: line.variant_id ?? null }, quantity)
+              if (line)
+                setLineQuantity(
+                  window,
+                  location.host,
+                  { product_id: line.product_id, variant_id: line.variant_id ?? null },
+                  quantity,
+                )
             }
           })
           setLines(readCart(window, location.host))
@@ -218,7 +242,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   useEffect(() => {
     if (closed) return
     const draft = (readDraft(window, location.host) ?? {}) as FormValues
-    const coupon = readCoupon(window, location.host)
+    const coupon = savedCoupon()
     const current = readCart(window, location.host)
     /* eslint-disable react-hooks/set-state-in-effect -- the browser's storage is only readable after hydration */
     setValues(draft)
@@ -249,7 +273,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     if (savedRegion) {
       // A region from the draft counts only in a zones store: wait for the mode before pricing with it.
       void regionsCall.then((found) => {
-        region.current = found?.mode === 'zones' && found.regions.some((r) => r.code === savedRegion) ? savedRegion : null
+        region.current =
+          found?.mode === 'zones' && found.regions.some((r) => r.code === savedRegion) ? savedRegion : null
         if (current.length) void price(current, coupon)
       })
     } else if (current.length) {
@@ -258,7 +283,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
     const stop = subscribeCart(window, location.host, (next) => {
       if (ownWrite.current) return
-      const nextCoupon = readCoupon(window, location.host)
+      const nextCoupon = savedCoupon()
       setLines(next)
       setAppliedCoupon(nextCoupon)
       if (next.length) void price(next, nextCoupon)
@@ -268,7 +293,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       stopSession()
       if (draftTimer.current) clearTimeout(draftTimer.current)
     }
-  }, [closed, ctx, price])
+  }, [closed, ctx, price, savedCoupon])
 
   /** A saved address into the address fields (null: empty them, «new address»); the governorate reprices. */
   const fillAddress = useCallback(
@@ -291,10 +316,10 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       if (known?.mode === 'zones') {
         region.current = code
         const current = readCart(window, location.host)
-        if (current.length) void price(current, readCoupon(window, location.host))
+        if (current.length) void price(current, savedCoupon())
       }
     },
-    [price],
+    [price, savedCoupon],
   )
 
   // Signed in: the address book, once the regions are known; the default fills an empty address the first time.
@@ -336,7 +361,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   const dropSession = () => {
     endSession()
     const current = readCart(window, location.host)
-    if (current.length) void price(current, readCoupon(window, location.host))
+    if (current.length) void price(current, savedCoupon())
   }
 
   const removeFriend = () => {
@@ -374,7 +399,10 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     [shop.checkoutForm, shop.checkoutFields, shop.consentText, requiresShipping, regions, copy],
   )
   // Signed in, the name and phone are the account's: not asked (spec 2026-12-16 §10).
-  const fields = useMemo(() => (session ? allFields.filter((f) => f.id !== 'name' && f.id !== 'phone') : allFields), [allFields, session])
+  const fields = useMemo(
+    () => (session ? allFields.filter((f) => f.id !== 'name' && f.id !== 'phone') : allFields),
+    [allFields, session],
+  )
 
   const setValue = (id: FieldId, value: string | boolean) => {
     const next = { ...values, [id]: value }
@@ -433,7 +461,11 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     forgetFriendCode()
     clearDraft(window, host)
     forgetAttempt(window, host)
-    rememberOrder(window, host, { number: order.number, tracking_token: order.tracking_token, placed_at: order.placed_at })
+    rememberOrder(window, host, {
+      number: order.number,
+      tracking_token: order.tracking_token,
+      placed_at: order.placed_at,
+    })
     navigate(`${localizedHref(locale, `/orders/track/${encodeURIComponent(order.tracking_token)}`)}?placed=1`)
   }
 
@@ -492,7 +524,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       case 'fields': {
         setErrors(step.byField)
         const first = fields.find((f) => step.byField[f.id])
-        if (step.general.length || !first) setAlert({ text: step.general.join(' ') || copy.messages.generic, whatsapp: false })
+        if (step.general.length || !first)
+          setAlert({ text: step.general.join(' ') || copy.messages.generic, whatsapp: false })
         else document.getElementById(fieldDomId(first.id))?.focus()
         break
       }
@@ -538,7 +571,13 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       document.getElementById(fieldDomId(missing[0]!))?.focus()
       return
     }
-    const body = toOrderBody({ fields, values, items: readCart(window, location.host), coupon: appliedCoupon, signedIn: !!session })
+    const body = toOrderBody({
+      fields,
+      values,
+      items: readCart(window, location.host),
+      coupon: appliedCoupon,
+      signedIn: !!session,
+    })
     if (session && creditRef.current) body.use_credit = true
     if (quote?.referral_code) body.referral_code = quote.referral_code
     void send(body)
@@ -546,7 +585,12 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
   const verified = (proof: PhoneProof) => {
     const typed = typeof values.phone === 'string' ? normalizePhone(values.phone) : ''
-    savePhoneProof(window, location.host, { phone: proof.phone, typed, token: proof.verification_token, expires_at: proof.expires_at })
+    savePhoneProof(window, location.host, {
+      phone: proof.phone,
+      typed,
+      token: proof.verification_token,
+      expires_at: proof.expires_at,
+    })
     // Also kept in memory: a browser that refuses to save it must not send the shopper back to the code screen.
     proofInMemory.current = { phones: [typed, normalizePhone(proof.phone)], token: proof.verification_token }
     const body = pending.current
@@ -608,10 +652,18 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   const codRefused = quote?.shipping?.cod === 'not_allowed'
   const minOrderLeft = quote?.min_order_remaining?.state === 'remaining' ? quote.min_order_remaining.amount : 0
   const canPlace =
-    !!quote && !busy && !regionRequired && !codRefused && minOrderLeft === 0 && unavailable.length === 0 && quote.can_place !== false
+    !!quote &&
+    !busy &&
+    !regionRequired &&
+    !codRefused &&
+    minOrderLeft === 0 &&
+    unavailable.length === 0 &&
+    quote.can_place !== false
   const cartHref = localizedHref(locale, '/cart')
 
-  const sections = SECTIONS.map((s) => ({ ...s, fields: fields.filter((f) => f.section === s.key) })).filter((s) => s.fields.length)
+  const sections = SECTIONS.map((s) => ({ ...s, fields: fields.filter((f) => f.section === s.key) })).filter(
+    (s) => s.fields.length,
+  )
 
   return (
     <div className="plt-page plt-checkout">
@@ -660,7 +712,11 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
                 <div className="plt-checkout__fields">
                   {section.key === 'contact' && session ? (
                     <div className="plt-checkout__who">
-                      <WhoOrders template={copy.signedInAs} name={session.customer.name} phone={session.customer.phone_display} />
+                      <WhoOrders
+                        template={copy.signedInAs}
+                        name={session.customer.name}
+                        phone={session.customer.phone_display}
+                      />
                       <button type="button" className="plt-link" onClick={notYou}>
                         {copy.notYou}
                       </button>
@@ -733,7 +789,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
           copy={copy}
           money={money}
           coupon={
-            priced?.status === 'winding_down'
+            priced?.status === 'winding_down' || !shop.coupons
               ? null
               : {
                   input: couponInput,
@@ -755,7 +811,11 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
           {priced?.status === 'failed' ? (
             <div className="plt-alert">
               <p>{priced.message || copy.failed}</p>
-              <button type="button" className="plt-button plt-button--quiet" onClick={() => void price(lines, appliedCoupon)}>
+              <button
+                type="button"
+                className="plt-button plt-button--quiet"
+                onClick={() => void price(lines, appliedCoupon)}
+              >
                 {copy.retry}
               </button>
             </div>
@@ -782,7 +842,9 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
           {alert ? (
             <div ref={alertRef} role="alert" tabIndex={-1} className="plt-alert plt-checkout__alert">
               <p>{alert.text}</p>
-              {alert.signIn ? <a href={`${localizedHref(locale, '/account/login')}?next=checkout`}>{copy.signIn}</a> : null}
+              {alert.signIn ? (
+                <a href={`${localizedHref(locale, '/account/login')}?next=checkout`}>{copy.signIn}</a>
+              ) : null}
               {alert.whatsapp && shop.whatsapp ? (
                 <a href={`https://wa.me/${shop.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
                   {copy.whatsapp}

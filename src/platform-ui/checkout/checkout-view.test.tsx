@@ -33,6 +33,7 @@ const baseShop: CheckoutShop = {
   consentText: null,
   checkoutForm: readCheckoutForm(demo),
   checkoutFields: demo.checkout_fields,
+  coupons: true,
 }
 
 const envelope = (data: unknown, status = 200) =>
@@ -121,21 +122,40 @@ describe('CheckoutView', () => {
           country: 'EG',
           mode: 'zones',
           regions: [
-            { code: 'EG-C', name: { ar: 'القاهرة', en: 'Cairo' }, name_text: 'القاهرة', served: 'zone', fee_amount: 6000 },
-            { code: 'EG-SIN', name: { ar: 'سيناء', en: 'Sinai' }, name_text: 'سيناء', served: 'not_served', fee_amount: 0 },
+            {
+              code: 'EG-C',
+              name: { ar: 'القاهرة', en: 'Cairo' },
+              name_text: 'القاهرة',
+              served: 'zone',
+              fee_amount: 6000,
+            },
+            {
+              code: 'EG-SIN',
+              name: { ar: 'سيناء', en: 'Sinai' },
+              name_text: 'سيناء',
+              served: 'not_served',
+              fee_amount: 0,
+            },
           ],
         }),
       ),
     )
     answerQuotes((body) =>
       body.shipping_address?.region
-        ? quoteWith({ shipping: { ...quoteFixture.shipping, basis: 'zone' }, shipping_amount: 6000, total_amount: 96000, due_amount: 96000 })
+        ? quoteWith({
+            shipping: { ...quoteFixture.shipping, basis: 'zone' },
+            shipping_amount: 6000,
+            total_amount: 96000,
+            due_amount: 96000,
+          })
         : regionRequired,
     )
     renderCheckout()
 
     const region = await screen.findByLabelText(/المحافظة \/ المنطقة/)
-    await waitFor(() => expect(text(within(summary()).getByTestId('plt-shipping').textContent)).toContain(copy.chooseRegion))
+    await waitFor(() =>
+      expect(text(within(summary()).getByTestId('plt-shipping').textContent)).toContain(copy.chooseRegion),
+    )
     expect(within(summary()).queryByTestId('plt-total')).toBeNull()
     expect(within(summary()).queryByTestId('plt-due')).toBeNull()
     expect(confirm()).toBeDisabled()
@@ -188,7 +208,10 @@ describe('CheckoutView', () => {
 
   it('restores the draft and prices the current cart', async () => {
     seedCart()
-    sessionStorage.setItem(`souqly:checkout-draft:${location.host}`, JSON.stringify({ name: 'منى', 'address.city': 'الجيزة' }))
+    sessionStorage.setItem(
+      `souqly:checkout-draft:${location.host}`,
+      JSON.stringify({ name: 'منى', 'address.city': 'الجيزة' }),
+    )
     answerQuotes(() => quoteFixture)
     renderCheckout()
     await screen.findByTestId('plt-due')
@@ -204,7 +227,9 @@ describe('CheckoutView', () => {
     await screen.findByTestId('plt-due')
     fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'أحمد' } })
     await waitFor(() =>
-      expect(JSON.parse(sessionStorage.getItem(`souqly:checkout-draft:${location.host}`) ?? '{}')).toMatchObject({ name: 'أحمد' }),
+      expect(JSON.parse(sessionStorage.getItem(`souqly:checkout-draft:${location.host}`) ?? '{}')).toMatchObject({
+        name: 'أحمد',
+      }),
     )
   })
 
@@ -244,7 +269,13 @@ describe('placing the order', () => {
         const phone = (body.customer as { phone?: string } | undefined)?.phone
         if (phone === '01000000009' && !body.phone_verification_token) {
           return HttpResponse.json(
-            { success: false, message: 'verify', data: null, errors: { phone: ['01000000009'] }, code: 'phone_verification_required' },
+            {
+              success: false,
+              message: 'verify',
+              data: null,
+              errors: { phone: ['01000000009'] },
+              code: 'phone_verification_required',
+            },
             { status: 422 },
           )
         }
@@ -253,10 +284,10 @@ describe('placing the order', () => {
     )
   }
 
-  async function ready(phone = '01001234567') {
+  async function ready(phone = '01001234567', shop: Partial<CheckoutShop> = {}) {
     seedCart()
     answerQuotes(() => quoteFixture)
-    renderCheckout()
+    renderCheckout(shop)
     await screen.findByTestId('plt-due')
     fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
     fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: phone } })
@@ -322,6 +353,18 @@ describe('placing the order', () => {
     expect(sent[1]!.key).not.toBe(sent[0]!.key)
   })
 
+  it("the store's coupons off: a saved code goes with neither the price nor the order", async () => {
+    answerOrders()
+    localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
+    await ready('01001234567', { coupons: false })
+    expect(screen.queryByLabelText(copy.couponLabel)).toBeNull()
+    expect(quoteBodies.length).toBeGreaterThan(0)
+    expect(quoteBodies.every((b) => !('coupon_code' in b))).toBe(true)
+    fireEvent.click(confirm())
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]!.body).not.toHaveProperty('coupon_code')
+  })
+
   it('success clears the cart, coupon, draft and attempt, remembers the order and opens it', async () => {
     answerOrders()
     localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
@@ -375,7 +418,10 @@ describe('placing the order', () => {
 
   it('402: the store is not taking orders, said without plans, and the cart stays', async () => {
     answerOrders(() =>
-      HttpResponse.json({ success: false, message: 'Upgrade your plan', data: null, errors: null, code: 'order_limit_reached' }, { status: 402 }),
+      HttpResponse.json(
+        { success: false, message: 'Upgrade your plan', data: null, errors: null, code: 'order_limit_reached' },
+        { status: 402 },
+      ),
     )
     await ready()
     fireEvent.click(confirm())
@@ -433,7 +479,12 @@ describe('placing the order', () => {
     server.use(
       http.post(`${API}/storefront/otp/verify`, async () => {
         await verifyHeld
-        return envelope({ verification_token: 't', expires_at: '2099-01-01T00:00:00Z', phone: '+201000000009', has_account: false })
+        return envelope({
+          verification_token: 't',
+          expires_at: '2099-01-01T00:00:00Z',
+          phone: '+201000000009',
+          has_account: false,
+        })
       }),
     )
     let releaseOrder!: () => void
@@ -441,7 +492,13 @@ describe('placing the order', () => {
     answerOrders(
       () =>
         HttpResponse.json(
-          { success: false, message: 'v', data: null, errors: { phone: ['01000000009'] }, code: 'phone_verification_required' },
+          {
+            success: false,
+            message: 'v',
+            data: null,
+            errors: { phone: ['01000000009'] },
+            code: 'phone_verification_required',
+          },
           { status: 422 },
         ),
       async () => {
@@ -476,7 +533,15 @@ describe('placing the order', () => {
           token: MOCK_SESSION_TOKEN,
           token_type: 'Bearer',
           expires_at: '2099-01-01T00:00:00Z',
-          customer: { name: 'منى سامي', phone: '+201001234567', phone_display: '+20 100 123 4567', email: null, marketing_consent: false, credit_balance: 0, points_balance: 0 },
+          customer: {
+            name: 'منى سامي',
+            phone: '+201001234567',
+            phone_display: '+20 100 123 4567',
+            email: null,
+            marketing_consent: false,
+            credit_balance: 0,
+            points_balance: 0,
+          },
         }),
       )
     const open = async () => {
@@ -513,7 +578,10 @@ describe('placing the order', () => {
     })
 
     it('an address typed in the draft stays; a saved one fills the fields and «new address» empties them', async () => {
-      sessionStorage.setItem(`souqly:checkout-draft:${location.host}`, JSON.stringify({ 'address.city': 'طنطا', 'address.street': 'شارع البحر' }))
+      sessionStorage.setItem(
+        `souqly:checkout-draft:${location.host}`,
+        JSON.stringify({ 'address.city': 'طنطا', 'address.street': 'شارع البحر' }),
+      )
       await open()
       await screen.findByLabelText(copy.savedAddresses)
       expect(screen.getByLabelText(/المدينة/)).toHaveValue('طنطا')
@@ -535,14 +603,20 @@ describe('placing the order', () => {
 
     it('401: the session is cleared, the fields come back, and the sign-in link returns to checkout', async () => {
       answerOrders(() =>
-        HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' }, { status: 401 }),
+        HttpResponse.json(
+          { success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' },
+          { status: 401 },
+        ),
       )
       await open()
       await waitFor(() => expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة'))
       fireEvent.click(confirm())
       const alert = await screen.findByRole('alert')
       expect(alert).toHaveTextContent(copy.sessionEnded)
-      expect(within(alert).getByRole('link', { name: copy.signIn })).toHaveAttribute('href', '/account/login?next=checkout')
+      expect(within(alert).getByRole('link', { name: copy.signIn })).toHaveAttribute(
+        'href',
+        '/account/login?next=checkout',
+      )
       expect(screen.getByLabelText(/الاسم بالكامل/)).toBeInTheDocument()
       expect(screen.getByLabelText(/المدينة/)).toHaveValue('القاهرة')
       expect(localStorage.getItem(SESSION)).toBeNull()
@@ -566,15 +640,23 @@ describe('a friend code and store credit', () => {
   function answer(script: (seen: Seen) => Response | undefined = () => undefined) {
     server.use(
       http.post(QUOTE, async ({ request }) => {
-        const seen = { auth: request.headers.get('authorization'), body: (await request.json()) as Record<string, unknown> }
+        const seen = {
+          auth: request.headers.get('authorization'),
+          body: (await request.json()) as Record<string, unknown>,
+        }
         quotes.push(seen)
         const scripted = script(seen)
         if (scripted) return scripted
-        const a = mockQuote(seen.body as Parameters<typeof mockQuote>[0], { signedIn: seen.auth === 'Bearer demo-session' })
+        const a = mockQuote(seen.body as Parameters<typeof mockQuote>[0], {
+          signedIn: seen.auth === 'Bearer demo-session',
+        })
         return HttpResponse.json(a.body as Record<string, unknown>, { status: a.status })
       }),
       http.post(ORDERS, async ({ request }) => {
-        orders.push({ auth: request.headers.get('authorization'), body: (await request.json()) as Record<string, unknown> })
+        orders.push({
+          auth: request.headers.get('authorization'),
+          body: (await request.json()) as Record<string, unknown>,
+        })
         return envelope(orderFixture, 201)
       }),
     )
@@ -592,7 +674,15 @@ describe('a friend code and store credit', () => {
         token: 'demo-session',
         token_type: 'Bearer',
         expires_at: '2099-01-01T00:00:00Z',
-        customer: { name: 'منى سامي', phone: '+201001234567', phone_display: '+20 100 123 4567', email: null, marketing_consent: false, credit_balance: 0, points_balance: 0 },
+        customer: {
+          name: 'منى سامي',
+          phone: '+201001234567',
+          phone_display: '+20 100 123 4567',
+          email: null,
+          marketing_consent: false,
+          credit_balance: 0,
+          points_balance: 0,
+        },
       }),
     )
 
@@ -609,7 +699,9 @@ describe('a friend code and store credit', () => {
     renderCheckout({}, 'FRIEND50')
     await screen.findByTestId('plt-due')
     expect(quotes[0]!.body).toMatchObject({ referral_code: 'FRIEND50' })
-    expect(within(summary()).getByText(flat(copy.friendApplied.replace('{code}', 'FRIEND50')), { exact: false })).toBeInTheDocument()
+    expect(
+      within(summary()).getByText(flat(copy.friendApplied.replace('{code}', 'FRIEND50')), { exact: false }),
+    ).toBeInTheDocument()
     fillGuest()
     fireEvent.click(confirm())
     await waitFor(() => expect(navigated).toHaveLength(1))
@@ -627,7 +719,7 @@ describe('a friend code and store credit', () => {
     expect(refCookie()).toBeUndefined()
   })
 
-  it('a coupon takes the friend code\'s place; «remove» forgets the friend code too', async () => {
+  it("a coupon takes the friend code's place; «remove» forgets the friend code too", async () => {
     document.cookie = 'souqly_ref=FRIEND50; path=/'
     answer()
     renderCheckout({}, 'FRIEND50')
@@ -683,10 +775,17 @@ describe('a friend code and store credit', () => {
     server.use(...accountHandlers)
     signIn()
     answer((seen) =>
-      seen.auth ? HttpResponse.json({ success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' }, { status: 401 }) : undefined,
+      seen.auth
+        ? HttpResponse.json(
+            { success: false, message: 'x', data: null, errors: null, code: 'unauthenticated' },
+            { status: 401 },
+          )
+        : undefined,
     )
     renderCheckout()
-    expect(await within(await screen.findByRole('region', { name: copy.summary })).findByRole('alert')).toHaveTextContent(copy.sessionEnded)
+    expect(
+      await within(await screen.findByRole('region', { name: copy.summary })).findByRole('alert'),
+    ).toHaveTextContent(copy.sessionEnded)
     expect(screen.getByLabelText(/الاسم بالكامل/)).toBeInTheDocument()
     expect(quotes.at(-1)!.auth).toBeNull()
     expect(quotes.at(-1)!.body).not.toHaveProperty('use_credit')
@@ -706,7 +805,15 @@ describe('regions that fail to load', () => {
           : envelope({
               country: 'EG',
               mode: 'zones',
-              regions: [{ code: 'EG-C', name: { ar: 'القاهرة', en: 'Cairo' }, name_text: 'القاهرة', served: 'zone', fee_amount: 6000 }],
+              regions: [
+                {
+                  code: 'EG-C',
+                  name: { ar: 'القاهرة', en: 'Cairo' },
+                  name_text: 'القاهرة',
+                  served: 'zone',
+                  fee_amount: 6000,
+                },
+              ],
             })
       }),
     )

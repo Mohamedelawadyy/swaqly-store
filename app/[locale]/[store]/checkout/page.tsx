@@ -27,7 +27,9 @@ export default function CheckoutPage({ params }: { params: Params }) {
 
 /** newsletter.consent_text is sent by the backend but not typed in curated.ts. */
 function consentText(store: PublicStore, locale: Locale): string | null {
-  const newsletter = (store as unknown as { newsletter?: { state?: string; consent_text?: Record<string, string | null> } }).newsletter
+  const newsletter = (
+    store as unknown as { newsletter?: { state?: string; consent_text?: Record<string, string | null> } }
+  ).newsletter
   if (!newsletter || newsletter.state === 'off') return null
   return newsletter.consent_text?.[locale] || null
 }
@@ -46,6 +48,8 @@ function shopOf(store: PublicStore, locale: Locale): CheckoutShop {
     consentText: consentText(store, locale),
     checkoutForm: readCheckoutForm(store),
     checkoutFields: Array.isArray(store.checkout_fields) ? store.checkout_fields : [],
+    // A backend without capabilities: coupons stay on, as before.
+    coupons: store.capabilities?.coupons !== 'off',
   }
 }
 
