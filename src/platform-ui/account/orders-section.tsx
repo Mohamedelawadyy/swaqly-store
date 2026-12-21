@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PublicOrder } from '@/core/contract/curated'
 import { myOrders, reorder } from '@/core/modules/account/account.api'
@@ -87,7 +88,7 @@ export function OrdersSection({ ctx, token, locale, copy, onExpired }: SectionPr
       return setAgain((a) => ({ ...a, [order.number]: { kind: 'error', text } }))
     }
     let added = 0
-    for (const line of result.data.items) if (addToCart(window, location.host, line).ok) added += 1
+    for (const line of result.data.items) if (addToCart(window, storageScope(window), line).ok) added += 1
     const of = result.data.items.length + result.data.unavailable.length
     setAgain((a) => ({ ...a, [order.number]: { kind: 'done', added, of, missing: result.data.unavailable.map((u) => u.name) } }))
   }

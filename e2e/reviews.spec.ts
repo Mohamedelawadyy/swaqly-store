@@ -16,7 +16,7 @@ async function seedOrders(page: Page, tokens: string[]) {
       sessionStorage.setItem('seeded', '1')
     },
     [
-      `souqly:orders:${host()}`,
+      `souqly:orders:${host()}/demo`,
       JSON.stringify(tokens.map((t, i) => ({ number: 10482 + i, tracking_token: t, placed_at: '2026-12-10' }))),
     ],
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { Account, CustomerSession } from '@/core/contract/curated'
 import { getMe, logout } from '@/core/modules/account/account.api'
@@ -56,14 +57,14 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
   const token = session?.token ?? null
 
   useEffect(() => {
-    const host = location.host
+    const host = storageScope(window)
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- the browser's storage is only readable after hydration */
     setSession(readSession(window, host))
     return subscribeSession(window, host, () => setSession(readSession(window, host)))
   }, [])
 
   const expire = useCallback(() => {
-    clearSession(window, location.host)
+    clearSession(window, storageScope(window))
     setSession(null)
     setScreen('login')
     setNotice(copy.expired)
@@ -76,8 +77,8 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
     void getMe(ctx, token).then((result) => {
       if (!live) return
       if (result.ok) {
-        updateSessionCustomer(window, location.host, result.data)
-        setSession(readSession(window, location.host))
+        updateSessionCustomer(window, storageScope(window), result.data)
+        setSession(readSession(window, storageScope(window)))
       } else if (result.status === 401) expire()
     })
     return () => {
@@ -87,14 +88,14 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
 
   // The profile was saved: the greeting and the stored session follow.
   const customerChanged = useCallback((customer: Account) => {
-    updateSessionCustomer(window, location.host, customer)
-    setSession(readSession(window, location.host))
+    updateSessionCustomer(window, storageScope(window), customer)
+    setSession(readSession(window, storageScope(window)))
   }, [])
 
   const show = (next: Section | AuthScreen) => window.history.replaceState(window.history.state, '', sectionHref(locale, next))
 
   const signedIn = (fresh: CustomerSession) => {
-    saveSession(window, location.host, fresh)
+    saveSession(window, storageScope(window), fresh)
     if (next === 'checkout') {
       navigate(localizedHref(locale, '/checkout'))
       return
@@ -112,7 +113,7 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
 
   const signOut = () => {
     const old = token
-    clearSession(window, location.host)
+    clearSession(window, storageScope(window))
     setSession(null)
     setScreen('login')
     show('login')

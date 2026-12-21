@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { CustomerSession, PhoneProof } from '@/core/contract/curated'
 import { login, register, resetPassword } from '@/core/modules/account/account.api'
@@ -257,7 +258,7 @@ function ConfirmPhone({
       return
     }
     setError(null)
-    const saved = readPhoneProof(window, location.host, read)
+    const saved = readPhoneProof(window, storageScope(window), read)
     if (saved) return onConfirmed({ phone: read, token: saved }, null)
     inFlight.current = true
     setBusy(true)
@@ -292,7 +293,7 @@ function ConfirmPhone({
   }
 
   const keepProof = (proof: PhoneProof, typed: string) =>
-    savePhoneProof(window, location.host, { phone: proof.phone, typed, token: proof.verification_token, expires_at: proof.expires_at })
+    savePhoneProof(window, storageScope(window), { phone: proof.phone, typed, token: proof.verification_token, expires_at: proof.expires_at })
 
   const codeFailure = (result: CallFailure) => {
     if (result.code === 'otp_invalid') {

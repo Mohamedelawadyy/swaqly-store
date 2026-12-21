@@ -23,9 +23,9 @@ async function seed(page: Page, { signedIn, cart = true }: { signedIn: boolean; 
       sessionStorage.setItem('seeded', '1')
     },
     [
-      `souqly:cart:${host()}`,
+      `souqly:cart:${host()}/demo`,
       cart ? JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 1 }]) : '',
-      `souqly:session:${host()}`,
+      `souqly:session:${host()}/demo`,
       signedIn ? JSON.stringify(storedSession()) : '',
     ],
   )

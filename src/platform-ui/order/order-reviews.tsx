@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { OwnReview, ReviewableItem, StorefrontReviewsConfig } from '@/core/contract/curated'
 import { myOrder } from '@/core/modules/account/account.api'
@@ -74,14 +75,14 @@ export function OrderReviews({ ctx, locale, token, orderNumber, orderProductIds,
     let who: ReviewIdentity = { kind: 'guest', trackingToken: token }
     let result = await fetchRows(ctx, who, ids)
     if (!result.ok && result.code === 'review_sign_in_required') {
-      const session = readSession(window, location.host)
+      const session = readSession(window, storageScope(window))
       if (!session) {
         setLoad({ kind: 'sign_in' })
         return
       }
       const mine = await myOrder(ctx, session.token, orderNumber)
       if (!mine.ok && mine.status === 401) {
-        clearSession(window, location.host)
+        clearSession(window, storageScope(window))
         setLoad({ kind: 'sign_in' })
         return
       }
@@ -92,7 +93,7 @@ export function OrderReviews({ ctx, locale, token, orderNumber, orderProductIds,
       who = { kind: 'account', token: session.token }
       result = await fetchRows(ctx, who, ids)
       if (!result.ok && result.status === 401) {
-        clearSession(window, location.host)
+        clearSession(window, storageScope(window))
         setLoad({ kind: 'sign_in' })
         return
       }
@@ -171,7 +172,7 @@ export function OrderReviews({ ctx, locale, token, orderNumber, orderProductIds,
             locale={locale}
             copy={acc}
             onExpired={() => {
-              clearSession(window, location.host)
+              clearSession(window, storageScope(window))
               setEditing(null)
               setLoad({ kind: 'loading' })
               void start()

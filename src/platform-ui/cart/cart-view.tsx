@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine, QuoteLive } from '@/core/contract'
 import {
@@ -61,7 +62,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   const titleRef = useRef<HTMLHeadingElement>(null)
   const focusAfterRemove = useRef<string | null>(null)
 
-  const host = () => location.host
+  const host = () => storageScope(window)
   const money = useCallback((minor: number, currency: string) => formatMoney(minor, currency, locale), [locale])
 
   /** Saves through the cart store without the store's own change event pricing the cart a second time. */
@@ -138,16 +139,16 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   // First read, and changes from other tabs (or other islands on this page). With the store's coupons off, a code saved
   // earlier is left in the browser (it works again if they come back) but never shown or sent.
   useEffect(() => {
-    const savedCoupon = () => (coupons ? readCoupon(window, location.host) : null)
+    const savedCoupon = () => (coupons ? readCoupon(window, storageScope(window)) : null)
     const coupon = savedCoupon()
-    const current = readCart(window, location.host)
+    const current = readCart(window, storageScope(window))
     /* eslint-disable react-hooks/set-state-in-effect -- the browser's cart is only readable after hydration */
     setLines(current)
     setAppliedCoupon(coupon)
     setCouponInput(coupon ?? '')
     /* eslint-enable react-hooks/set-state-in-effect */
     void price(current, coupon)
-    const stop = subscribeCart(window, location.host, (next) => {
+    const stop = subscribeCart(window, storageScope(window), (next) => {
       if (ownWrite.current) return
       const nextCoupon = savedCoupon()
       setLines(next)

@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { readSession } from '@/core/modules/account/session.store'
 import { readOrders } from '@/core/modules/checkout/checkout.store'
@@ -35,7 +36,7 @@ export function WriteReviewLink({ browser, locale, productId, className, childre
   const findOrder = async (): Promise<string | Note> => {
     const { reviewable } = await import('@/core/modules/reviews/reviews.api')
     const ctx = { apiUrl: browser.apiUrl, store: browser.store, locale }
-    for (const order of readOrders(window, location.host)) {
+    for (const order of readOrders(window, storageScope(window))) {
       const who = { kind: 'guest', trackingToken: order.tracking_token } as const
       for (let page = 1; page < 20; page++) {
         const result = await reviewable(ctx, who, 'pending', page, PER_PAGE)
@@ -54,11 +55,11 @@ export function WriteReviewLink({ browser, locale, productId, className, childre
     e.preventDefault()
     if (looking.current) return
     setNote(null)
-    if (readSession(window, location.host)) {
+    if (readSession(window, storageScope(window))) {
       go(localizedHref(locale, `/account/reviews/write/${encodeURIComponent(productId)}`))
       return
     }
-    if (readOrders(window, location.host).length === 0) {
+    if (readOrders(window, storageScope(window)).length === 0) {
       setNote('identity')
       return
     }

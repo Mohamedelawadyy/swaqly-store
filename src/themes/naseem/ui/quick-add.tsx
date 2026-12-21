@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { addToCart } from '@/core/modules/cart'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cn } from './cn'
@@ -35,7 +36,7 @@ export function QuickAdd({
   if (!mounted) return null
 
   function add() {
-    const saved = addToCart(window, location.host, { product_id: productId, variant_id: null, quantity: 1 })
+    const saved = addToCart(window, storageScope(window), { product_id: productId, variant_id: null, quantity: 1 })
     setStatus(!saved.ok ? 'failed' : saved.added === 0 ? 'full' : 'added')
   }
 

@@ -14,7 +14,7 @@ async function seed(page: Page) {
         sessionStorage.setItem('seeded', '1')
       }
     },
-    [`souqly:cart:${new URL(test.info().project.use.baseURL!).host}`, JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 1 }])],
+    [`souqly:cart:${new URL(test.info().project.use.baseURL!).host}/demo`, JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 1 }])],
   )
 }
 
@@ -130,7 +130,7 @@ test.describe('checkout', () => {
     await fill(page)
     await placeOrder(page).click()
     await expect(alert(page)).toHaveText('المتجر مش بياخد طلبات دلوقتي، جرّب تاني بعدين')
-    const cart = await page.evaluate(() => JSON.parse(localStorage.getItem(`souqly:cart:${location.host}`) ?? '[]'))
+    const cart = await page.evaluate(() => JSON.parse(localStorage.getItem(`souqly:cart:${location.host}/demo`) ?? '[]'))
     expect(cart).toHaveLength(1)
   })
 

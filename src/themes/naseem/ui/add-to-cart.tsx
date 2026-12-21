@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { addToCart } from '@/core/modules/cart'
 import { useEffect, useRef, useState } from 'react'
 import { findVariant } from '../rules/purchase'
@@ -59,7 +60,7 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
       return
     }
     const quantity = Number(data.get('quantity')) || 1
-    const saved = addToCart(window, location.host, { product_id: productId, variant_id: variant?.id ?? null, quantity })
+    const saved = addToCart(window, storageScope(window), { product_id: productId, variant_id: variant?.id ?? null, quantity })
     if (!saved.ok) setStatus({ tone: 'error', text: labels.cantSave })
     // Nothing added: the line was already at the most a line can hold.
     else if (saved.added === 0) setStatus({ tone: 'error', text: labels.full })

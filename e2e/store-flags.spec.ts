@@ -17,7 +17,7 @@ test.describe("what the store's plan and capabilities allow", () => {
     const host = new URL(test.info().project.use.baseURL!).host
     await page.addInitScript(
       ([key, value]) => localStorage.setItem(key!, value!),
-      [`souqly:cart:${host}`, JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 1 }])],
+      [`souqly:cart:${host}/demo`, JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 1 }])],
     )
     await page.goto('/checkout')
     await expect(page.getByLabel('كود الخصم')).toBeVisible()

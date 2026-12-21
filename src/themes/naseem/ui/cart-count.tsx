@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { cartCount, readCart, subscribeCart } from '@/core/modules/cart'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
@@ -10,8 +11,8 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 export function CartCount({ label, labelWithCount }: { label: string; labelWithCount: string }) {
   // 0 on the server and while hydrating; the browser's cart right after.
   const count = useSyncExternalStore(
-    (onChange) => subscribeCart(window, location.host, onChange),
-    () => cartCount(readCart(window, location.host)),
+    (onChange) => subscribeCart(window, storageScope(window), onChange),
+    () => cartCount(readCart(window, storageScope(window))),
     () => 0,
   )
   const ref = useRef<HTMLSpanElement>(null)

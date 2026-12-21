@@ -104,7 +104,7 @@ test.describe('product page', () => {
 
   test('no layout shift from the cart badge', async ({ page }) => {
     await page.goto('/')
-    await page.evaluate(() => localStorage.setItem(`souqly:cart:${location.host}`, JSON.stringify([{ product_id: 'p', quantity: 2 }])))
+    await page.evaluate(() => localStorage.setItem(`souqly:cart:${location.host}/demo`, JSON.stringify([{ product_id: 'p', quantity: 2 }])))
     await page.goto(SHIRT)
     await expect(cartBadge(page)).toHaveText('2')
     const shift = await page.evaluate(

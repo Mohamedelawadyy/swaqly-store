@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { OwnReview, PublicReview, ReportReason, ReviewListMeta } from '@/core/contract/curated'
 import { clearSession, readSession } from '@/core/modules/account/session.store'
@@ -95,7 +96,7 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
   // Who is asking: the saved session, read once in the browser.
   useEffect(() => {
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- the browser's storage is only readable after hydration */
-    setToken(readSession(window, location.host)?.token ?? null)
+    setToken(readSession(window, storageScope(window))?.token ?? null)
   }, [])
 
   const say = (id: string, text: string) => setNotes((before) => [...before.filter((n) => n.id !== id), { id, text }])
@@ -112,7 +113,7 @@ export function ReviewsList({ browser, locale, slug, productId, storeName, verif
       else setMore(true)
       const result = await productReviews(ctx, slug, queryOf(filter, sort, page), who)
       if (!result.ok && result.status === 401 && who) {
-        clearSession(window, location.host)
+        clearSession(window, storageScope(window))
         setToken(null)
         return
       }

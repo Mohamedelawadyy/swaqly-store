@@ -17,9 +17,9 @@ async function seed(page: Page, { signedIn }: { signedIn: boolean }) {
       sessionStorage.setItem('seeded', '1')
     },
     [
-      `souqly:cart:${host()}`,
+      `souqly:cart:${host()}/demo`,
       JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 1 }]),
-      `souqly:session:${host()}`,
+      `souqly:session:${host()}/demo`,
       signedIn ? JSON.stringify(storedSession()) : '',
     ],
   )
@@ -64,7 +64,7 @@ test.describe('account', () => {
 
     await nav.getByRole('button', { name: 'تسجيل الخروج' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'أهلًا بعودتك' })).toBeVisible()
-    expect(await page.evaluate((key) => localStorage.getItem(key), `souqly:session:${host()}`)).toBeNull()
+    expect(await page.evaluate((key) => localStorage.getItem(key), `souqly:session:${host()}/demo`)).toBeNull()
   })
 
   test('checkout signed in: no name or phone, the saved address, and the order goes with the session', async ({ page }) => {

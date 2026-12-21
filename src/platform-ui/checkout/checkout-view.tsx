@@ -1,5 +1,6 @@
 'use client'
 
+import { storageScope } from '@/core/shared/storage'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine } from '@/core/contract'
 import type {
@@ -118,7 +119,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
   /** A code saved earlier: left in the browser while the store's coupons are off, but never shown or sent. */
-  const savedCoupon = useCallback(() => (shop.coupons ? readCoupon(window, location.host) : null), [shop.coupons])
+  const savedCoupon = useCallback(() => (shop.coupons ? readCoupon(window, storageScope(window)) : null), [shop.coupons])
   const [announce, setAnnounce] = useState('')
   const [placing, setPlacing] = useState(false)
   const [alert, setAlert] = useState<Alert | null>(null)
@@ -153,7 +154,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     () => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }),
     [apiUrl, store, locale, deviceId],
   )
-  const host = () => location.host
+  const host = () => storageScope(window)
 
   const own = <T,>(write: () => T): T => {
     ownWrite.current = true
@@ -203,23 +204,23 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
               if (line)
                 setLineQuantity(
                   window,
-                  location.host,
+                  storageScope(window),
                   { product_id: line.product_id, variant_id: line.variant_id ?? null },
                   quantity,
                 )
             }
           })
-          setLines(readCart(window, location.host))
+          setLines(readCart(window, storageScope(window)))
         }
         setAnnounce(opts.couponJustTried && !result.couponIssue ? copy.couponApplied : copy.totalUpdated)
       }
       if ((result.status === 'priced' || result.status === 'all_unavailable') && coupon) {
         if (result.couponIssue) {
-          own(() => clearCoupon(window, location.host))
+          own(() => clearCoupon(window, storageScope(window)))
           setAppliedCoupon(null)
           setCouponError(result.couponIssue.message)
         } else if (result.status === 'priced') {
-          own(() => saveCoupon(window, location.host, coupon))
+          own(() => saveCoupon(window, storageScope(window), coupon))
           setAppliedCoupon(coupon)
           setCouponError(null)
           if (friendRef.current) {
@@ -241,15 +242,15 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   // First read: the draft, the cart, the regions; then changes to the cart from other tabs.
   useEffect(() => {
     if (closed) return
-    const draft = (readDraft(window, location.host) ?? {}) as FormValues
+    const draft = (readDraft(window, storageScope(window)) ?? {}) as FormValues
     const coupon = savedCoupon()
-    const current = readCart(window, location.host)
+    const current = readCart(window, storageScope(window))
     /* eslint-disable react-hooks/set-state-in-effect -- the browser's storage is only readable after hydration */
     setValues(draft)
     setLines(current)
     setAppliedCoupon(coupon)
     setCouponInput(coupon ?? '')
-    const signedIn = readSession(window, location.host)
+    const signedIn = readSession(window, storageScope(window))
     tokenRef.current = signedIn?.token ?? null
     setSession(signedIn)
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -257,8 +258,8 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       const typed = draft[`address.${part}`]
       return typeof typed === 'string' && typed.trim() !== ''
     })
-    const stopSession = subscribeSession(window, location.host, () => {
-      const now = readSession(window, location.host)
+    const stopSession = subscribeSession(window, storageScope(window), () => {
+      const now = readSession(window, storageScope(window))
       tokenRef.current = now?.token ?? null
       setSession(now)
     })
@@ -281,7 +282,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       void price(current, coupon)
     }
 
-    const stop = subscribeCart(window, location.host, (next) => {
+    const stop = subscribeCart(window, storageScope(window), (next) => {
       if (ownWrite.current) return
       const nextCoupon = savedCoupon()
       setLines(next)
@@ -304,7 +305,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
         const next: FormValues = { ...before }
         for (const part of PARTS) next[`address.${part}`] = address?.[part] ?? ''
         if (known?.mode === 'zones') next.region = code ?? ''
-        saveDraft(window, location.host, next as Record<string, string | boolean>)
+        saveDraft(window, storageScope(window), next as Record<string, string | boolean>)
         return next
       })
       setErrors((before) => {
@@ -315,7 +316,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       })
       if (known?.mode === 'zones') {
         region.current = code
-        const current = readCart(window, location.host)
+        const current = readCart(window, storageScope(window))
         if (current.length) void price(current, savedCoupon())
       }
     },
@@ -342,7 +343,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
   /** Not signed in any more: the name and phone are asked again, and there is no credit to use. */
   function endSession() {
-    clearSession(window, location.host)
+    clearSession(window, storageScope(window))
     tokenRef.current = null
     creditRef.current = false
     setUseCredit(false)
@@ -360,7 +361,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   /** «Not you?», or a 401 on the order: signed out, then priced again as a guest. */
   const dropSession = () => {
     endSession()
-    const current = readCart(window, location.host)
+    const current = readCart(window, storageScope(window))
     if (current.length) void price(current, savedCoupon())
   }
 
@@ -449,7 +450,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
   const placed = (order: { number: number; tracking_token: string; placed_at: string }) => {
     if (draftTimer.current) clearTimeout(draftTimer.current)
-    const host = location.host
+    const host = storageScope(window)
     own(() => {
       removeLines(
         window,
@@ -475,7 +476,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     inFlight.current = true
     setPlacing(true)
     setAlert(null)
-    const host = location.host
+    const host = storageScope(window)
     const phone = body.customer?.phone ?? ''
     const remembered = proofInMemory.current
     const proof =
@@ -575,7 +576,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     const body = toOrderBody({
       fields,
       values,
-      items: readCart(window, location.host),
+      items: readCart(window, storageScope(window)),
       coupon: appliedCoupon,
       signedIn: !!session,
     })
@@ -586,7 +587,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
   const verified = (proof: PhoneProof) => {
     const typed = typeof values.phone === 'string' ? normalizePhone(values.phone) : ''
-    savePhoneProof(window, location.host, {
+    savePhoneProof(window, storageScope(window), {
       phone: proof.phone,
       typed,
       token: proof.verification_token,

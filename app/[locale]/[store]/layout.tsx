@@ -1,4 +1,4 @@
-import { cssVarsToStyleTag, styleKey } from '@/core'
+import { cssVarsToStyleTag, STORE_META, styleKey } from '@/core'
 import { localeParam } from '@/lib/locale-param'
 import type { ReactNode } from 'react'
 import { loadStoreBundle } from '@/lib/data'
@@ -45,6 +45,8 @@ async function ThemedShell({ children, params }: { children: ReactNode; params: 
   const tokens = cssVarsToStyleTag({ ...mod.tokens(bundle.theme), ...mod.platformTokens(bundle.theme) })
   return (
     <>
+      {/* The browser keys carts and sign-ins by it where one address shows many stores (storageScope). */}
+      <meta name={STORE_META} content={slug} />
       <link rel="stylesheet" href={mod.stylesheet.href} precedence="theme" />
       {mod.fontPreloads(bundle.theme).map((font) => (
         <link key={font.href} rel="preload" as="font" type={font.type} href={font.href} crossOrigin="" />
