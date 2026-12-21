@@ -7,6 +7,8 @@ import {
   REF_COOKIE,
   REF_DAYS,
   resolveIncoming,
+  STORE_COOKIE,
+  STORE_DAYS,
   type Resolved,
 } from '@/lib/request'
 
@@ -69,6 +71,14 @@ function withCookies(response: NextResponse, resolved: Resolved): NextResponse {
     } else if (name === REF_COOKIE) {
       // Not httpOnly: checkout clears it in the browser once used or refused.
       response.cookies.set(name, value, { sameSite: 'lax', secure: true, path: '/', maxAge: 60 * 60 * 24 * REF_DAYS })
+    } else if (name === STORE_COOKIE) {
+      response.cookies.set(name, value, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: true,
+        path: '/',
+        maxAge: 60 * 60 * 24 * STORE_DAYS,
+      })
     } else if (name === PREVIEW_COOKIE) {
       // The storefront cannot read the token's expiry: a day at most; the backend says when it is dead.
       response.cookies.set(name, value, {

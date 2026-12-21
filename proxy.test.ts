@@ -53,3 +53,20 @@ describe('proxy: preview', () => {
     expect(res.headers.get('x-robots-tag')).toBeNull()
   })
 })
+
+describe('proxy: store from the link', () => {
+  it('?store= on a Vercel address answers 303 without it, keeping the store for 30 days', () => {
+    const res = visit('https://x.vercel.app/?store=nile', { host: 'x.vercel.app' })
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toMatch(/x\.vercel\.app\/$/)
+    const cookie = res.headers.get('set-cookie') ?? ''
+    expect(cookie).toMatch(/sq_store=nile/)
+    expect(cookie).toMatch(/HttpOnly/i)
+    expect(cookie).toMatch(/Max-Age=2592000/)
+  })
+
+  it('with the cookie, the page is drawn for that store', () => {
+    const res = visit('https://x.vercel.app/', { host: 'x.vercel.app', cookie: 'sq_did=d; sq_store=nile' })
+    expect(res.headers.get('x-middleware-rewrite')).toContain('/ar/nile')
+  })
+})

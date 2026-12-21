@@ -1,4 +1,4 @@
-import { splitLocalePath, type Locale } from '@/core'
+import { linkableHost, splitLocalePath, type Locale } from '@/core'
 
 export const DEVICE_COOKIE = 'sq_did'
 /** A friend's invite code from ?ref= (spec 2026-12-17 §7), kept until checkout. Readable by the page: it is no secret. */
@@ -10,10 +10,14 @@ export const PREVIEW_COOKIE = 'sq_preview'
 export const PREVIEW_HEADER = 'x-souqly-preview'
 /** What a preview token looks like ("pv1.{payload}.{random}.{signature}"); anything else is ignored. */
 export const PREVIEW_TOKEN = /^pv1\.[A-Za-z0-9._-]{1,1020}$/
+/** The store a Vercel or local address shows, kept here after ?store= named it (until stores have their own domain). */
+export const STORE_COOKIE = 'sq_store'
+export const STORE_DAYS = 30
+/** A store slug as the backend makes them; anything else in ?store= or the cookie is ignored. */
+export const STORE_SLUG = /^[a-z0-9-]{3,63}$/
 /** What a friend's code looks like; anything else in ?ref= or the cookie is ignored. */
 export const REF = /^[A-Za-z0-9]{4,32}$/
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
-/** Vercel's own addresses (production and previews) name no store: they show DEV_STORE, like localhost. */
+/** Vercel's own addresses (production and previews): a copy of the store, kept out of search engines. */
 const VERCEL_HOST = /\.vercel\.app$/
 const HOST = /^[a-z0-9.-]+$/i
 /** GET /storefront/render refuses a longer path with 422 validation_failed, which would draw a blank page. */
@@ -35,7 +39,7 @@ export interface Resolved {
   /** The internal route: /{locale}/{store}{path}. */
   rewriteTo: string
   setCookies: Array<[string, string]>
-  /** The address without ?preview_token=, when it had one: answer with a redirect there. */
+  /** The address without ?preview_token= and ?store=, when it had one: answer with a redirect there. */
   redirectTo: string | null
   /** The preview token this visit carries (a usable one from the link, else the cookie's), or null. */
   preview: string | null
@@ -60,7 +64,18 @@ function newDeviceId(): string {
 /** Host → store, path → language, and a device id for the backend's per-device limits. */
 export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string }): Resolved {
   const hostname = incoming.host.replace(/:\d+$/, '').toLowerCase()
-  const store = (LOCAL_HOSTS.has(hostname) || VERCEL_HOST.test(hostname)) && env.DEV_STORE ? env.DEV_STORE : hostname
+  const query = new URLSearchParams(incoming.search ?? '')
+  // Vercel's and local addresses name no store: ?store= (then its cookie) does, else DEV_STORE. A real domain is its store.
+  const linkable = linkableHost(hostname)
+  const previous = linkable ? (slug(incoming.cookies.get(STORE_COOKIE)) ?? env.DEV_STORE ?? null) : null
+  let linked: string | null = null
+  let redirect = false
+  if (linkable && query.has('store')) {
+    linked = slug(query.get('store'))
+    query.delete('store')
+    redirect = true
+  }
+  const store = linkable ? (linked ?? previous ?? hostname) : hostname
   if (!HOST.test(store)) throw new Error(`unusable host: ${incoming.host}`)
 
   try {
@@ -74,23 +89,24 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
   const setCookies: Array<[string, string]> = incoming.cookies.has(DEVICE_COOKIE)
     ? []
     : [[DEVICE_COOKIE, newDeviceId()]]
-  const query = new URLSearchParams(incoming.search ?? '')
+  if (linked) setCookies.push([STORE_COOKIE, linked])
   const ref = query.get('ref')
   if (ref && REF.test(ref)) setCookies.push([REF_COOKIE, ref.toUpperCase()])
 
   const saved = incoming.cookies.get(PREVIEW_COOKIE)
   let preview = usable(saved)
-  let redirectTo: string | null = null
+  let fresh: string | null = null
   if (query.has('preview_token')) {
-    const fresh = usable(query.get('preview_token'))
-    if (fresh) {
-      setCookies.push([PREVIEW_COOKIE, fresh])
-      preview = fresh
-    } else preview = null
+    fresh = usable(query.get('preview_token'))
+    if (fresh) setCookies.push([PREVIEW_COOKIE, fresh])
+    preview = fresh
     query.delete('preview_token')
-    const rest = query.toString()
-    redirectTo = incoming.pathname + (rest ? `?${rest}` : '')
+    redirect = true
   }
+  // Another store's token would only show «the preview link has expired» here: switching store ends that preview.
+  if (linked && linked !== previous && !fresh) preview = null
+  const rest = query.toString()
+  const redirectTo = redirect ? incoming.pathname + (rest ? `?${rest}` : '') : null
   // A broken link ends the preview, as this visit shows: otherwise the next page would bring the old draft back.
   const clearCookies = saved !== undefined && preview === null ? [PREVIEW_COOKIE] : []
   return {
@@ -104,6 +120,11 @@ export function resolveIncoming(incoming: Incoming, env: { DEV_STORE?: string })
     clearCookies,
     indexable: indexableHost(incoming.host),
   }
+}
+
+const slug = (value: string | null | undefined): string | null => {
+  const lower = value?.toLowerCase()
+  return lower && STORE_SLUG.test(lower) ? lower : null
 }
 
 const usable = (token: string | null | undefined): string | null => (token && PREVIEW_TOKEN.test(token) ? token : null)

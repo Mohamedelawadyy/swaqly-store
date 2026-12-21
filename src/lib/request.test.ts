@@ -6,6 +6,7 @@ import {
   PREVIEW_COOKIE,
   REF_COOKIE,
   resolveIncoming,
+  STORE_COOKIE,
 } from './request'
 
 const env = { DEV_STORE: 'demo' }
@@ -153,6 +154,53 @@ describe('resolveIncoming: preview', () => {
   it('no preview: nothing changes', () => {
     expect(at('/', '')).toMatchObject({ redirectTo: null, preview: null })
     expect(at('/', '', { ...known, [PREVIEW_COOKIE]: 'not a token' }).preview).toBeNull()
+  })
+})
+
+describe('resolveIncoming: store from the link', () => {
+  const vercel = 'swaqly-store.vercel.app'
+  it('?store= on a Vercel address: 303 without it, a cookie, and that store', () => {
+    const r = resolveIncoming({ ...incoming(vercel, '/en/products/x'), search: '?store=Nile&page=2' }, env)
+    expect(r.redirectTo).toBe('/en/products/x?page=2')
+    expect(r.setCookies).toContainEqual([STORE_COOKIE, 'nile'])
+    expect(r.store).toBe('nile')
+  })
+
+  it('the cookie picks the store on later visits, on Vercel and localhost', () => {
+    expect(resolveIncoming(incoming(vercel, '/', { sq_store: 'nile' }), env).store).toBe('nile')
+    expect(resolveIncoming(incoming('localhost:3000', '/', { sq_store: 'nile' }), env).store).toBe('nile')
+  })
+
+  it('a bad value is dropped from the address, sets nothing, and DEV_STORE shows', () => {
+    const r = resolveIncoming({ ...incoming(vercel, '/'), search: '?store=a_b' }, env)
+    expect(r.redirectTo).toBe('/')
+    expect(r.setCookies.some(([n]) => n === STORE_COOKIE)).toBe(false)
+    expect(r.store).toBe('demo')
+    expect(resolveIncoming(incoming(vercel, '/', { sq_store: '../x' }), env).store).toBe('demo')
+  })
+
+  it("a store's own domain ignores ?store= and the cookie, and does not redirect", () => {
+    const r = resolveIncoming({ ...incoming('shop.example.com', '/', { sq_store: 'nile' }), search: '?store=other' }, env)
+    expect(r.store).toBe('shop.example.com')
+    expect(r.redirectTo).toBeNull()
+  })
+
+  it('with a preview link: one redirect, both cookies, both parameters gone', () => {
+    const r = resolveIncoming({ ...incoming(vercel, '/'), search: '?store=nile&preview_token=pv1.a.b.c&x=1' }, env)
+    expect(r.redirectTo).toBe('/?x=1')
+    expect(r.setCookies).toContainEqual([STORE_COOKIE, 'nile'])
+    expect(r.setCookies).toContainEqual([PREVIEW_COOKIE, 'pv1.a.b.c'])
+    expect(r.preview).toBe('pv1.a.b.c')
+  })
+
+  it("switching store ends the other store's preview; the same store keeps it", () => {
+    const cookies = { sq_store: 'nile', sq_preview: 'pv1.old' }
+    const other = resolveIncoming({ ...incoming(vercel, '/', cookies), search: '?store=cairo' }, env)
+    expect(other.preview).toBeNull()
+    expect(other.clearCookies).toContain(PREVIEW_COOKIE)
+    const same = resolveIncoming({ ...incoming(vercel, '/', cookies), search: '?store=nile' }, env)
+    expect(same.preview).toBe('pv1.old')
+    expect(same.clearCookies).toEqual([])
   })
 })
 
