@@ -16,9 +16,12 @@ const noSubscribe = () => () => {}
 export function QuickAdd({
   productId,
   labels,
+  placement = 'card',
 }: {
   productId: string
   labels: { add: string; added: string; cantSave: string; full: string }
+  /** card: over a product card's image (its covering link under it); inline: a plain button in a row (the menu). */
+  placement?: 'card' | 'inline'
 }) {
   const mounted = useSyncExternalStore(
     noSubscribe,
@@ -49,7 +52,8 @@ export function QuickAdd({
         data-added={status === 'added' ? '' : undefined}
         className={cn(
           // Above the card's covering link (its ::after), so the press adds instead of opening the page.
-          'nsm:absolute nsm:bottom-3 nsm:end-3 nsm:z-10 nsm:grid nsm:size-10 nsm:place-items-center nsm:rounded-[12px] nsm:shadow-soft nsm:transition nsm:duration-200 nsm:hover:brightness-95 nsm:motion-safe:active:scale-95',
+          placement === 'card' && 'nsm:absolute nsm:bottom-3 nsm:end-3 nsm:z-10',
+          'nsm:grid nsm:size-10 nsm:place-items-center nsm:rounded-[12px] nsm:shadow-soft nsm:transition nsm:duration-200 nsm:hover:brightness-95 nsm:motion-safe:active:scale-95',
           status === 'added' ? 'nsm:bg-primary nsm:text-on-primary' : 'nsm:bg-surface nsm:text-ink',
         )}
       >

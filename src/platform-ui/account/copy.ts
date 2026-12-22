@@ -644,4 +644,9 @@ const en: AccountCopy = {
   updatePassword: 'Update password',
 }
 
-export const accountCopy = (locale: Locale): AccountCopy => (locale === 'ar' ? ar : en)
+/** A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }. */
+export const accountCopy = (locale: Locale, opts: { delivery?: boolean } = {}): AccountCopy => {
+  const base = locale === 'ar' ? ar : en
+  if (!opts.delivery) return base
+  return { ...base, status: { ...base.status, shipped: locale === 'ar' ? 'خرج للتوصيل' : 'Out for delivery' } }
+}

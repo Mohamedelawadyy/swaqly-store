@@ -4,6 +4,7 @@ import type { Locale } from '@/core'
 export const copy = {
   ar: {
     menu: 'القائمة',
+    menuPage: 'المنيو',
     closeMenu: 'إغلاق القائمة',
     search: 'بحث',
     searchPlaceholder: 'ابحث عن منتج',
@@ -109,6 +110,7 @@ export const copy = {
   },
   en: {
     menu: 'Menu',
+    menuPage: 'Menu',
     closeMenu: 'Close menu',
     search: 'Search',
     searchPlaceholder: 'Search products',

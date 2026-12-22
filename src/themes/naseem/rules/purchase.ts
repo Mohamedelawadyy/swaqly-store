@@ -27,6 +27,17 @@ export function canQuickAdd(product: StorefrontProduct): boolean {
   )
 }
 
+/**
+ * What a menu row offers (spec 2026-12-22), first match wins: not buyable now, sold out, one press, or the item's
+ * page to choose its options or answer its questions.
+ */
+export function menuAction(product: StorefrontProduct): 'add' | 'choose' | 'sold_out' | 'unavailable' {
+  const live = product as StorefrontProduct & Partial<StorefrontProductLive>
+  if (live.purchasable === false || (live.purchase_block !== undefined && live.purchase_block !== 'none')) return 'unavailable'
+  if (!product.in_stock) return 'sold_out'
+  return canQuickAdd(product) ? 'add' : 'choose'
+}
+
 export interface OptionGroup {
   key: string
   values: { value: string; inStock: boolean }[]

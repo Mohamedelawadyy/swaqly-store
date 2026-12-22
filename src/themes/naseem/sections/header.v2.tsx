@@ -1,4 +1,4 @@
-import { localizedHref, type SectionProps, type StorefrontTheme } from '@/core'
+import { isRestaurant, localizedHref, type SectionProps, type StorefrontTheme } from '@/core'
 import { copy } from '../copy'
 import { MobileNav } from '../layout/mobile-nav'
 import { CartCount } from '../ui/cart-count'
@@ -13,7 +13,9 @@ const icon =
 
 export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Settings> & { brand?: StorefrontTheme['brand'] }) {
   const t = copy[locale]
-  const links = navLinks(nav, locale)
+  const categories = navLinks(nav, locale)
+  // A restaurant's menu comes first (spec 2026-12-22).
+  const links = isRestaurant(store) ? [{ href: localizedHref(locale, '/menu'), label: t.menuPage }, ...categories] : categories
   const logo = brand?.logo?.status === 'active' && brand.logo.url ? brand.logo.url : null
   const home = localizedHref(locale, '/')
 

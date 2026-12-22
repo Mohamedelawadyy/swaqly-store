@@ -208,3 +208,30 @@ export async function loadSitemapPaths(store: string): Promise<Loaded<string[]>>
   cacheLife('hours')
   return { ok: true, value: [...new Set(paths)] }
 }
+
+/**
+ * Every product of a restaurant's store, for its /menu page (spec 2026-12-22): all pages of the list, in its order.
+ * Any page failing fails the whole menu: half a menu would read as items the restaurant no longer serves.
+ */
+export async function loadMenu(store: string, locale: Locale): Promise<Loaded<StorefrontProduct[]>> {
+  'use cache'
+  cacheTag(`site:${store}`, 'grid:store', 'categories:top')
+  const c = ctx(store, locale)
+  const products: StorefrontProduct[] = []
+  try {
+    for (let page = 1, last = 1; page <= last; page++) {
+      const { items, meta } = await listProducts(c, [
+        ['per_page', String(SITEMAP_PAGE)],
+        ['page', String(page)],
+      ])
+      products.push(...items)
+      last = meta.last_page
+    }
+  } catch {
+    // Any refusal (an outage, a 429, a 422) shows the menu's own «try again», never an error page; kept seconds only.
+    cacheLife('seconds')
+    return { ok: false, problem: 'unavailable' }
+  }
+  cacheLife('hours')
+  return { ok: true, value: products }
+}

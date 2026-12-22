@@ -2,13 +2,26 @@ import { describe, expect, it } from 'vitest'
 import { demo } from '../test/fixtures'
 import type { StorefrontProduct } from '@/core'
 import fixture from '@/core/test/fixtures/render-index.demo.json'
-import { canQuickAdd, optionGroups, purchaseState } from './purchase'
+import { canQuickAdd, menuAction, optionGroups, purchaseState } from './purchase'
 
 const tee = Object.values(fixture.data.products).find((p) => p.slug === 'basic-t-shirt') as unknown as StorefrontProduct
 const shirt = Object.values(fixture.data.products).find(
   (p) => p.slug === 'white-cotton-shirt',
 ) as unknown as StorefrontProduct
 const live = (extra: Record<string, unknown>) => ({ ...tee, ...extra }) as unknown as StorefrontProduct
+
+describe('menuAction', () => {
+  it('nothing to choose and buyable: add', () => expect(menuAction(tee)).toBe('add'))
+  it('sizes or questions: choose on its page', () => {
+    expect(menuAction(shirt)).toBe('choose')
+    expect(menuAction(live({ input_fields: [{}] }))).toBe('choose')
+  })
+  it('sold out', () => expect(menuAction({ ...tee, in_stock: false })).toBe('sold_out'))
+  it('not buyable now comes first', () => {
+    expect(menuAction(live({ purchasable: false }))).toBe('unavailable')
+    expect(menuAction({ ...live({ purchase_block: 'paused' }), in_stock: false })).toBe('unavailable')
+  })
+})
 
 describe('canQuickAdd', () => {
   it('a product with no sizes that can be bought now', () => expect(canQuickAdd(tee)).toBe(true))

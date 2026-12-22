@@ -14,7 +14,7 @@ vi.hoisted(() => {
 })
 vi.mock('next/cache', () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }))
 
-const { loadListing, loadSitemapPaths } = await import('./data')
+const { loadListing, loadMenu, loadSitemapPaths } = await import('./data')
 
 const server = mockApi()
 const men = categories[0] as unknown as Category
@@ -187,5 +187,47 @@ describe('loadSitemapPaths', () => {
   it('an unknown store', async () => {
     server.use(...storeHandlers, ...catalogHandlers)
     expect(await loadSitemapPaths('ghost-shop.test')).toEqual({ ok: false, problem: 'store_not_found' })
+  })
+})
+
+describe('loadMenu', () => {
+  const paged = (failOn?: number) =>
+    http.get('*/storefront/products', ({ request }) => {
+      const sp = new URL(request.url).searchParams
+      if (failOn && sp.get('page') === String(failOn)) return HttpResponse.error()
+      sp.set('per_page', '5')
+      const answer = answerProducts(sp)
+      return HttpResponse.json(answer.body as never, { status: answer.status })
+    })
+
+  it('every product of the store, page after page, in the list order', async () => {
+    server.use(paged(), ...catalogHandlers, ...storeHandlers)
+    const loaded = await loadMenu('resto-demo', 'ar')
+    if (!loaded.ok) throw new Error('not loaded')
+    expect(loaded.value.length).toBeGreaterThan(5)
+    expect(new Set(loaded.value.map((p) => p.slug))).toEqual(new Set(catalogProducts.map((p) => p.slug)))
+  })
+
+  it('any refusal fails the menu quietly (a 429 or 422 on a later page), not the page', async () => {
+    server.use(
+      http.get('*/storefront/products', ({ request }) =>
+        new URL(request.url).searchParams.get('page') === '2'
+          ? failWith(429, { success: false, message: 'slow down', data: null, errors: null, code: 'too_many_requests' })
+          : (() => {
+              const sp = new URL(request.url).searchParams
+              sp.set('per_page', '5')
+              const answer = answerProducts(sp)
+              return HttpResponse.json(answer.body as never, { status: answer.status })
+            })(),
+      ),
+      ...catalogHandlers,
+      ...storeHandlers,
+    )
+    expect((await loadMenu('resto-demo', 'ar')).ok).toBe(false)
+  })
+
+  it('a failing page fails the whole menu', async () => {
+    server.use(paged(2), ...catalogHandlers, ...storeHandlers)
+    expect((await loadMenu('resto-demo', 'ar')).ok).toBe(false)
   })
 })

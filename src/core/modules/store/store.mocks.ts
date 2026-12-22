@@ -10,9 +10,11 @@ import { MOCK_DRAFT_PRIMARY, mockPreview } from '../../mocks/preview'
  * - ghost-shop.test → 404 store_not_found
  * - closed-shop.test → 503 store_unavailable
  * - down-shop.test → network error
- * And holiday-shop.test: the demo store on holiday, not taking orders.
+ * And holiday-shop.test: the demo store on holiday, not taking orders; resto-demo: the demo store as a restaurant.
  * Listed first in mocks/handlers.ts, so they answer before any other module.
  */
+const restaurant = { ...store, blueprint: 'restaurant' }
+
 const onHoliday = {
   ...store,
   holiday: {
@@ -57,7 +59,9 @@ export const storeHandlers: HttpHandler[] = [
     return undefined
   }),
   http.get(apiUrl('/store'), ({ request }) =>
-    ok(request.headers.get('X-Store') === 'holiday-shop.test' ? onHoliday : store),
+    ok(
+      { 'holiday-shop.test': onHoliday, 'resto-demo': restaurant }[request.headers.get('X-Store') ?? ''] ?? store,
+    ),
   ),
   http.get(apiUrl('/theme'), ({ request }) => {
     const preview = mockPreview(request)

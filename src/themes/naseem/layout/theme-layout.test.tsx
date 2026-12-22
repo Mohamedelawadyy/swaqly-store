@@ -87,4 +87,17 @@ describe('Naseem layout', () => {
     const old = layout({ store: { ...store, branding: older as typeof store.branding } })
     expect(old.container.querySelector('[data-powered-by]')).toBeNull()
   })
+
+  it('a restaurant: «المنيو» is the first header link, also in the phone menu; other stores have none', () => {
+    layout({ store: { ...demo.store(), blueprint: 'restaurant' } })
+    const header = screen.getByRole('banner')
+    const first = header.querySelector('nav[aria-label="الأقسام"] a')
+    expect(first).toHaveTextContent('المنيو')
+    expect(first).toHaveAttribute('href', '/menu')
+  })
+
+  it('not a restaurant: no menu link', () => {
+    layout()
+    expect(screen.queryByRole('link', { name: 'المنيو' })).toBeNull()
+  })
 })

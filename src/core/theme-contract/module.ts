@@ -10,6 +10,7 @@ import type {
   ThemeMediaEntry,
 } from '../contract'
 import type { CatalogListing } from '../modules/catalog/catalog.types'
+import type { MenuSection } from '../modules/catalog/menu'
 import type { Locale } from '../shared/i18n'
 import type { CssVars } from './css-vars'
 import type { PlatformTokens } from './platform-tokens'
@@ -42,6 +43,14 @@ export interface TemplateProps {
   browser?: { apiUrl: string; store: string; deviceId: string | null }
 }
 
+/** A restaurant's /menu page (spec 2026-12-22). */
+export interface MenuProps {
+  store: PublicStore
+  locale: Locale
+  /** The menu's groups, in order; null when the products could not be loaded. */
+  sections: MenuSection[] | null
+}
+
 export interface LayoutProps {
   theme: StorefrontTheme
   store: PublicStore
@@ -62,6 +71,8 @@ export interface ThemeModule {
   fontPreloads(theme: StorefrontTheme): { href: string; type: string }[]
   Layout: (props: LayoutProps) => ReactNode
   templates: Partial<Record<StorefrontRenderType, (props: TemplateProps) => ReactNode>>
+  /** A restaurant's /menu page; a theme without it has none (404). */
+  menu?: (props: MenuProps) => ReactNode
   /** Keyed "type@version", e.g. "hero@1". */
   sections: Record<string, SectionComponent>
 }

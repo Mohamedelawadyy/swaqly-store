@@ -118,4 +118,11 @@ const en: CartCopy = {
   summary: 'Order summary',
 }
 
-export const cartCopy = (locale: Locale): CartCopy => (locale === 'ar' ? ar : en)
+/** A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }. */
+export const cartCopy = (locale: Locale, opts: { delivery?: boolean } = {}): CartCopy => {
+  const base = locale === 'ar' ? ar : en
+  if (!opts.delivery) return base
+  return locale === 'ar'
+    ? { ...base, shipping: 'التوصيل', freeShippingLeft: 'فاضل {amount} على التوصيل المجاني' }
+    : { ...base, shipping: 'Delivery', freeShippingLeft: '{amount} left for free delivery' }
+}

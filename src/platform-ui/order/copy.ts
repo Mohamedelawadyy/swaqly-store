@@ -213,4 +213,15 @@ const en: OrderCopy = {
   loading: 'Loading your order…',
 }
 
-export const orderCopy = (locale: Locale): OrderCopy => (locale === 'ar' ? ar : en)
+/** A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }. */
+export const orderCopy = (locale: Locale, opts: { delivery?: boolean } = {}): OrderCopy => {
+  const base = locale === 'ar' ? ar : en
+  if (!opts.delivery) return base
+  const out = locale === 'ar' ? 'خرج للتوصيل' : 'Out for delivery'
+  return {
+    ...base,
+    shipping: locale === 'ar' ? 'التوصيل' : 'Delivery',
+    steps: { ...base.steps, shipped: out },
+    status: { ...base.status, shipped: out },
+  }
+}

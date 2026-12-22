@@ -314,4 +314,11 @@ const en: CheckoutCopy = {
   close: 'Close',
 }
 
-export const checkoutCopy = (locale: Locale): CheckoutCopy => (locale === 'ar' ? ar : en)
+/** A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }. */
+export const checkoutCopy = (locale: Locale, opts: { delivery?: boolean } = {}): CheckoutCopy => {
+  const base = locale === 'ar' ? ar : en
+  if (!opts.delivery) return base
+  return locale === 'ar'
+    ? { ...base, shipping: 'التوصيل', chooseRegion: 'اختار محافظتك عشان تشوف رسوم التوصيل' }
+    : { ...base, shipping: 'Delivery', chooseRegion: 'Choose your governorate to see the delivery fee' }
+}

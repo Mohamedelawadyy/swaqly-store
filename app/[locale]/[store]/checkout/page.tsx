@@ -1,3 +1,4 @@
+import { isRestaurant } from '@/core'
 import { cookies } from 'next/headers'
 import { env } from '@/env'
 import type { PublicStore } from '@/core/contract'
@@ -56,10 +57,10 @@ async function CheckoutContent({ params }: { params: Params }) {
   const { locale: raw, store: rawStore } = await params
   const locale = localeParam(raw)
   const store = decodeURIComponent(rawStore)
-  const copy = checkoutCopy(locale)
   const [bundle, jar] = await Promise.all([loadStoreBundle(store, locale), cookies()])
   // An unknown or closed store: the layout shows the platform's page instead.
   if (!bundle.ok) return null
+  const copy = checkoutCopy(locale, { delivery: isRestaurant(bundle.value.store) })
   // The friend's code a ?ref= link left (spec 2026-12-17 §7); only while the store runs invites.
   const ref = jar.get(REF_COOKIE)?.value ?? ''
   const referral = bundle.value.store.loyalty?.referrals && REF.test(ref) ? ref : null

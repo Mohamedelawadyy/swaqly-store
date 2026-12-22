@@ -1,3 +1,4 @@
+import { isRestaurant } from '@/core'
 import { cookies } from 'next/headers'
 import { env } from '@/env'
 import { loadStoreBundle } from '@/lib/data'
@@ -26,10 +27,10 @@ async function AccountContent({ params, searchParams }: { params: Params; search
   const [{ locale: raw, store: rawStore, section = [] }, query] = await Promise.all([params, searchParams])
   const locale = localeParam(raw)
   const store = decodeURIComponent(rawStore)
-  const copy = accountCopy(locale)
   const [bundle, jar] = await Promise.all([loadStoreBundle(store, locale), cookies()])
   // An unknown or closed store: the layout shows the platform's page instead.
   if (!bundle.ok) return null
+  const copy = accountCopy(locale, { delivery: isRestaurant(bundle.value.store) })
   const shop = bundle.value.store
   // What the store runs (spec 2026-12-17 §4): a section it does not run is not in the menu.
   const features = { invite: shop.loyalty?.referrals != null, reviews: shop.reviews?.enabled === true }
