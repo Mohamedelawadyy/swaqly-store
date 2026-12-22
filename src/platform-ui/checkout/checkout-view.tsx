@@ -41,8 +41,10 @@ import {
   savePhoneProof,
   type PricedCart,
 } from '@/core/modules/checkout'
+import { appointmentNote, bookingDays, type BookingDay } from '@/core/modules/booking'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
+import { BookingPicker, HOURS_ID } from './booking-picker'
 import type { CheckoutCopy } from './copy'
 import { dialCode, Field, fieldDomId } from './field'
 import { forgetFriendCode } from './friend-cookie'
@@ -82,6 +84,23 @@ type Props = {
   referral?: string | null
   /** Where to go once the order is placed; replaces this page in the history. Tests pass their own. */
   navigate?: (url: string) => void
+  /**
+   * /book in a services store (spec 2026-12-22 services booking): the one line from the address instead of the cart
+   * (null: no service given), where «back» goes, and the store's time zone for the days and hours.
+   */
+  booking?: Booking
+}
+
+export type Booking = { line: CartLine | null; backHref: string; timeZone: string | null }
+
+/** Room kept in the 1000-character notes for the appointment line (about 55 characters). */
+const NOTE_ROOM = 80
+const NOTES_MAX = 1000
+
+/** Booking leaves the cart's draft note where it is: the rest of the draft is shared. */
+function withoutNotes(values: Record<string, string | boolean>): Record<string, string | boolean> {
+  const { customer_notes: _notes, ...rest } = values
+  return rest
 }
 
 type Alert = { text: string; whatsapp: boolean; signIn?: boolean }
@@ -107,7 +126,37 @@ const SECTIONS: { key: FormField['section']; title: keyof CheckoutCopy }[] = [
   { key: 'extra', title: 'extra' },
 ]
 
-export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, referral = null, navigate = goTo }: Props) {
+export function CheckoutView({
+  apiUrl,
+  store,
+  locale,
+  deviceId,
+  copy,
+  shop,
+  referral = null,
+  navigate = goTo,
+  booking,
+}: Props) {
+  /* Booking: the lines never come from, or go to, the cart. Kept in a ref so the callbacks below read it. */
+  const fixed = useRef<CartLine[] | null>(booking ? (booking.line ? [booking.line] : []) : null)
+  const linesNow = useCallback(() => fixed.current ?? readCart(window, storageScope(window)), [])
+  const [days, setDays] = useState<BookingDay[]>([])
+  const [day, setDay] = useState<string | null>(null)
+  const [hour, setHour] = useState<number | null>(null)
+  const [slotError, setSlotError] = useState<string | null>(null)
+  /** The draft to keep: in booking, the stored customer_notes stays as the checkout left it. */
+  const draftOf = useCallback((next: Record<string, string | boolean>) => {
+    if (!fixed.current) return next
+    const stored = readDraft(window, storageScope(window))?.customer_notes
+    return stored === undefined ? withoutNotes(next) : { ...withoutNotes(next), customer_notes: stored }
+  }, [])
+  /** The draft to show: in booking, without the cart's note. */
+  const draftRead = useCallback(() => {
+    const stored = readDraft(window, storageScope(window)) ?? {}
+    return fixed.current ? withoutNotes(stored) : stored
+  }, [])
+  /** The store's time zone for the days, read once like the cart. */
+  const zone = useRef(booking ? { timeZone: booking.timeZone } : null)
   const [lines, setLines] = useState<CartLine[] | null>(null)
   const [priced, setPriced] = useState<PricedCart | null>(null)
   const [busy, setBusy] = useState(false)
@@ -119,7 +168,16 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
   /** A code saved earlier: left in the browser while the store's coupons are off, but never shown or sent. */
-  const savedCoupon = useCallback(() => (shop.coupons ? readCoupon(window, storageScope(window)) : null), [shop.coupons])
+  /* A booking keeps its code in memory: the saved one is the cart's (spec: never read, changed). */
+  const savedCoupon = useCallback(
+    () => (shop.coupons && !fixed.current ? readCoupon(window, storageScope(window)) : null),
+    [shop.coupons],
+  )
+  const keepCoupon = useCallback((code: string | null) => {
+    if (fixed.current) return
+    if (code) saveCoupon(window, storageScope(window), code)
+    else clearCoupon(window, storageScope(window))
+  }, [])
   const [announce, setAnnounce] = useState('')
   const [placing, setPlacing] = useState(false)
   const [alert, setAlert] = useState<Alert | null>(null)
@@ -197,7 +255,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
       if (result.status === 'priced') {
         const lowered = Object.entries(result.quantities)
-        if (lowered.length) {
+        if (lowered.length && !fixed.current) {
           own(() => {
             for (const [key, quantity] of lowered) {
               const line = current.find((l) => lineKey(l) === key)
@@ -216,11 +274,11 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       }
       if ((result.status === 'priced' || result.status === 'all_unavailable') && coupon) {
         if (result.couponIssue) {
-          own(() => clearCoupon(window, storageScope(window)))
+          own(() => keepCoupon(null))
           setAppliedCoupon(null)
           setCouponError(result.couponIssue.message)
         } else if (result.status === 'priced') {
-          own(() => saveCoupon(window, storageScope(window), coupon))
+          own(() => keepCoupon(coupon))
           setAppliedCoupon(coupon)
           setCouponError(null)
           if (friendRef.current) {
@@ -236,20 +294,25 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       }
       setPriced(result)
     },
-    [ctx, copy],
+    [ctx, copy, keepCoupon],
   )
 
   // First read: the draft, the cart, the regions; then changes to the cart from other tabs.
   useEffect(() => {
     if (closed) return
-    const draft = (readDraft(window, storageScope(window)) ?? {}) as FormValues
+    const draft = draftRead() as FormValues
     const coupon = savedCoupon()
-    const current = readCart(window, storageScope(window))
+    const current = linesNow()
     /* eslint-disable react-hooks/set-state-in-effect -- the browser's storage is only readable after hydration */
     setValues(draft)
     setLines(current)
     setAppliedCoupon(coupon)
     setCouponInput(coupon ?? '')
+    if (zone.current) {
+      const open = bookingDays(new Date(), zone.current.timeZone)
+      setDays(open)
+      setDay(open[0]?.date ?? null)
+    }
     const signedIn = readSession(window, storageScope(window))
     tokenRef.current = signedIn?.token ?? null
     setSession(signedIn)
@@ -283,7 +346,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     }
 
     const stop = subscribeCart(window, storageScope(window), (next) => {
-      if (ownWrite.current) return
+      if (ownWrite.current || fixed.current) return
       const nextCoupon = savedCoupon()
       setLines(next)
       setAppliedCoupon(nextCoupon)
@@ -294,7 +357,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       stopSession()
       if (draftTimer.current) clearTimeout(draftTimer.current)
     }
-  }, [closed, ctx, price, savedCoupon])
+  }, [closed, ctx, price, savedCoupon, linesNow, draftRead])
 
   /** A saved address into the address fields (null: empty them, «new address»); the governorate reprices. */
   const fillAddress = useCallback(
@@ -305,7 +368,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
         const next: FormValues = { ...before }
         for (const part of PARTS) next[`address.${part}`] = address?.[part] ?? ''
         if (known?.mode === 'zones') next.region = code ?? ''
-        saveDraft(window, storageScope(window), next as Record<string, string | boolean>)
+        saveDraft(window, storageScope(window), draftOf(next as Record<string, string | boolean>))
         return next
       })
       setErrors((before) => {
@@ -316,11 +379,11 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       })
       if (known?.mode === 'zones') {
         region.current = code
-        const current = readCart(window, storageScope(window))
+        const current = linesNow()
         if (current.length) void price(current, savedCoupon())
       }
     },
-    [price, savedCoupon],
+    [price, savedCoupon, linesNow, draftOf],
   )
 
   // Signed in: the address book, once the regions are known; the default fills an empty address the first time.
@@ -361,20 +424,20 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
   /** «Not you?», or a 401 on the order: signed out, then priced again as a guest. */
   const dropSession = () => {
     endSession()
-    const current = readCart(window, storageScope(window))
+    const current = linesNow()
     if (current.length) void price(current, savedCoupon())
   }
 
   const removeFriend = () => {
     forgetFriend()
     setFriendNote(null)
-    if (lines?.length) void price(readCart(window, host()), appliedCoupon)
+    if (lines?.length) void price(linesNow(), appliedCoupon)
   }
 
   const toggleCredit = (use: boolean) => {
     creditRef.current = use
     setUseCredit(use)
-    if (lines?.length) void price(readCart(window, host()), appliedCoupon)
+    if (lines?.length) void price(linesNow(), appliedCoupon)
   }
 
   const notYou = () => {
@@ -400,17 +463,24 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     [shop.checkoutForm, shop.checkoutFields, shop.consentText, requiresShipping, regions, copy],
   )
   // Signed in, the name and phone are the account's: not asked (spec 2026-12-16 §10).
-  const fields = useMemo(
-    () => (session ? allFields.filter((f) => f.id !== 'name' && f.id !== 'phone') : allFields),
-    [allFields, session],
-  )
+  const fields = useMemo(() => {
+    const asked = session ? allFields.filter((f) => f.id !== 'name' && f.id !== 'phone') : allFields
+    if (!booking) return asked
+    // The appointment line fills the notes: never required, and room is kept for it.
+    return asked.map((f) =>
+      f.id === 'customer_notes' ? { ...f, required: false, maxLength: NOTES_MAX - NOTE_ROOM } : f,
+    )
+  }, [allFields, session, booking])
 
   const setValue = (id: FieldId, value: string | boolean) => {
     const next = { ...values, [id]: value }
     setValues(next)
     if (errors[id]) setErrors((before) => ({ ...before, [id]: undefined }))
     if (draftTimer.current) clearTimeout(draftTimer.current)
-    draftTimer.current = setTimeout(() => saveDraft(window, host(), next as Record<string, string | boolean>), DRAFT_MS)
+    draftTimer.current = setTimeout(
+      () => saveDraft(window, host(), draftOf(next as Record<string, string | boolean>)),
+      DRAFT_MS,
+    )
     if (id === 'region') {
       region.current = typeof value === 'string' && value ? value : null
       if (lines?.length) void price(lines, appliedCoupon)
@@ -421,14 +491,14 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     const code = couponInput.trim()
     if (!code || !lines) return
     setCouponError(null)
-    void price(readCart(window, host()), code, { couponJustTried: true })
+    void price(linesNow(), code, { couponJustTried: true })
   }
 
   const removeCoupon = () => {
-    own(() => clearCoupon(window, host()))
+    own(() => keepCoupon(null))
     setAppliedCoupon(null)
     setCouponInput('')
-    if (lines?.length) void price(readCart(window, host()), null)
+    if (lines?.length) void price(linesNow(), null)
   }
 
   // A message from placing the order takes the focus, so it is read out.
@@ -452,16 +522,19 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     if (draftTimer.current) clearTimeout(draftTimer.current)
     const host = storageScope(window)
     own(() => {
-      removeLines(
-        window,
-        host,
-        readCart(window, host).map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })),
-      )
+      // A booking leaves the cart alone.
+      if (!fixed.current)
+        removeLines(
+          window,
+          host,
+          readCart(window, host).map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })),
+        )
       // Only a code that went with the order is used up; while coupons are off it waits for them to come back.
-      if (shop.coupons) clearCoupon(window, host)
+      if (shop.coupons) keepCoupon(null)
     })
     forgetFriendCode()
-    clearDraft(window, host)
+    // The draft is the checkout's too: a booking leaves it for the cart's order.
+    if (!fixed.current) clearDraft(window, host)
     forgetAttempt(window, host)
     rememberOrder(window, host, {
       number: order.number,
@@ -491,7 +564,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       forgetFriend()
       setFriendNote(result.message || null)
       setAlert({ text: copy.friendRefused, whatsapp: false })
-      void price(readCart(window, host), appliedCoupon)
+      void price(linesNow(), appliedCoupon)
       release()
       return
     }
@@ -533,15 +606,15 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       }
       case 'reprice':
         setAlert({ text: copy.repriced, whatsapp: false })
-        void price(readCart(window, host), appliedCoupon)
+        void price(linesNow(), appliedCoupon)
         break
       case 'coupon':
-        own(() => clearCoupon(window, host))
+        own(() => keepCoupon(null))
         setAppliedCoupon(null)
         setCouponInput('')
         setCouponError(step.message || null)
         setAlert({ text: step.message || copy.repriced, whatsapp: false })
-        void price(readCart(window, host), null)
+        void price(linesNow(), null)
         break
       case 'retry':
         setAlert({ text: copy.messages.network, whatsapp: false })
@@ -567,6 +640,20 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       setPlacing(true)
       return
     }
+    // The days were worked out when the page opened: an hour that has started since is no longer bookable.
+    const open = zone.current ? bookingDays(new Date(), zone.current.timeZone) : days
+    const stillOpen = !!day && hour !== null && !!open.find((d) => d.date === day)?.hours.includes(hour)
+    if (booking && !stillOpen) {
+      if (day && hour !== null) {
+        setDays(open)
+        setDay(open.some((d) => d.date === day) ? day : (open[0]?.date ?? null))
+        setHour(null)
+      }
+      setSlotError(copy.chooseSlot)
+      // After the refreshed hours render, when they changed.
+      setTimeout(() => document.querySelector<HTMLButtonElement>(`#${HOURS_ID} button`)?.focus(), 0)
+      return
+    }
     const missing = missingRequired(fields, values)
     if (missing.length) {
       setErrors(Object.fromEntries(missing.map((id) => [id, copy.requiredField])))
@@ -576,10 +663,14 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     const body = toOrderBody({
       fields,
       values,
-      items: readCart(window, storageScope(window)),
+      items: linesNow(),
       coupon: appliedCoupon,
       signedIn: !!session,
     })
+    if (booking && day && hour !== null) {
+      // The time rides on the notes until the backend books (backend-requests §6), even where the form hides them.
+      body.customer_notes = [appointmentNote(day, hour, locale), body.customer_notes].filter(Boolean).join('\n')
+    }
     if (session && creditRef.current) body.use_credit = true
     if (quote?.referral_code) body.referral_code = quote.referral_code
     void send(body)
@@ -640,7 +731,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     return (
       <div className="plt-page plt-checkout plt-cart--empty">
         <h1 className="plt-cart__title">{copy.title}</h1>
-        <p>{copy.empty}</p>
+        <p>{booking ? copy.noService : copy.empty}</p>
         <a className="plt-button" href={localizedHref(locale, '/')}>
           {copy.backToShop}
         </a>
@@ -661,7 +752,9 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
     minOrderLeft === 0 &&
     unavailable.length === 0 &&
     quote.can_place !== false
-  const cartHref = localizedHref(locale, '/cart')
+  const cartHref = booking ? booking.backHref : localizedHref(locale, '/cart')
+  // Booking: the appointment is the first section.
+  const first = booking ? 2 : 1
 
   const sections = SECTIONS.map((s) => ({ ...s, fields: fields.filter((f) => f.section === s.key) })).filter(
     (s) => s.fields.length,
@@ -675,23 +768,25 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
       </p>
       <nav className="plt-steps" aria-label={copy.stepsLabel}>
         <ol>
-          <li className="plt-steps__item plt-steps__item--done">
-            <a href={cartHref}>
-              <span className="plt-steps__num" aria-hidden="true">
-                1
-              </span>
-              <span>{copy.stepCart}</span>
-            </a>
-          </li>
+          {booking ? null : (
+            <li className="plt-steps__item plt-steps__item--done">
+              <a href={cartHref}>
+                <span className="plt-steps__num" aria-hidden="true">
+                  1
+                </span>
+                <span>{copy.stepCart}</span>
+              </a>
+            </li>
+          )}
           <li className="plt-steps__item plt-steps__item--current" aria-current="step">
             <span className="plt-steps__num" aria-hidden="true">
-              2
+              {booking ? 1 : 2}
             </span>
             <span>{copy.stepDetails}</span>
           </li>
           <li className="plt-steps__item">
             <span className="plt-steps__num" aria-hidden="true">
-              3
+              {booking ? 2 : 3}
             </span>
             <span>{copy.stepConfirm}</span>
           </li>
@@ -700,8 +795,27 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
 
       <div className="plt-cart__layout plt-checkout__layout">
         <form id="plt-checkout-form" className="plt-checkout__form" noValidate onSubmit={submit}>
+          {booking ? (
+            <BookingPicker
+              number={1}
+              days={days}
+              day={day}
+              hour={hour}
+              error={slotError}
+              locale={locale}
+              copy={copy}
+              onDay={(date) => {
+                setDay(date)
+                setHour(null)
+              }}
+              onHour={(h) => {
+                setHour(h)
+                setSlotError(null)
+              }}
+            />
+          ) : null}
           {sections.map((section, index) => {
-            const number = index + 1
+            const number = index + first
             return (
               <section key={section.key} className="plt-checkout__section" aria-labelledby={`plt-sec-${section.key}`}>
                 <h2 id={`plt-sec-${section.key}`} className="plt-checkout__heading">
@@ -771,7 +885,7 @@ export function CheckoutView({ apiUrl, store, locale, deviceId, copy, shop, refe
           <section className="plt-checkout__section" aria-labelledby="plt-sec-payment">
             <h2 id="plt-sec-payment" className="plt-checkout__heading">
               <span className="plt-checkout__num" aria-hidden="true">
-                {sections.length + 1}
+                {sections.length + first}
               </span>
               {copy.payment}
             </h2>

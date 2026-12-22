@@ -1,4 +1,4 @@
-import { localizedHref, resolveSections, type TemplateProps } from '@/core'
+import { isServices, localizedHref, resolveSections, type TemplateProps } from '@/core'
 import { catalogCopy } from '../catalog/copy'
 import { Listing } from '../catalog/listing'
 import { sections } from '../sections'
@@ -53,6 +53,7 @@ export function SearchTemplate(props: TemplateProps) {
           base={localizedHref(locale, '/search')}
           locale={locale}
           reviews={store.reviews?.enabled !== false}
+          quickAdd={!isServices(store)}
           searching
           categories={categories}
           categorySlug={null}

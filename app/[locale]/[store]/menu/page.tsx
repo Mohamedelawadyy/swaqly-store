@@ -1,7 +1,8 @@
-import { isRestaurant, menuSections, type Locale, type PublicStore, type StorefrontRender, type ThemeModule } from '@/core'
+import { isRestaurant, menuSections } from '@/core'
 import { loadMenu, loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
 import { loadTheme } from '@/themes/registry'
+import { ThemeMissing } from '../theme-missing'
 
 /** Blocking, like the store layout: the page is rendered before the first byte, not streamed in hidden. */
 export const instant = false
@@ -28,28 +29,12 @@ async function MenuContent({ params }: { params: Params }) {
   const { store: info, theme, categories } = bundle.value
   const mod = await loadTheme(theme.theme.key)
   const Menu = mod.menu
-  if (!isRestaurant(info) || !Menu) return <Missing mod={mod} store={info} locale={locale} />
+  if (!isRestaurant(info) || !Menu) return <ThemeMissing mod={mod} store={info} locale={locale} />
   const menu = await loadMenu(store, locale)
   return (
     <>
       <title>{title[locale].replace('{store}', info.name)}</title>
       <Menu store={info} locale={locale} sections={menu.ok ? menuSections(categories, menu.value, locale) : null} />
-    </>
-  )
-}
-
-/**
- * No menu here: the theme's not-found page, kept out of search engines, as for an unknown product (streamed, so the
- * status is already 200, spec 2026-12-12 §14).
- */
-function Missing({ mod, store, locale }: { mod: ThemeModule; store: PublicStore; locale: Locale }) {
-  const NotFound = mod.templates.not_found
-  // Not-found templates draw from the language only; the render they are typed with has nothing to say here.
-  const render = { type: 'not_found', http_status: 404 } as unknown as StorefrontRender
-  return (
-    <>
-      <meta name="robots" content="noindex" />
-      {NotFound ? <NotFound render={render} store={store} locale={locale} /> : null}
     </>
   )
 }

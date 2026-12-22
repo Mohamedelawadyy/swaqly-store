@@ -88,6 +88,7 @@ export const copy = {
     unavailable: 'غير متاح للشراء حاليًا',
     needsInput: 'المنتج ده محتاج بيانات إضافية، قريبًا',
     addToCart: 'أضف للسلة',
+    bookTime: 'احجز ميعاد',
     added: 'اتضاف للسلة ✓',
     /** {name} is the option's name: a template, because it reaches client code as a plain string. */
     pickOption: 'اختار {name}',
@@ -194,6 +195,7 @@ export const copy = {
     unavailable: 'Not available to buy right now',
     needsInput: 'This product needs extra details, coming soon',
     addToCart: 'Add to cart',
+    bookTime: 'Book a time',
     added: 'Added to cart ✓',
     pickOption: 'Choose a {name}',
     cantSave: "We can't save the cart in this browser",

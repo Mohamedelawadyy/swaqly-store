@@ -5,6 +5,12 @@ import type { MessageId } from './submit'
 /** The checkout page's words. Templates: {amount} money, {min}/{max} numbers, {until} a date, {store} the store. */
 export interface CheckoutCopy {
   title: string
+  /** Booking (a services store): the appointment section, its two groups, the error without a time, and no service. */
+  appointment: string
+  pickDay: string
+  pickHour: string
+  chooseSlot: string
+  noService: string
   pageTitle: string
   loading: string
   needsJs: string
@@ -96,6 +102,11 @@ export interface CheckoutCopy {
 
 const ar: CheckoutCopy = {
   title: 'إتمام الطلب',
+  appointment: 'الميعاد',
+  pickDay: 'اختار اليوم',
+  pickHour: 'اختار الساعة',
+  chooseSlot: 'اختار اليوم والساعة',
+  noService: 'اختار خدمة الأول',
   pageTitle: 'إتمام الطلب | {store}',
   loading: 'بنجهّز طلبك…',
   needsJs: 'الصفحة دي محتاجة JavaScript يكون شغال في المتصفح.',
@@ -206,6 +217,11 @@ const ar: CheckoutCopy = {
 
 const en: CheckoutCopy = {
   title: 'Checkout',
+  appointment: 'Appointment',
+  pickDay: 'Day',
+  pickHour: 'Time',
+  chooseSlot: 'Choose a day and time',
+  noService: 'Choose a service first',
   pageTitle: 'Checkout | {store}',
   loading: 'Getting your order ready…',
   needsJs: 'This page needs JavaScript turned on in your browser.',
@@ -314,11 +330,21 @@ const en: CheckoutCopy = {
   close: 'Close',
 }
 
-/** A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }. */
-export const checkoutCopy = (locale: Locale, opts: { delivery?: boolean } = {}): CheckoutCopy => {
-  const base = locale === 'ar' ? ar : en
-  if (!opts.delivery) return base
-  return locale === 'ar'
-    ? { ...base, shipping: 'التوصيل', chooseRegion: 'اختار محافظتك عشان تشوف رسوم التوصيل' }
-    : { ...base, shipping: 'Delivery', chooseRegion: 'Choose your governorate to see the delivery fee' }
+/**
+ * A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }.
+ * A services store books a time instead (spec 2026-12-22 services booking): /book passes { booking: true }.
+ */
+export const checkoutCopy = (locale: Locale, opts: { delivery?: boolean; booking?: boolean } = {}): CheckoutCopy => {
+  let copy = locale === 'ar' ? ar : en
+  if (opts.delivery)
+    copy =
+      locale === 'ar'
+        ? { ...copy, shipping: 'التوصيل', chooseRegion: 'اختار محافظتك عشان تشوف رسوم التوصيل' }
+        : { ...copy, shipping: 'Delivery', chooseRegion: 'Choose your governorate to see the delivery fee' }
+  if (opts.booking)
+    copy =
+      locale === 'ar'
+        ? { ...copy, title: 'احجز ميعاد', pageTitle: 'احجز ميعاد | {store}', placeOrder: 'احجز الميعاد', backToCart: 'ارجع للخدمة' }
+        : { ...copy, title: 'Book a time', pageTitle: 'Book a time | {store}', placeOrder: 'Book', backToCart: 'Back to the service' }
+  return copy
 }

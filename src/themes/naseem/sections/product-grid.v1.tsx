@@ -1,4 +1,4 @@
-import { pickText, type Bilingual, type SectionProps, type StorefrontProduct } from '@/core'
+import { isServices, pickText, type Bilingual, type SectionProps, type StorefrontProduct } from '@/core'
 import { Container } from '../ui/container'
 import { ProductCard } from '../ui/product-card'
 import { SectionHeader } from '../ui/section-header'
@@ -13,7 +13,7 @@ const columnClass: Record<number, string> = {
   6: 'nsm:md:grid-cols-6',
 }
 
-export function ProductGridV1({ section, data, locale }: SectionProps<Settings>) {
+export function ProductGridV1({ section, data, store, locale }: SectionProps<Settings>) {
   const ids = data.sections[section.id]?.products ?? []
   const limit = Math.max(1, Math.min(48, section.settings.limit ?? 8))
   const products = ids
@@ -31,7 +31,7 @@ export function ProductGridV1({ section, data, locale }: SectionProps<Settings>)
         {title ? <SectionHeader id={headingId} title={title} /> : null}
         <div className={`nsm:grid nsm:grid-cols-2 nsm:gap-x-4 nsm:gap-y-8 nsm:md:gap-5 ${columns}`}>
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} locale={locale} />
+            <ProductCard key={product.id} product={product} locale={locale} quickAdd={!isServices(store)} />
           ))}
         </div>
       </Container>

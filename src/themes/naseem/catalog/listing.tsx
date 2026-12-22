@@ -24,12 +24,25 @@ export interface ListingProps {
   categorySlug: string | null
   /** Given: "show more" loads in place (the island); without it, a plain link to the next page. */
   browser?: TemplateProps['browser']
+  /** The cards' quick add; off in a services store. */
+  quickAdd?: boolean
 }
 
 const FILTERS_ID = 'nsm-catalog-filters'
 
 /** Filters, sort, chosen chips, the grid and the pager, with every empty and error state (spec §8). */
-export function Listing({ listing, base, locale, reviews, searching, categories, emptyText, categorySlug, browser }: ListingProps) {
+export function Listing({
+  listing,
+  base,
+  locale,
+  reviews,
+  searching,
+  categories,
+  emptyText,
+  categorySlug,
+  browser,
+  quickAdd = true,
+}: ListingProps) {
   const t = catalogCopy[locale]
   const { query, products, meta, filters } = listing
   const narrowed = Boolean(query.q) || chosenCount(query) > 0
@@ -37,7 +50,7 @@ export function Listing({ listing, base, locale, reviews, searching, categories,
 
   const items = products.map((product, i) => (
     <li key={product.id}>
-      <ProductCard product={product} locale={locale} priority={i < 4} />
+      <ProductCard product={product} locale={locale} priority={i < 4} quickAdd={quickAdd} />
     </li>
   ))
 
@@ -82,6 +95,7 @@ export function Listing({ listing, base, locale, reviews, searching, categories,
           <ShowMore
             browser={browser}
             locale={locale}
+            quickAdd={quickAdd}
             label={t.products}
             params={toProductsParams({ ...query, page: query.page + 1 }, { category: categorySlug, filters })}
             page={query.page}

@@ -80,6 +80,11 @@ describe('ProductCard quick add', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('none when the store books instead (quickAdd false)', () => {
+    render(<ProductCard product={tee} locale="ar" quickAdd={false} />)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
   it('pressing it stays on the page', () => {
     const before = location.href
     render(<ProductCard product={tee} locale="ar" />)

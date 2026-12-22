@@ -2,6 +2,7 @@ import {
   discountPercent,
   formatMoney,
   isProductEntity,
+  isServices,
   localizedHref,
   type ProductEntity,
   type SectionProps,
@@ -102,7 +103,9 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
   const state = purchaseState(product)
   const reason = blockedReason(state, t)
   const specs = productSpecs(product, store.product_fields, t)
-  const showQuantity = section.settings.show_quantity !== false
+  // A services store books a time for the service instead (spec 2026-12-22 services booking): no quantity.
+  const booking = isServices(store)
+  const showQuantity = section.settings.show_quantity !== false && !booking
   const about = description(product, locale)
   // Plain data only: these props cross into client code.
   const buy = {
@@ -111,7 +114,8 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
     variants: product.variants.map(({ id, options, in_stock }) => ({ id, options, in_stock })),
     optionKeys: optionKeys(product),
     optionNames: t.optionNames,
-    labels: { add: t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full },
+    book: booking ? { href: localizedHref(locale, '/book'), from: product.slug } : undefined,
+    labels: { add: booking ? t.bookTime : t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full },
   }
 
   return (

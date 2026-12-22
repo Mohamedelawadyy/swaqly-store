@@ -213,15 +213,28 @@ const en: OrderCopy = {
   loading: 'Loading your order…',
 }
 
-/** A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }. */
-export const orderCopy = (locale: Locale, opts: { delivery?: boolean } = {}): OrderCopy => {
-  const base = locale === 'ar' ? ar : en
-  if (!opts.delivery) return base
-  const out = locale === 'ar' ? 'خرج للتوصيل' : 'Out for delivery'
-  return {
-    ...base,
-    shipping: locale === 'ar' ? 'التوصيل' : 'Delivery',
-    steps: { ...base.steps, shipped: out },
-    status: { ...base.status, shipped: out },
+/**
+ * A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }.
+ * A services store's order is a booking request the store confirms by phone: { booking: isServices(store) }.
+ */
+export const orderCopy = (locale: Locale, opts: { delivery?: boolean; booking?: boolean } = {}): OrderCopy => {
+  let copy = locale === 'ar' ? ar : en
+  if (opts.delivery) {
+    const out = locale === 'ar' ? 'خرج للتوصيل' : 'Out for delivery'
+    copy = {
+      ...copy,
+      shipping: locale === 'ar' ? 'التوصيل' : 'Delivery',
+      steps: { ...copy.steps, shipped: out },
+      status: { ...copy.status, shipped: out },
+    }
   }
+  if (opts.booking)
+    copy = {
+      ...copy,
+      thanksNote:
+        locale === 'ar'
+          ? 'طلب الحجز وصل، المتجر هيكلمك يأكد الميعاد'
+          : 'Your booking request is in. The store will call you to confirm the time.',
+    }
+  return copy
 }

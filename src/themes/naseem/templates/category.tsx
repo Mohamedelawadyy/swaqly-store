@@ -1,4 +1,4 @@
-import { localizedHref, pickText, resolveSections, type Category, type StorefrontRender, type TemplateProps } from '@/core'
+import { isServices, localizedHref, pickText, resolveSections, type Category, type StorefrontRender, type TemplateProps } from '@/core'
 import manifest from '../manifest.json'
 import { Crumbs, SubCategories } from '../catalog/crumbs'
 import { catalogCopy } from '../catalog/copy'
@@ -47,6 +47,7 @@ export function CategoryTemplate(props: TemplateProps) {
           base={localizedHref(locale, render.path)}
           locale={locale}
           reviews={store.reviews?.enabled !== false}
+          quickAdd={!isServices(store)}
           searching={false}
           categories={categories}
           categorySlug={category.slug}

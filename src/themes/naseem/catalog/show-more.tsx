@@ -8,6 +8,8 @@ import { cn } from '../ui/cn'
 export interface ShowMoreProps {
   browser: { apiUrl: string; store: string; deviceId: string | null }
   locale: Locale
+  /** The cards' quick add; off in a services store. */
+  quickAdd?: boolean
   /** The list's accessible name. */
   label: string
   /** GET /storefront/products' query for the next page (its page is replaced for each later one). */
@@ -83,7 +85,7 @@ export function ShowMore(props: ShowMoreProps) {
         {children}
         {added.map((product) => (
           <li key={product.id}>
-            <ProductCard product={product} locale={locale} />
+            <ProductCard product={product} locale={locale} quickAdd={props.quickAdd !== false} />
           </li>
         ))}
       </ul>

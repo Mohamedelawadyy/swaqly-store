@@ -1528,3 +1528,56 @@
   display: grid;
   gap: 0.25rem;
 }
+
+/* Booking (a services store): the day and hour buttons of /book. */
+.plt-booking {
+  display: grid;
+  gap: 1rem;
+}
+.plt-booking__days {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-block-end: 0.25rem;
+}
+.plt-booking__hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.5rem;
+}
+.plt-slot {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  color: var(--_text);
+  font: inherit;
+  cursor: pointer;
+}
+.plt-slot--day {
+  flex: 0 0 auto;
+  min-width: 5rem;
+}
+.plt-slot__top {
+  color: var(--_muted);
+  font-size: 0.8125rem;
+}
+.plt-slot:hover {
+  border-color: var(--_primary);
+}
+.plt-slot:focus-visible {
+  outline: 2px solid var(--_primary);
+  outline-offset: 2px;
+}
+.plt-slot[aria-pressed='true'] {
+  border-color: var(--_primary);
+  background: var(--_primary);
+  color: var(--_on-primary);
+}
+.plt-slot[aria-pressed='true'] .plt-slot__top {
+  color: inherit;
+}

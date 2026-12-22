@@ -25,6 +25,8 @@ export type FormField = {
   input: 'text' | 'tel' | 'email' | 'textarea' | 'select' | 'checkbox' | 'number' | 'date'
   options?: { value: string; label: string; disabled?: boolean }[]
   autoComplete?: string
+  /** The most characters it takes (booking keeps room in the notes for the appointment line). */
+  maxLength?: number
   section: 'contact' | 'address' | 'extra'
 }
 

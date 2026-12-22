@@ -100,4 +100,14 @@ describe('Naseem layout', () => {
     layout()
     expect(screen.queryByRole('link', { name: 'المنيو' })).toBeNull()
   })
+
+  it('a services store books instead of a cart: no cart link in the header', () => {
+    layout({ store: { ...demo.store(), blueprint: 'services' } })
+    expect(screen.getByRole('banner').querySelector('a[href="/cart"]')).toBeNull()
+  })
+
+  it('every other store keeps the cart link', () => {
+    layout()
+    expect(screen.getByRole('banner').querySelector('a[href="/cart"]')).not.toBeNull()
+  })
 })

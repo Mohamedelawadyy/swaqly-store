@@ -29,6 +29,7 @@ export function Field({ field, value, error, country, words, onChange }: Props) 
     'aria-invalid': error ? true : undefined,
     'aria-describedby': error ? errorId : undefined,
     autoComplete: field.autoComplete,
+    maxLength: field.maxLength,
   }
   const message = error ? (
     <p id={errorId} className="plt-field-error">

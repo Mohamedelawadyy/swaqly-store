@@ -33,10 +33,13 @@ export function ProductCard({
   product,
   locale,
   priority,
+  quickAdd = true,
 }: {
   product: StorefrontProduct
   locale: Locale
   priority?: boolean
+  /** False in a services store, which books from the product page instead (spec 2026-12-22 services booking). */
+  quickAdd?: boolean
 }) {
   const t = copy[locale]
   const off = discountPercent(product.price.amount, product.price.compare_at_amount)
@@ -66,7 +69,7 @@ export function ProductCard({
             </span>
           )}
         </div>
-        {canQuickAdd(product) ? (
+        {quickAdd && canQuickAdd(product) ? (
           <QuickAdd
             productId={product.id}
             labels={{ add: t.add(product.name), added: t.added, cantSave: t.cantSave, full: t.full }}

@@ -1,4 +1,4 @@
-import { isRestaurant } from '@/core'
+import { isRestaurant, isServices } from '@/core'
 import { cookies } from 'next/headers'
 import { env } from '@/env'
 import { loadStoreBundle } from '@/lib/data'
@@ -31,7 +31,10 @@ async function OrderContent({ params, searchParams }: { params: Params; searchPa
   const [bundle, jar] = await Promise.all([loadStoreBundle(store, locale), cookies()])
   // An unknown or closed store: the layout shows the platform's page instead.
   if (!bundle.ok) return null
-  const copy = orderCopy(locale, { delivery: isRestaurant(bundle.value.store) })
+  const copy = orderCopy(locale, {
+    delivery: isRestaurant(bundle.value.store),
+    booking: isServices(bundle.value.store),
+  })
   return (
     <>
       <title>{copy.pageTitle.replace('{store}', bundle.value.store.name)}</title>

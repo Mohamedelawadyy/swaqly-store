@@ -5,6 +5,7 @@ import { addToCart } from '@/core/modules/cart'
 import { useEffect, useRef, useState } from 'react'
 import { findVariant } from '../rules/purchase'
 import { cn } from './cn'
+import { go } from './navigate'
 
 interface Variant {
   id: string
@@ -24,12 +25,17 @@ interface AddToCartProps {
   labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string; full: string }
   /** The phone's sticky bar: the same add, its message above the button; the in-page one handles the form's submit. */
   compact?: boolean
+  /**
+   * A services store (spec 2026-12-22 services booking): after the same option checks, go to the booking page
+   * (href, localized /book) with the service, instead of saving it to the cart. from = the product's slug, for «back».
+   */
+  book?: { href: string; from: string }
 }
 
 type Status = { tone: 'ok' | 'error'; text: string } | null
 
 /** Reads the product form, checks every option is chosen, and saves the line to the browser's cart. */
-export function AddToCart({ formId, productId, variants, optionKeys, optionNames, labels, compact }: AddToCartProps) {
+export function AddToCart({ formId, productId, variants, optionKeys, optionNames, labels, compact, book }: AddToCartProps) {
   const [status, setStatus] = useState<Status>(null)
 
   useEffect(() => {
@@ -57,6 +63,13 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
       }
       setStatus({ tone: 'error', text: labels.pickOption.replace('{name}', optionNames[missing] ?? missing) })
       form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(missing)}"]:not(:disabled)`)?.focus()
+      return
+    }
+    if (book) {
+      const query = new URLSearchParams({ product: productId })
+      if (variant) query.set('variant', variant.id)
+      query.set('from', book.from)
+      go(`${book.href}?${query.toString()}`)
       return
     }
     const quantity = Number(data.get('quantity')) || 1
@@ -109,7 +122,7 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
         )}
       >
         {/* No icon in the phone's sticky bar: the label needs the room. */}
-        {compact ? null : (
+        {compact || book ? null : (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M5 7h14l-1.5 12h-11z" />
             <path d="M9 7a3 3 0 0 1 6 0" />
