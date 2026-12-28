@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { mockServices, startOf } from './booking-mock'
 import { mockOrders } from './order-mock'
 import { mockQuotes } from './quote-mock'
 
@@ -9,6 +10,7 @@ const SHIRT = '01a20f95-7cdb-7cb8-8b9a-68a2364ee8f2'
 test.describe('services booking', () => {
   test('from the service to a booked time, and the cart is left alone', async ({ page }) => {
     await mockQuotes(page)
+    await mockServices(page)
     const sent = await mockOrders(page)
     const cartKey = `souqly:cart:${new URL(test.info().project.use.baseURL!).host}/salon-demo`
     const cart = JSON.stringify([{ product_id: 'kept-line', variant_id: null, quantity: 2 }])
@@ -30,8 +32,10 @@ test.describe('services booking', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'احجز ميعاد' })).toBeVisible()
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
 
-    await page.getByRole('group', { name: 'اختار اليوم' }).getByRole('button').nth(1).click()
-    await page.getByRole('group', { name: 'اختار الساعة' }).getByRole('button').first().click()
+    const day = page.getByRole('group', { name: 'اختار اليوم' }).getByRole('button').nth(1)
+    const date = (await day.getAttribute('data-date'))!
+    await day.click()
+    await page.locator(`button[data-starts="${startOf(date)}"]`).click()
     await page.getByLabel(/الاسم بالكامل/).fill('منى أحمد')
     await page.getByLabel(/رقم الموبايل/).fill('01001234567')
     await page.getByLabel(/المدينة/).fill('القاهرة')
@@ -40,14 +44,15 @@ test.describe('services booking', () => {
 
     await expect(page).toHaveURL(/\/orders\/track\/demo-token\?placed=1$/)
     await expect(page.getByText('طلب الحجز وصل، المتجر هيكلمك يأكد الميعاد')).toBeVisible()
-    const body = sent[0]!.postDataJSON() as { customer_notes: string; items: unknown[] }
-    expect(body.customer_notes).toMatch(/^الميعاد: .+\(\d{4}-\d{2}-\d{2} 10:00\)$/)
+    const body = sent[0]!.postDataJSON() as { items: { booking?: unknown }[] }
     expect(body.items).toHaveLength(1)
+    expect(body.items[0]!.booking).toEqual({ starts_at: startOf(date) })
     expect(await page.evaluate((key) => localStorage.getItem(key), cartKey)).toBe(cart)
   })
 
   test('no time picked: told so, nothing sent', async ({ page }) => {
     await mockQuotes(page)
+    await mockServices(page)
     const sent = await mockOrders(page)
     await page.goto(`/book?store=salon-demo`)
     await page.goto(`/book?product=${SHIRT}&variant=01a20f95-7ce1-7b7c-837f-21a10e7ab98b`)
