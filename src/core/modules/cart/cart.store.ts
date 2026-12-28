@@ -14,6 +14,19 @@ export const cartKey = (host: string) => `souqly:cart:${host}`
 
 const clamp = (n: number) => Math.min(MAX_LINE_QUANTITY, Math.max(1, Math.trunc(n)))
 
+/** The shopper's answers to the product's questions (CartLine.inputs): text, a whole number, or a choice's value. */
+export type LineInputs = Record<string, string | number>
+
+/** Answers worth keeping: string or finite-number values; none at all reads as no answers. */
+export function cleanInputs(value: unknown): LineInputs | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const kept: LineInputs = {}
+  for (const [key, v] of Object.entries(value)) {
+    if (typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v))) kept[key] = v
+  }
+  return Object.keys(kept).length > 0 ? kept : null
+}
+
 function isLine(value: unknown): value is CartLine {
   if (typeof value !== 'object' || value === null) return false
   const line = value as Record<string, unknown>
@@ -39,7 +52,10 @@ export function readCart(target: Window, host: string): CartLine[] {
   if (!Array.isArray(parsed)) return []
   return parsed
     .filter(isLine)
-    .map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? null, quantity: clamp(l.quantity) }))
+    .map((l) => {
+      const inputs = cleanInputs(l.inputs)
+      return { product_id: l.product_id, variant_id: l.variant_id ?? null, quantity: clamp(l.quantity), ...(inputs ? { inputs } : {}) }
+    })
 }
 
 type WriteResult = { ok: true; lines: CartLine[] } | { ok: false }
@@ -62,8 +78,11 @@ export function addToCart(
   line: CartLine,
 ): { ok: true; lines: CartLine[]; added: number } | { ok: false } {
   const variant = line.variant_id ?? null
+  const inputs = cleanInputs(line.inputs)
   const lines = readCart(target, host)
-  const same = lines.find((l) => l.product_id === line.product_id && (l.variant_id ?? null) === variant)
+  // The same product with different answers is another line (backend reply 2026-12-25 §1.1).
+  const key = lineKey({ product_id: line.product_id, variant_id: variant, inputs })
+  const same = lines.find((l) => lineKey(l) === key)
   let added: number
   if (same) {
     const before = same.quantity
@@ -71,16 +90,40 @@ export function addToCart(
     added = same.quantity - before // 0 when the line was already at MAX_LINE_QUANTITY
   } else {
     added = clamp(line.quantity)
-    lines.push({ product_id: line.product_id, variant_id: variant, quantity: added })
+    lines.push({ product_id: line.product_id, variant_id: variant, quantity: added, ...(inputs ? { inputs } : {}) })
   }
   const saved = write(target, host, lines)
   return saved.ok ? { ...saved, added } : saved
 }
 
-/** A cart line's identity: the product and its variant (null when the product has none). */
-export type LineKey = { product_id: string; variant_id: string | null }
+/** A cart line's identity: the product, its variant (null when the product has none) and the shopper's answers. */
+export type LineKey = { product_id: string; variant_id: string | null; inputs?: LineInputs | null }
 
-export const lineKey = (line: CartLine | LineKey) => `${line.product_id}:${line.variant_id ?? ''}`
+/** A quote or order line gives its answers as a list; a cart line as { key: value }. */
+type KeyedLine = {
+  product_id: string
+  variant_id?: string | null
+  inputs?: LineInputs | null | ReadonlyArray<{ key: string; value: string | number }>
+}
+
+export function lineKey<T extends KeyedLine>(line: T): string {
+  const base = `${line.product_id}:${line.variant_id ?? ''}`
+  const raw = line.inputs
+  const pairs: [string, string | number][] = Array.isArray(raw)
+    ? raw.map((i: { key: string; value: string | number }) => [i.key, i.value])
+    : raw
+      ? Object.entries(raw as LineInputs)
+      : []
+  if (pairs.length === 0) return base
+  pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  return `${base}:${JSON.stringify(pairs)}`
+}
+
+/** The cart line's product and variant, answers aside: stock and refusals are per product and variant. */
+export const itemKey = (line: KeyedLine) => `${line.product_id}:${line.variant_id ?? ''}`
+
+/** The identity of a cart line, to pass to setLineQuantity or removeLines. */
+export const keyOfLine = (line: CartLine): LineKey => ({ product_id: line.product_id, variant_id: line.variant_id ?? null, inputs: line.inputs ?? null })
 
 /** Sets one line's quantity (1…99); a line that is not there, or a quantity that is not a number, changes nothing. */
 export function setLineQuantity(target: Window, host: string, key: LineKey, quantity: number): WriteResult {

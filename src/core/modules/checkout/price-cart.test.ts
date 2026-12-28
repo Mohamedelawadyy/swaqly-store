@@ -129,7 +129,7 @@ describe('priceCart', () => {
 
   it('a failure it cannot repair is failed, without a retry', async () => {
     const q = scripted(fail('validation_failed', { items: ['bad'] }, 'غلط'))
-    expect(await priceCart([line('a')], null, q.call)).toEqual({ status: 'failed', message: 'غلط' })
+    expect(await priceCart([line('a')], null, q.call)).toEqual({ status: 'failed', message: 'غلط', code: 'validation_failed' })
     expect(q.bodies).toHaveLength(1)
   })
 
@@ -143,7 +143,7 @@ describe('priceCart', () => {
       fail('out_of_stock', { items: [{ product_id: 'a', variant_id: null, requested: 50, available: 11 }] }),
       same,
     )
-    expect(await priceCart([line('a', 50)], null, q.call)).toEqual({ status: 'failed', message: 'مخزون' })
+    expect(await priceCart([line('a', 50)], null, q.call)).toEqual({ status: 'failed', message: 'مخزون', code: 'out_of_stock' })
     expect(q.bodies).toHaveLength(2)
   })
 
@@ -155,7 +155,7 @@ describe('priceCart', () => {
 
   it('network failure is failed with no message, for the page to word', async () => {
     const q = scripted({ ok: false, status: 0, code: 'network', message: '', errors: null })
-    expect(await priceCart([line('a')], null, q.call)).toEqual({ status: 'failed', message: '' })
+    expect(await priceCart([line('a')], null, q.call)).toEqual({ status: 'failed', message: '', code: 'network' })
   })
 
   it('a friend code goes with the quote when there is no coupon', async () => {
@@ -180,3 +180,68 @@ describe('priceCart', () => {
   })
 })
 
+
+describe('priceCart and the answers to a product', () => {
+  const mug = (name: string, quantity = 1): CartLine => ({ product_id: 'mug', variant_id: null, quantity, inputs: { name } })
+
+  it('refused answers: every line of that product is held back with the reasons, the rest priced', async () => {
+    const q = scripted(
+      fail('product_inputs_invalid', { items: [{ product_id: 'mug', variant_id: null, key: 'name', reason: 'too_long', max_length: 10 }] }),
+      OK,
+    )
+    const result = await priceCart([mug('منى'), mug('سارة'), line('cup')], null, q.call)
+    expect(result.status).toBe('priced')
+    if (result.status !== 'priced') return
+    expect(Object.values(result.issues)).toEqual([
+      { kind: 'inputs', problems: [{ product_id: 'mug', variant_id: null, key: 'name', reason: 'too_long', max_length: 10 }] },
+      { kind: 'inputs', problems: [{ product_id: 'mug', variant_id: null, key: 'name', reason: 'too_long', max_length: 10 }] },
+    ])
+    expect(q.bodies[1]!.items).toEqual([line('cup')])
+  })
+
+  it('an unknown reason reads as invalid', async () => {
+    const q = scripted(fail('product_inputs_invalid', { items: [{ product_id: 'mug', variant_id: null, key: 'name', reason: 'new_reason' }] }), OK)
+    const result = await priceCart([mug('منى'), line('cup')], null, q.call)
+    if (result.status !== 'priced') throw new Error(result.status)
+    expect(Object.values(result.issues)[0]).toMatchObject({ kind: 'inputs', problems: [{ reason: 'invalid' }] })
+  })
+
+  it('stock short across lines of one product: what is left goes to them in order', async () => {
+    const q = scripted(fail('out_of_stock', { items: [{ product_id: 'mug', variant_id: null, available: 3 }] }), OK)
+    const result = await priceCart([mug('منى', 2), mug('سارة', 2), mug('علا', 1)], null, q.call)
+    if (result.status !== 'priced') throw new Error(result.status)
+    expect(Object.values(result.issues)).toEqual([{ kind: 'reduced', to: 1 }, { kind: 'unavailable' }])
+    expect(q.bodies[1]!.items).toEqual([mug('منى', 2), mug('سارة', 1)])
+  })
+})
+
+describe("priceCart and a daily menu's portions", () => {
+  it('none left that day: every line of the product held back; a closed day says so', async () => {
+    const q = scripted(
+      fail('daily_limit_reached', {
+        date: '2026-12-26',
+        items: [
+          { product_id: 'kofta', name: 'كفتة', requested: 2, left: 0, status: 'sold_out' },
+          { product_id: 'soup', name: 'شوربة', requested: 1, left: 0, status: 'closed' },
+        ],
+      }),
+      OK,
+    )
+    const result = await priceCart([line('kofta', 1, 'small'), line('kofta', 1, 'big'), line('soup'), line('bread')], null, q.call)
+    if (result.status !== 'priced') throw new Error(result.status)
+    expect(Object.values(result.issues)).toEqual([
+      { kind: 'today_out', closed: false },
+      { kind: 'today_out', closed: false },
+      { kind: 'today_out', closed: true },
+    ])
+    expect(q.bodies[1]!.items).toEqual([line('bread')])
+  })
+
+  it('a few left: the lines are cut to them in order', async () => {
+    const q = scripted(fail('daily_limit_reached', { date: '2026-12-26', items: [{ product_id: 'kofta', name: 'كفتة', requested: 4, left: 3, status: 'open' }] }), OK)
+    const result = await priceCart([line('kofta', 2, 'small'), line('kofta', 2, 'big')], null, q.call)
+    if (result.status !== 'priced') throw new Error(result.status)
+    expect(Object.values(result.issues)).toEqual([{ kind: 'reduced', to: 1 }])
+    expect(q.bodies[1]!.items).toEqual([line('kofta', 2, 'small'), line('kofta', 1, 'big')])
+  })
+})

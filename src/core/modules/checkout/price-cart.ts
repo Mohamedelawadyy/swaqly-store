@@ -1,5 +1,6 @@
 import type { CartLine, QuoteLive } from '../../contract'
-import { lineKey } from '../cart'
+import type { ProductInputProblem } from '../../contract/curated'
+import { itemKey, lineKey } from '../cart'
 import type { QuoteRequest, QuoteResult } from './quote.api'
 
 /*
@@ -7,7 +8,19 @@ import type { QuoteRequest, QuoteResult } from './quote.api'
  * Pure: it never touches storage. The caller saves `quantities` and shows `issues`.
  */
 
-export type LineIssue = { kind: 'unavailable' } | { kind: 'reduced'; to: number }
+export type LineIssue =
+  | { kind: 'unavailable' }
+  | { kind: 'reduced'; to: number }
+  /** 422 product_inputs_invalid: the line's answers were refused (backend reply 2026-12-25 §1.1); it is left out of the price. */
+  | { kind: 'inputs'; problems: ProductInputProblem[] }
+  /** 422 daily_limit_reached (backend reply 2026-12-25 §5.2): none of a daily menu's portions left that day, or the day is closed. */
+  | { kind: 'today_out'; closed: boolean }
+
+/** A line the quote leaves out until the shopper acts: it cannot be bought now, or its answers were refused. */
+export const isLeftOut = (issue: LineIssue | undefined) =>
+  issue?.kind === 'unavailable' || issue?.kind === 'inputs' || issue?.kind === 'today_out'
+
+const INPUT_REASONS = new Set<ProductInputProblem['reason']>(['required', 'too_long', 'not_a_number', 'out_of_range', 'not_a_choice', 'unknown_field', 'invalid'])
 export type CouponIssue = { code: string; message: string }
 /** The friend's code was refused (referral_invalid): it was dropped and the cart priced without it. */
 export type ReferralIssue = { message: string }
@@ -23,8 +36,8 @@ export type PricedCart =
     }
   | { status: 'all_unavailable'; issues: Record<string, LineIssue>; couponIssue: CouponIssue | null; referralIssue: ReferralIssue | null }
   | { status: 'winding_down'; message: string }
-  /** message '' = nothing came back: the page words it. */
-  | { status: 'failed'; message: string }
+  /** message '' = nothing came back: the page words it. code: the refusal's, when there was one (booking_required …). */
+  | { status: 'failed'; message: string; code?: string }
   | { status: 'empty' }
 
 const COUPON_REFUSALS = new Set(['coupon_invalid', 'coupon_first_order_only', 'coupon_used_up_for_customer'])
@@ -53,7 +66,7 @@ export async function priceCart(
     let changed = false
     for (const l of working) {
       const key = lineKey(l)
-      if (matches(l) && issues[key]?.kind !== 'unavailable') {
+      if (matches(l) && !isLeftOut(issues[key])) {
         issues[key] = { kind: 'unavailable' }
         delete quantities[key]
         changed = true
@@ -63,7 +76,7 @@ export async function priceCart(
   }
 
   for (let round = 0; round < lines.length + 2; round++) {
-    const items = working.filter((l) => issues[lineKey(l)]?.kind !== 'unavailable')
+    const items = working.filter((l) => !isLeftOut(issues[lineKey(l)]))
     if (items.length === 0) return { status: 'all_unavailable', issues, couponIssue, referralIssue }
 
     const result = await quote({ items, ...(code ? { coupon_code: code } : {}), ...(friend ? { referral_code: friend } : {}) })
@@ -86,27 +99,87 @@ export async function priceCart(
     } else if (result.code === 'variant_required' && typeof errors?.product_id === 'string') {
       const id = errors.product_id
       changed = markUnavailable((l) => l.product_id === id)
+    } else if (result.code === 'product_inputs_invalid' && Array.isArray(errors?.items)) {
+      // The problems name a product and variant, not one of its lines: every line of it is held back with them.
+      const byItem = new Map<string, ProductInputProblem[]>()
+      for (const raw of errors.items) {
+        const p = record(raw)
+        if (!p || typeof p.product_id !== 'string' || typeof p.key !== 'string') continue
+        const reason = INPUT_REASONS.has(p.reason as ProductInputProblem['reason']) ? (p.reason as ProductInputProblem['reason']) : 'invalid'
+        const problem: ProductInputProblem = {
+          product_id: p.product_id,
+          variant_id: typeof p.variant_id === 'string' ? p.variant_id : null,
+          key: p.key,
+          reason,
+          ...(typeof p.max_length === 'number' ? { max_length: p.max_length } : {}),
+          ...(typeof p.min_value === 'number' ? { min_value: p.min_value } : {}),
+          ...(typeof p.max_value === 'number' ? { max_value: p.max_value } : {}),
+        }
+        const key = itemKey(problem)
+        byItem.set(key, [...(byItem.get(key) ?? []), problem])
+      }
+      for (const l of working) {
+        const problems = byItem.get(itemKey(l))
+        const key = lineKey(l)
+        if (!problems || isLeftOut(issues[key])) continue
+        issues[key] = { kind: 'inputs', problems }
+        delete quantities[key]
+        changed = true
+      }
+    } else if (result.code === 'daily_limit_reached' && Array.isArray(errors?.items)) {
+      // Portions are counted per product (every variant and answer together): what is left goes to its lines in order.
+      for (const raw of errors.items) {
+        const p = record(raw)
+        if (!p || typeof p.product_id !== 'string') continue
+        const id = p.product_id
+        const open = p.status === 'open'
+        let left = open && typeof p.left === 'number' ? Math.max(0, p.left) : 0
+        for (const target of working) {
+          const key = lineKey(target)
+          if (target.product_id !== id || isLeftOut(issues[key])) continue
+          if (left <= 0) {
+            issues[key] = { kind: 'today_out', closed: p.status === 'closed' }
+            delete quantities[key]
+            changed = true
+          } else if (target.quantity > left) {
+            target.quantity = left
+            issues[key] = { kind: 'reduced', to: left }
+            quantities[key] = left
+            left = 0
+            changed = true
+          } else {
+            left -= target.quantity
+          }
+        }
+      }
     } else if (result.code === 'out_of_stock' && Array.isArray(errors?.items)) {
       for (const raw of errors.items) {
         const short = record(raw)
         if (!short || typeof short.product_id !== 'string' || typeof short.available !== 'number') continue
-        const key = lineKey({
+        const item = itemKey({
           product_id: short.product_id,
           variant_id: typeof short.variant_id === 'string' ? short.variant_id : null,
         })
-        const target = working.find((l) => lineKey(l) === key)
-        if (!target) continue
-        if (short.available <= 0) {
-          changed = markUnavailable((l) => lineKey(l) === key) || changed
-        } else if (target.quantity !== short.available) {
-          target.quantity = short.available
-          issues[key] = { kind: 'reduced', to: short.available }
-          quantities[key] = short.available
-          changed = true
+        // Stock is counted across the lines of one product (different answers): what is left goes to them in order.
+        let left = Math.max(0, short.available)
+        for (const target of working) {
+          const key = lineKey(target)
+          if (itemKey(target) !== item || isLeftOut(issues[key])) continue
+          if (left <= 0) {
+            changed = markUnavailable((l) => lineKey(l) === key) || changed
+          } else if (target.quantity > left) {
+            target.quantity = left
+            issues[key] = { kind: 'reduced', to: left }
+            quantities[key] = left
+            left = 0
+            changed = true
+          } else {
+            left -= target.quantity
+          }
         }
       }
     }
-    if (!changed) return { status: 'failed', message: result.message }
+    if (!changed) return { status: 'failed', message: result.message, code: result.code }
   }
   return { status: 'failed', message: '' }
 }

@@ -255,3 +255,41 @@ describe('saved coupon', () => {
     expect(saveCoupon(fakeWindow(memoryStorage(true)), host, 'SAVE10')).toBe(false)
   })
 })
+
+describe("the shopper's answers (inputs)", () => {
+  it('the same product with different answers is two lines; the same answers add up', () => {
+    const w = fakeWindow()
+    addToCart(w, host, { product_id: 'mug', variant_id: null, quantity: 1, inputs: { name: 'منى' } })
+    addToCart(w, host, { product_id: 'mug', variant_id: null, quantity: 1, inputs: { name: 'سارة' } })
+    addToCart(w, host, { product_id: 'mug', variant_id: null, quantity: 2, inputs: { name: 'منى' } })
+    expect(readCart(w, host)).toEqual([
+      { product_id: 'mug', variant_id: null, quantity: 3, inputs: { name: 'منى' } },
+      { product_id: 'mug', variant_id: null, quantity: 1, inputs: { name: 'سارة' } },
+    ])
+  })
+
+  it('answers in any order name the same line; a quote line keyed by its list matches the cart line', () => {
+    const cart = lineKey({ product_id: 'mug', variant_id: null, inputs: { size: 3, name: 'منى' } })
+    expect(lineKey({ product_id: 'mug', variant_id: null, inputs: { name: 'منى', size: 3 } })).toBe(cart)
+    expect(lineKey({ product_id: 'mug', variant_id: null, inputs: [{ key: 'name', value: 'منى' }, { key: 'size', value: 3 }] })).toBe(cart)
+    expect(lineKey({ product_id: 'mug', variant_id: null, inputs: {} })).toBe('mug:')
+  })
+
+  it('a quantity change and a remove touch only the line with those answers', () => {
+    const w = fakeWindow()
+    addToCart(w, host, { product_id: 'mug', variant_id: null, quantity: 1, inputs: { name: 'منى' } })
+    addToCart(w, host, { product_id: 'mug', variant_id: null, quantity: 1, inputs: { name: 'سارة' } })
+    setLineQuantity(w, host, { product_id: 'mug', variant_id: null, inputs: { name: 'سارة' } }, 4)
+    removeLines(w, host, [{ product_id: 'mug', variant_id: null, inputs: { name: 'منى' } }])
+    expect(readCart(w, host)).toEqual([{ product_id: 'mug', variant_id: null, quantity: 4, inputs: { name: 'سارة' } }])
+  })
+
+  it('unreadable answers are dropped when read back, the line kept', () => {
+    const w = fakeWindow()
+    w.localStorage.setItem(cartKey(host), JSON.stringify([{ product_id: 'mug', quantity: 1, inputs: { name: 'منى', bad: { x: 1 }, n: Infinity } }, { product_id: 'cup', quantity: 1, inputs: 'x' }]))
+    expect(readCart(w, host)).toEqual([
+      { product_id: 'mug', variant_id: null, quantity: 1, inputs: { name: 'منى' } },
+      { product_id: 'cup', variant_id: null, quantity: 1 },
+    ])
+  })
+})

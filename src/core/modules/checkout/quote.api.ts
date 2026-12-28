@@ -15,6 +15,10 @@ export type QuoteRequest = {
   shipping_address?: { region: string }
   use_credit?: boolean
   referral_code?: string
+  /** A menu store's delivery slot (its starts_at as listed): the portions are counted on its day. */
+  slot_starts_at?: string
+  /** One of the region's shipping methods (backend reply 2026-12-25 §5.1); left out, the zone's only method or own fee. */
+  shipping_method_id?: string
 }
 
 export type QuoteFailure = CallFailure
@@ -28,6 +32,8 @@ export async function fetchQuote(ctx: RequestContext, body: QuoteRequest, signal
     ...(body.shipping_address?.region ? { shipping_address: { region: body.shipping_address.region } } : {}),
     ...(body.use_credit ? { use_credit: true } : {}),
     ...(body.referral_code ? { referral_code: body.referral_code } : {}),
+    ...(body.slot_starts_at ? { slot_starts_at: body.slot_starts_at } : {}),
+    ...(body.shipping_method_id ? { shipping_method_id: body.shipping_method_id } : {}),
   }
   const headers = sessionToken ? { Authorization: `Bearer ${sessionToken}` } : undefined
   const result = await storefrontCall(ctx, 'POST', '/checkout/quote', { body: payload, signal, headers, accept: isQuoteLive })

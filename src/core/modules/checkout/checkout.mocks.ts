@@ -24,6 +24,31 @@ const region = (code: string, ar: string, en: string) => ({
   zone: { id: null, name: null, name_text: null },
 })
 
+/** The demo order as the number + phone lookup answers it. */
+export function lookupOrder() {
+  const address = order.shipping_address as Record<string, unknown> | null
+  return {
+    ...order,
+    access: 'lookup',
+    tracking_token: null,
+    customer_name: null,
+    customer_notes: null,
+    shipping_address: address
+      ? {
+          ...address,
+          city: null,
+          area: null,
+          street: null,
+          building: null,
+          notes: null,
+          alternate_phone: null,
+          national_address: null,
+        }
+      : null,
+    items: order.items.map((item) => ({ ...item, inputs: null })),
+  }
+}
+
 export const checkoutHandlers: HttpHandler[] = [
   http.post(apiUrl('/checkout/quote'), async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as Parameters<typeof mockQuote>[0]
@@ -50,17 +75,39 @@ export const checkoutHandlers: HttpHandler[] = [
     const phone = `+20${(body.phone ?? '').replace(/^0/, '')}`
     const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString()
     // The demo shopper's number (account.mocks.ts) has an account.
-    return ok({ verification_token: `proof-${phone}`, expires_at: expires, phone, has_account: phone === '+201001234567' })
+    return ok({
+      verification_token: `proof-${phone}`,
+      expires_at: expires,
+      phone,
+      has_account: phone === '+201001234567',
+    })
   }),
 
   http.get(apiUrl('/orders/track/:token'), ({ params }) =>
     params.token === order.tracking_token ? ok(order) : failWith(404, 'not_found', 'مش موجود', null),
   ),
 
+  // Read only since 14 December: no token, no name, notes or address lines (only region and country).
   http.get(apiUrl('/orders/:number'), ({ params, request }) => {
     const phone = (new URL(request.url).searchParams.get('phone') ?? '').replace(/^\+20/, '0')
-    return params.number === String(order.number) && phone === MOCK_LOOKUP_PHONE ? ok(order) : failWith(404, 'not_found', 'مش موجود', null)
+    return params.number === String(order.number) && phone === MOCK_LOOKUP_PHONE
+      ? ok(lookupOrder())
+      : failWith(404, 'not_found', 'مش موجود', null)
   }),
+
+  // Always 202 with no data, whether or not the order exists.
+  http.post(apiUrl('/orders/:number/send-link'), () =>
+    HttpResponse.json(
+      {
+        success: true,
+        message: 'لو الرقم صح، الرابط في الطريق.',
+        data: null,
+        errors: null,
+        code: 'tracking_link_requested',
+      },
+      { status: 202 },
+    ),
+  ),
 
   http.post(apiUrl('/orders/track/:token/:answer'), ({ params }) => {
     if (params.token !== order.tracking_token) return failWith(404, 'not_found', 'مش موجود', null)
@@ -71,7 +118,7 @@ export const checkoutHandlers: HttpHandler[] = [
         ...order,
         status: confirmed ? 'confirmed' : 'cancelled',
         confirmation_status: confirmed ? 'confirmed' : 'declined',
-        confirmation_can_answer: false,
+        confirmation_answer_state: 'closed',
       },
     })
   }),
@@ -80,7 +127,11 @@ export const checkoutHandlers: HttpHandler[] = [
     ok({
       country: 'EG',
       mode: 'flat',
-      regions: [region('EG-C', 'القاهرة', 'Cairo'), region('EG-GZ', 'الجيزة', 'Giza'), region('EG-ALX', 'الإسكندرية', 'Alexandria')],
+      regions: [
+        region('EG-C', 'القاهرة', 'Cairo'),
+        region('EG-GZ', 'الجيزة', 'Giza'),
+        region('EG-ALX', 'الإسكندرية', 'Alexandria'),
+      ],
     }),
   ),
 ]
