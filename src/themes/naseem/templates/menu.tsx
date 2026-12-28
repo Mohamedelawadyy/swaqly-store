@@ -14,6 +14,7 @@ const words = {
     choose: 'اختار',
     chooseLabel: (name: string) => `اختار ${name}`,
     soldOut: 'خلص',
+    soldOutToday: 'خلص النهارده',
     unavailable: 'مش متاح دلوقتي',
     failed: 'مقدرناش نحمّل المنيو، جرّب تاني',
     empty: 'لسه مفيش أصناف في المنيو',
@@ -29,6 +30,7 @@ const words = {
     choose: 'Choose',
     chooseLabel: (name: string) => `Choose ${name}`,
     soldOut: 'Sold out',
+    soldOutToday: 'Sold out today',
     unavailable: 'Not available now',
     failed: "Couldn't load the menu, try again",
     empty: 'Nothing on the menu yet',
@@ -120,7 +122,7 @@ function MenuRow({ product, locale }: { product: StorefrontProduct; locale: Loca
             {t.choose} ›
           </a>
         ) : (
-          <span className="nsm:text-sm nsm:text-muted">{action === 'sold_out' ? t.soldOut : t.unavailable}</span>
+          <span className="nsm:text-sm nsm:text-muted">{action === 'sold_out' ? t.soldOut : action === 'sold_out_today' ? t.soldOutToday : t.unavailable}</span>
         )}
       </div>
     </li>

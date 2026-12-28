@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { findVariant } from '../rules/purchase'
 import { cn } from './cn'
 import { go } from './navigate'
+import { inputName } from './input-name'
 
 interface Variant {
   id: string
@@ -21,8 +22,10 @@ interface AddToCartProps {
   /** Every option the shopper must choose, e.g. ['size']. */
   optionKeys: string[]
   optionNames: Record<string, string>
+  /** The product's questions (input_fields): their answers go with the line. */
+  inputs?: { key: string; kind: 'text' | 'number' | 'choice' }[]
   /** pickOption is a template: {name} is replaced with the option's name. */
-  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string; full: string }
+  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string; full: string; answer?: string }
   /** The phone's sticky bar: the same add, its message above the button; the in-page one handles the form's submit. */
   compact?: boolean
   /**
@@ -35,7 +38,7 @@ interface AddToCartProps {
 type Status = { tone: 'ok' | 'error'; text: string } | null
 
 /** Reads the product form, checks every option is chosen, and saves the line to the browser's cart. */
-export function AddToCart({ formId, productId, variants, optionKeys, optionNames, labels, compact, book }: AddToCartProps) {
+export function AddToCart({ formId, productId, variants, optionKeys, optionNames, inputs = [], labels, compact, book }: AddToCartProps) {
   const [status, setStatus] = useState<Status>(null)
 
   useEffect(() => {
@@ -65,15 +68,32 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
       form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(missing)}"]:not(:disabled)`)?.focus()
       return
     }
+    // The answers: the browser's own checks first (required, length, range), with its message on the field.
+    const answers: Record<string, string | number> = {}
+    for (const field of inputs) {
+      const el = form.elements.namedItem(inputName(field.key))
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement)) continue
+      if (!el.checkValidity()) {
+        setStatus({ tone: 'error', text: labels.answer ?? el.validationMessage })
+        el.focus()
+        el.reportValidity()
+        return
+      }
+      const value = el.value.trim()
+      if (value === '') continue
+      answers[field.key] = field.kind === 'number' ? Number(value) : value
+    }
+    const answered = Object.keys(answers).length > 0 ? { inputs: answers } : {}
     if (book) {
       const query = new URLSearchParams({ product: productId })
       if (variant) query.set('variant', variant.id)
+      if (answered.inputs) query.set('inputs', JSON.stringify(answered.inputs))
       query.set('from', book.from)
       go(`${book.href}?${query.toString()}`)
       return
     }
     const quantity = Number(data.get('quantity')) || 1
-    const saved = addToCart(window, storageScope(window), { product_id: productId, variant_id: variant?.id ?? null, quantity })
+    const saved = addToCart(window, storageScope(window), { product_id: productId, variant_id: variant?.id ?? null, quantity, ...answered })
     if (!saved.ok) setStatus({ tone: 'error', text: labels.cantSave })
     // Nothing added: the line was already at the most a line can hold.
     else if (saved.added === 0) setStatus({ tone: 'error', text: labels.full })

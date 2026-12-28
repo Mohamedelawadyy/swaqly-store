@@ -43,6 +43,60 @@ describe('Naseem productMain', () => {
     expect(screen.getByRole('radio', { name: 'M' })).toBeChecked()
   })
 
+  it('the size guide: a disclosure under the sizes with the chart, its unit and notes', () => {
+    const chart = {
+      id: 'c1',
+      source: 'category' as const,
+      name: 'قمصان رجالي',
+      unit: 'cm' as const,
+      columns: ['المقاس', 'الصدر', 'الطول'],
+      rows: [
+        ['S', '96', '70'],
+        ['M', '102', '72'],
+      ],
+      notes: 'لو بين مقاسين خد الأكبر.',
+    }
+    drawProduct({ size_chart_state: 'set', size_chart: chart })
+    const guide = screen.getByText('دليل المقاسات').closest('details')!
+    expect(guide).not.toHaveAttribute('open')
+    expect(form()).toContainElement(guide)
+    const table = within(guide).getByRole('table')
+    expect(within(table).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['المقاس', 'الصدر', 'الطول'])
+    expect(within(table).getByRole('rowheader', { name: 'M' })).toBeInTheDocument()
+    expect(within(table).getAllByRole('cell').map((c) => c.textContent)).toEqual(['96', '70', '102', '72'])
+    expect(table).toHaveTextContent('المقاسات بالسنتيمتر')
+    expect(guide).toHaveTextContent('لو بين مقاسين خد الأكبر.')
+  })
+
+  it('no size guide when the product has none or the store does not use them', () => {
+    drawProduct({ size_chart_state: 'none', size_chart: 'none' })
+    expect(screen.queryByText('دليل المقاسات')).toBeNull()
+    drawProduct({ size_chart_state: 'off', size_chart: 'none' })
+    expect(screen.queryByText('دليل المقاسات')).toBeNull()
+  })
+
+  it('a rental: the date picker instead of the quantity and the cart button, and the phone bar leads to it', () => {
+    const r = demo.productRender()
+    const base = demo.product()
+    const rental = { pricing_unit: 'day', min_units: 1, max_units: 7, check_in_time: '10:00', check_out_time: '10:00', grace_minutes: 0, security_deposit_amount: 0, id_check: 'none' }
+    const entity = { ...base, booking: { ...base.booking, state: 'bookable', rental } } as unknown as ProductEntity
+    draw(
+      <ProductMainV1
+        section={section}
+        data={r.data}
+        media={r.data.media}
+        store={demo.store()}
+        locale="ar"
+        entity={entity}
+        browser={{ apiUrl: 'http://api.test', store: 'demo', deviceId: null }}
+      />,
+    )
+    expect(screen.getByRole('region', { name: 'اختار أيام الإيجار' })).toBeInTheDocument()
+    expect(form().elements.namedItem('quantity')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'أضف للسلة' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'اختار الأيام' })).toHaveAttribute('href', '#nsm-rental')
+  })
+
   it('quantity input only when show_quantity is not false', () => {
     drawProduct()
     expect(form().elements.namedItem('quantity')).toHaveValue(1)
@@ -87,8 +141,8 @@ describe('Naseem productMain', () => {
   it.each([
     [{ purchasable: false }, 'غير متاح للشراء حاليًا'],
     [{ purchase_block: 'unknown_future_value' }, 'غير متاح للشراء حاليًا'],
-    [{ input_fields: [{}] }, 'المنتج ده محتاج بيانات إضافية، قريبًا'],
     [{ in_stock: false }, 'نفدت الكمية'],
+    [{ today_left: 0 }, 'خلص النهارده'],
   ] as const)('a product that cannot be bought: %o', (change, reason) => {
     drawProduct(change as Partial<ProductEntity>)
     const buttons = screen.getAllByRole('button', { name: reason })
@@ -122,5 +176,130 @@ describe('Naseem productMain', () => {
   it('English', () => {
     drawProduct({}, 'en')
     expect(screen.getByRole('group', { name: 'Size' })).toBeInTheDocument()
+  })
+
+  it('the questions in the form: text, number and choice, with the limits, optional and extra price', () => {
+    drawProduct({
+      input_fields: [
+        { key: 'name', label: 'الاسم على التيشيرت', kind: 'text', required: true, max_length: 12, min_value: 0, max_value: 0, choices: [], extra_price_amount: 5000 },
+        { key: 'number', label: 'الرقم', kind: 'number', required: false, max_length: 0, min_value: 1, max_value: 99, choices: [], extra_price_amount: 0 },
+        { key: 'wrap', label: 'التغليف', kind: 'choice', required: true, max_length: 0, min_value: 0, max_value: 0, choices: [{ value: 'gift', label: 'هدية' }], extra_price_amount: 0 },
+      ],
+    })
+    const name = screen.getByRole('textbox', { name: /الاسم على التيشيرت/ })
+    expect(name).toBeRequired()
+    expect(name).toHaveAttribute('maxlength', '12')
+    expect(name).toHaveAttribute('name', 'input:name')
+    expect(screen.getByText(`+${formatMoney(5000, 'EGP', 'ar')} للقطعة`.replace(/\s+/g, ' '))).toBeInTheDocument()
+    const number = screen.getByRole('spinbutton', { name: /الرقم/ })
+    expect(number).not.toBeRequired()
+    expect(number).toHaveAttribute('min', '1')
+    expect(number).toHaveAttribute('max', '99')
+    expect(screen.getByText('(اختياري)')).toBeInTheDocument()
+    const wrap = screen.getByRole('combobox', { name: /التغليف/ })
+    expect(wrap).toBeRequired()
+    expect(within(wrap).getByRole('option', { name: 'هدية' })).toHaveValue('gift')
+    expect(form().contains(wrap)).toBe(true)
+    expect(screen.getAllByRole('button', { name: 'أضف للسلة' })[0]).toBeEnabled()
+  })
+
+  it("a daily menu's portions left today; nothing while not limited", () => {
+    const { unmount } = drawProduct({ today_left: 4 })
+    expect(screen.getByText('فاضل 4 بس النهارده')).toBeInTheDocument()
+    unmount()
+    drawProduct({ today_left: 'not_limited' })
+    expect(screen.queryByText(/النهارده/)).toBeNull()
+  })
+
+  describe('offers and linked products', () => {
+    const offer = (over: Record<string, unknown>) =>
+      ({
+        id: 'of-1',
+        kind: 'quantity_tiers',
+        label: 'وفّر لما تشتري أكتر',
+        stacking: 'exclusive',
+        ends_at: null,
+        uses_left: null,
+        role: 'covered',
+        tiers: [],
+        buy_x_get_y: null,
+        bundle: null,
+        ...over,
+      }) as unknown as ProductEntity['offers'][number]
+    const card = (id: string, slug: string, name: string, purchase: 'simple' | 'has_variants') => ({
+      id,
+      slug,
+      name,
+      image: null,
+      price: { amount: 20000, compare_at_amount: null, currency: 'EGP' },
+      purchase,
+    })
+
+    it('the running offers with what each gives; nothing while there are none', () => {
+      drawProduct({
+        offers_state: 'listed',
+        offers: [
+          offer({ tiers: [{ min_quantity: 2, mode: 'percent', value: 10 }, { min_quantity: 3, mode: 'amount', value: 5000 }], uses_left: 7 }),
+          offer({ id: 'of-2', kind: 'buy_x_get_y', label: 'اشتري واكسب', stacking: 'with_coupon', buy_x_get_y: { buy_quantity: 2, get_quantity: 1, get_percent: 100, repeat: 'every_set' } }),
+        ],
+      })
+      const box = screen.getByRole('region', { name: 'عروض على المنتج ده' })
+      expect(within(box).getByText('وفّر لما تشتري أكتر')).toBeInTheDocument()
+      expect(within(box).getByText('2 قطع أو أكتر: خصم 10%')).toBeInTheDocument()
+      expect(within(box).getByText(`3 قطع أو أكتر: خصم ${formatMoney(5000, 'EGP', 'ar')}`.replace(/\s+/g, ' '))).toBeInTheDocument()
+      expect(within(box).getByText('فاضل 7')).toBeInTheDocument()
+      expect(within(box).getAllByText('مش بيتجمع مع كود خصم')).toHaveLength(1)
+      expect(within(box).getByText('اشتري 2 وخد 1 ببلاش على كل مجموعة')).toBeInTheDocument()
+    })
+
+    it('no offers box when the offers are off or none run', () => {
+      drawProduct({ offers_state: 'not_applicable', offers: [offer({})] })
+      expect(screen.queryByRole('region', { name: 'عروض على المنتج ده' })).toBeNull()
+    })
+
+    it('a bundle names its set and says when it is on hold', () => {
+      drawProduct({
+        offers_state: 'listed',
+        offers: [
+          offer({
+            kind: 'bundle',
+            label: 'طقم الصيف',
+            bundle: {
+              mode: 'fixed_price',
+              value: 70000,
+              state: 'member_unavailable',
+              members: [
+                { product_id: 'p1', variant_id: null, quantity: 1, name: 'شورت', slug: 'shorts', state: 'available' },
+                { product_id: 'p2', variant_id: null, quantity: 2, name: 'شراب', slug: 'socks', state: 'unavailable' },
+              ],
+            },
+          }),
+        ],
+      })
+      const box = screen.getByRole('region', { name: 'عروض على المنتج ده' })
+      expect(within(box).getByText(`المجموعة كلها بـ ${formatMoney(70000, 'EGP', 'ar')}`.replace(/\s+/g, ' '))).toBeInTheDocument()
+      expect(within(box).getByRole('link', { name: 'شورت' })).toHaveAttribute('href', '/products/shorts')
+      expect(within(box).queryByRole('link', { name: 'شراب' })).toBeNull()
+      expect(within(box).getByText(/العرض واقف/)).toBeInTheDocument()
+    })
+
+    it('bought together and related, each under its own heading; a list without cards draws nothing', () => {
+      drawProduct({
+        linked_products: {
+          state: 'listed',
+          frequently_bought_together: [card('c1', 'belt', 'حزام جلد', 'simple'), card('c2', 'shoes', 'جزمة', 'has_variants')],
+          related: [],
+        },
+      })
+      const together = screen.getByRole('region', { name: 'بيتشروا معاه كتير' })
+      expect(within(together).getByRole('link', { name: 'حزام جلد' })).toHaveAttribute('href', '/products/belt')
+      expect(within(together).getByRole('link', { name: 'جزمة' })).toHaveAttribute('href', '/products/shoes')
+      expect(screen.queryByRole('region', { name: 'ممكن يعجبك كمان' })).toBeNull()
+    })
+
+    it('a product list answer (detail_only) draws no linked lists', () => {
+      drawProduct({ linked_products: { state: 'detail_only', frequently_bought_together: [], related: [] } })
+      expect(screen.queryByRole('region', { name: 'بيتشروا معاه كتير' })).toBeNull()
+    })
   })
 })

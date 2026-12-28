@@ -2,10 +2,13 @@ import { act, fireEvent, render as draw, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addToCart, cartKey, readCart } from '@/core'
 import { AddToCart } from './add-to-cart'
+import { go } from './navigate'
 import { CartCount } from './cart-count'
 import { QuantityStepper } from './quantity-stepper'
 import { ShareButton } from './share-button'
 import { VariantPrice } from './variant-price'
+
+vi.mock('./navigate', () => ({ go: vi.fn() }))
 
 const FORM = 'f'
 const labels = { add: 'أضف للسلة', added: 'اتضاف للسلة ✓', pickOption: 'اختار {name}', cantSave: 'مش قادرين نحفظ السلة', unavailableChoice: 'الاختيار ده خلص', full: 'عندك أقصى كمية' }
@@ -98,6 +101,59 @@ describe('AddToCart', () => {
     fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
     expect(screen.getByText('مش قادرين نحفظ السلة')).toBeInTheDocument()
     expect(screen.queryByText('اتضاف للسلة ✓')).toBeNull()
+  })
+})
+
+describe('AddToCart with questions', () => {
+  const asks = [
+    { key: 'name', kind: 'text' as const },
+    { key: 'age', kind: 'number' as const },
+    { key: 'wrap', kind: 'choice' as const },
+  ]
+  function Questions() {
+    return (
+      <>
+        <input name="input:name" aria-label="الاسم" required maxLength={10} />
+        <input name="input:age" aria-label="السن" type="number" min={1} max={99} />
+        <select name="input:wrap" aria-label="التغليف" defaultValue="">
+          <option value="">من غير</option>
+          <option value="gift">هدية</option>
+        </select>
+      </>
+    )
+  }
+  const button = <AddToCart formId={FORM} productId="p" variants={[]} optionKeys={[]} optionNames={{}} inputs={asks} labels={{ ...labels, answer: 'كمّل البيانات' }} />
+
+  it('a required answer left empty: the message, focus on it, nothing added', () => {
+    draw(<Form><Questions />{button}</Form>)
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(screen.getByText('كمّل البيانات')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveFocus()
+    expect(readCart(window, location.host)).toEqual([])
+  })
+
+  it('answers go with the line: text trimmed, a number as a number, empty optional ones left out', () => {
+    draw(<Form><Questions />{button}</Form>)
+    fireEvent.change(screen.getByRole('textbox', { name: 'الاسم' }), { target: { value: '  منى ' } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'السن' }), { target: { value: '7' } })
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: null, quantity: 1, inputs: { name: 'منى', age: 7 } }])
+  })
+
+  it('a booked service carries its answers in the booking link', () => {
+    draw(
+      <Form>
+        <Questions />
+        <AddToCart formId={FORM} productId="p" variants={[]} optionKeys={[]} optionNames={{}} inputs={asks} labels={labels} book={{ href: '/book', from: 'cut' }} />
+      </Form>,
+    )
+    fireEvent.change(screen.getByRole('textbox', { name: 'الاسم' }), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'التغليف' }), { target: { value: 'gift' } })
+    fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+    const url = new URL(vi.mocked(go).mock.calls.at(-1)![0], 'https://shop.test')
+    expect(url.pathname).toBe('/book')
+    expect(JSON.parse(url.searchParams.get('inputs')!)).toEqual({ name: 'منى', wrap: 'gift' })
+    expect(readCart(window, location.host)).toEqual([])
   })
 })
 

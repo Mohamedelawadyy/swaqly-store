@@ -32,7 +32,8 @@ describe('the reviews island', () => {
     await act(async () => {})
     expect(screen.queryByText(copy.ar.loadingReviews)).toBeNull()
     await act(async () => seen!([{ isIntersecting: true }]))
-    expect(await screen.findByRole('button', { name: copy.ar.showMore })).toBeInTheDocument()
+    // The list's code loads lazily, cold in this first test: a busy machine needs more than the default second.
+    expect(await screen.findByRole('button', { name: copy.ar.showMore }, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('without IntersectionObserver it loads at once', async () => {

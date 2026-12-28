@@ -15,7 +15,7 @@ export function ProductTemplate(props: TemplateProps) {
   return (
     <>
       {resolved.map(({ section, Component }, i) => [
-        <Component key={section.id} section={section} data={render.data} media={render.data.media} store={store} locale={locale} entity={entity} />,
+        <Component key={section.id} section={section} data={render.data} media={render.data.media} store={store} locale={locale} entity={entity} browser={browser} />,
         i === at ? reviews : null,
       ])}
       {at === -1 ? reviews : null}

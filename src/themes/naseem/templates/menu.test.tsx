@@ -35,6 +35,12 @@ describe('Naseem menu', () => {
     expect(screen.getByText('مش متاح دلوقتي')).toBeInTheDocument()
   })
 
+  it("an item whose portions ran out today says so, with nothing to add", () => {
+    page([{ id: 'c', slug: 'c', name: 'وجبات', items: [{ ...tee, today_left: 0 }] }])
+    expect(screen.getByText('خلص النهارده')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: `أضف ${tee.name} للسلة` })).toBeNull()
+  })
+
   it('an item with choices links to its page with «اختار»', () => {
     page([{ id: 'c', slug: 'c', name: 'وجبات', items: [shirt] }])
     expect(screen.getByRole('link', { name: `اختار ${shirt.name}` })).toHaveAttribute('href', `/products/${shirt.slug}`)

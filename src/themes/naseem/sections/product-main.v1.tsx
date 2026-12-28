@@ -21,6 +21,12 @@ import { QuantityStepper } from '../ui/quantity-stepper'
 import { ShareButton } from '../ui/share-button'
 import { VariantPrice } from '../ui/variant-price'
 import { ProductSpecs, productSpecs } from '../ui/product-specs'
+import { LinkedCard } from '../ui/product-card'
+import { ProductInputs } from '../ui/product-inputs'
+import { ProductOffers } from '../ui/product-offers'
+import { SizeGuide } from '../ui/size-guide'
+import { RentalPicker } from '../ui/rental-picker'
+import { SectionHeader } from '../ui/section-header'
 import { Rating } from '../ui/rating'
 import { RichText } from '../ui/rich-text'
 
@@ -33,7 +39,7 @@ export const PRODUCT_FORM_ID = 'nsm-product-form'
 function blockedReason(state: PurchaseState, t: (typeof copy)['ar']): string | null {
   if (state === 'sold_out') return t.soldOut
   if (state === 'blocked') return t.unavailable
-  if (state === 'needs_input') return t.needsInput
+  if (state === 'sold_out_today') return t.soldOutToday
   return null
 }
 
@@ -95,7 +101,7 @@ function description(product: ProductEntity, locale: 'ar' | 'en') {
 }
 
 /** The product page's main part, drawn on the server: gallery, name, price, rating, the form, details and description. */
-export function ProductMainV1({ section, store, locale, entity }: SectionProps<Settings>) {
+export function ProductMainV1({ section, store, locale, entity, browser }: SectionProps<Settings>) {
   // Widened first: curated's product member of entity is never (see live-extensions).
   const product: StorefrontRender['entity'] | ProductEntity | undefined = entity
   if (!isProductEntity(product)) return null
@@ -103,10 +109,21 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
   const state = purchaseState(product)
   const reason = blockedReason(state, t)
   const specs = productSpecs(product, store.product_fields, t)
-  // A services store books a time for the service instead (spec 2026-12-22 services booking): no quantity.
-  const booking = isServices(store)
-  const showQuantity = section.settings.show_quantity !== false && !booking
+  // A rental (business-types §74.2): a stretch of days instead of a quantity, priced by the backend's quote.
+  const rental = product.booking?.state === 'bookable' && product.booking.rental ? product.booking.rental : null
+  // A bookable service (business-types §66.2), or any product of a services store: a time instead of a quantity.
+  const booking = !rental && (product.booking?.state === 'bookable' || (isServices(store) && !product.booking))
+  const showQuantity = section.settings.show_quantity !== false && !booking && !rental
   const about = description(product, locale)
+  // The store's linked products (on sale and in stock only); empty lists draw nothing.
+  const links = product.linked_products
+  const linked =
+    links?.state === 'listed'
+      ? [
+          { key: 'bought-together', title: t.boughtTogether, cards: links.frequently_bought_together },
+          { key: 'related', title: t.related, cards: links.related },
+        ].filter((group) => group.cards.length > 0)
+      : []
   // Plain data only: these props cross into client code.
   const buy = {
     formId: PRODUCT_FORM_ID,
@@ -114,8 +131,9 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
     variants: product.variants.map(({ id, options, in_stock }) => ({ id, options, in_stock })),
     optionKeys: optionKeys(product),
     optionNames: t.optionNames,
+    inputs: product.input_fields.map(({ key, kind }) => ({ key, kind })),
     book: booking ? { href: localizedHref(locale, '/book'), from: product.slug } : undefined,
-    labels: { add: booking ? t.bookTime : t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full },
+    labels: { add: booking ? t.bookTime : t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full, answer: t.inputAnswer },
   }
 
   return (
@@ -133,18 +151,30 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
                 {product.category.name}
               </a>
             ) : null}
-            {product.brand ? <p className="nsm:text-sm nsm:font-bold nsm:text-accent-text">{product.brand}</p> : null}
+            {product.brand?.name ? <p className="nsm:text-sm nsm:font-bold nsm:text-accent-text">{product.brand.name}</p> : null}
             <h1 className="nsm:text-2xl nsm:font-bold nsm:leading-snug nsm:tracking-tight nsm:text-balance nsm:md:text-4xl">{product.name}</h1>
             <Rating product={product} labels={t} />
           </div>
 
           <div className="nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-brand-soft nsm:px-5 nsm:py-4 nsm:shadow-soft">
             <ProductPrice product={product} locale={locale} />
+            {/* A daily menu's portions for the store's today (0 shows on the button instead). */}
+            {typeof product.today_left === 'number' && product.today_left > 0 && !reason ? (
+              <p className="nsm:mt-2 nsm:text-sm nsm:font-bold nsm:text-accent-text">{t.leftToday(product.today_left)}</p>
+            ) : null}
           </div>
+
+          {product.offers_state === 'listed' ? (
+            <ProductOffers offers={product.offers} currency={product.price.currency} locale={locale} timeZone={store.timezone} />
+          ) : null}
 
           <form id={PRODUCT_FORM_ID} className="nsm:flex nsm:flex-col nsm:gap-5 nsm:rounded-theme-l nsm:border nsm:border-line/60 nsm:bg-surface nsm:p-5 nsm:shadow-card">
             <input type="hidden" name="product_id" value={product.id} />
             <OptionPicker groups={optionGroups(product.variants)} names={t.optionNames} soldOut={t.soldOutOption} />
+            {product.size_chart_state === 'set' && product.size_chart !== 'none' ? (
+              <SizeGuide chart={product.size_chart} labels={{ sizeGuide: t.sizeGuide, unit: t.sizeUnit }} />
+            ) : null}
+            <ProductInputs fields={product.input_fields} currency={product.price.currency} locale={locale} />
             {showQuantity && !reason ? (
               <div className="nsm:flex nsm:items-center nsm:gap-3">
                 <label className="nsm:flex nsm:items-center nsm:gap-3 nsm:text-sm nsm:font-bold">
@@ -162,7 +192,25 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
                 <QuantityStepper formId={PRODUCT_FORM_ID} labels={{ increase: t.increase, decrease: t.decrease }} />
               </div>
             ) : null}
-            {reason ? (
+            {rental && !reason ? (
+              browser ? (
+                <RentalPicker
+                  browser={browser}
+                  locale={locale}
+                  formId={PRODUCT_FORM_ID}
+                  productId={product.id}
+                  slug={product.slug}
+                  variants={buy.variants}
+                  optionKeys={buy.optionKeys}
+                  optionNames={t.optionNames}
+                  terms={rental}
+                  currency={product.price.currency}
+                  timeZone={store.timezone ?? 'Africa/Cairo'}
+                  bookHref={localizedHref(locale, '/book')}
+                  labels={t.rental}
+                />
+              ) : null
+            ) : reason ? (
               <button
                 type="button"
                 disabled
@@ -205,6 +253,18 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
           ) : null}
         </div>
       </Container>
+      {linked.map(({ key, title, cards }) => (
+        <section key={key} aria-labelledby={`nsm-${key}`} className="nsm:pt-12">
+          <Container>
+            <SectionHeader id={`nsm-${key}`} title={title} />
+            <div className="nsm:grid nsm:grid-cols-2 nsm:gap-x-4 nsm:gap-y-8 nsm:md:grid-cols-4 nsm:md:gap-5">
+              {cards.map((card) => (
+                <LinkedCard key={card.id} card={card} locale={locale} quickAdd={!booking} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      ))}
       {reason ? null : (
         // Phones: the price and button stay in reach. It adds through the same form; theme.css keeps the page's end clear of it.
         <div
@@ -215,7 +275,16 @@ export function ProductMainV1({ section, store, locale, entity }: SectionProps<S
             <ProductPrice product={product} locale={locale} />
           </div>
           <div className="nsm:flex-1">
-            <AddToCart {...buy} compact />
+            {rental ? (
+              <a
+                href="#nsm-rental"
+                className="nsm:inline-flex nsm:min-h-12 nsm:w-full nsm:items-center nsm:justify-center nsm:rounded-theme nsm:bg-brand nsm:px-7 nsm:font-bold nsm:text-on-primary"
+              >
+                {t.rentalPick}
+              </a>
+            ) : (
+              <AddToCart {...buy} compact />
+            )}
           </div>
         </div>
       )}

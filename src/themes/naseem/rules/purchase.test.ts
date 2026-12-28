@@ -17,6 +17,14 @@ describe('menuAction', () => {
     expect(menuAction(live({ input_fields: [{}] }))).toBe('choose')
   })
   it('sold out', () => expect(menuAction({ ...tee, in_stock: false })).toBe('sold_out'))
+  it("today's portions gone: sold out today, whatever purchasable says; not limited adds", () => {
+    expect(menuAction({ ...tee, today_left: 0 })).toBe('sold_out_today')
+    expect(menuAction({ ...tee, today_left: 3 })).toBe('add')
+    expect(menuAction({ ...tee, today_left: 'not_limited' })).toBe('add')
+    expect(canQuickAdd({ ...tee, today_left: 0 })).toBe(false)
+    expect(purchaseState({ ...demo.product(), today_left: 0 })).toBe('sold_out_today')
+    expect(purchaseState({ ...demo.product(), today_left: 0, in_stock: false })).toBe('sold_out')
+  })
   it('not buyable now comes first', () => {
     expect(menuAction(live({ purchasable: false }))).toBe('unavailable')
     expect(menuAction({ ...live({ purchase_block: 'paused' }), in_stock: false })).toBe('unavailable')
@@ -40,13 +48,13 @@ describe('canQuickAdd', () => {
 
 describe('purchaseState', () => {
   it('available', () => expect(purchaseState(demo.product())).toBe('available'))
-  it('needs_input comes first', () =>
-    expect(purchaseState({ ...demo.product(), input_fields: [{}], purchasable: false, in_stock: false })).toBe(
-      'needs_input',
+  it('a product with questions can be bought: its answers go with the line', () =>
+    expect(purchaseState({ ...demo.product(), input_fields: [{ key: 'name', label: 'الاسم', kind: 'text' as const, required: true, max_length: 20, min_value: 0, max_value: 0, choices: [], extra_price_amount: 0 }] })).toBe(
+      'available',
     ))
   it('blocked when not purchasable or for any purchase_block other than none', () => {
     expect(purchaseState({ ...demo.product(), purchasable: false, in_stock: false })).toBe('blocked')
-    expect(purchaseState({ ...demo.product(), purchase_block: 'some_future_reason' })).toBe('blocked')
+    expect(purchaseState({ ...demo.product(), purchase_block: 'sample_product' })).toBe('blocked')
   })
   it('sold_out last', () => expect(purchaseState({ ...demo.product(), in_stock: false })).toBe('sold_out'))
 })
