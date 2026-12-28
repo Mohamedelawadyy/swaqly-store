@@ -60,6 +60,7 @@ export default tseslint.config(
       'tooling/lint-fixtures/**',
       'src/core/contract/schema.d.ts',
       'src/core/contract/curated.ts',
+      'src/core/contract/types/**',
       'public/**',
       'next-env.d.ts',
     ],

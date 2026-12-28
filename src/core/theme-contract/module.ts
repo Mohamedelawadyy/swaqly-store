@@ -27,6 +27,8 @@ export interface SectionProps<S = Record<string, unknown>> {
   entity?: StorefrontRender['entity'] | ProductEntity
   /** Top-level categories for navigation: given to header and footer sections only. */
   nav?: Category[]
+  /** For islands that call the API from the browser (a rental's dates and quote): the product page's sections. */
+  browser?: { apiUrl: string; store: string; deviceId: string | null }
 }
 
 export type SectionComponent = (props: SectionProps<any>) => ReactNode
@@ -39,7 +41,7 @@ export interface TemplateProps {
   categories?: Category[]
   /** The products list: category and search pages only (the app loads it from the URL). */
   listing?: CatalogListing
-  /** For islands that call the API from the browser ("show more"): category and search pages only. */
+  /** For islands that call the API from the browser ("show more", reviews, a rental's dates): category, search and product pages. */
   browser?: { apiUrl: string; store: string; deviceId: string | null }
 }
 

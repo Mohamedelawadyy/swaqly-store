@@ -10,6 +10,8 @@ const page = (slug: string, id: string, over: Partial<PageEntity>): PageEntity =
   title: { ar: '', en: '' },
   body: { ar: '', en: '' },
   template_suffix: 'default',
+  kind: 'standard',
+  landing: null,
   seo: { title: { ar: '', en: '' }, description: { ar: '', en: '' } },
   status: 'published',
   published_at: '2026-11-01T10:00:00Z',

@@ -24,7 +24,8 @@ function productPage(path: string, entity: Record<string, unknown>): StorefrontR
 /** basic-t-shirt from the related products, with the live fields the related list leaves out filled in. */
 function tShirt(): StorefrontRender {
   const base = Object.values(product.data.products).find((p) => p.slug === 'basic-t-shirt')!
-  return productPage('/products/basic-t-shirt', {
+  // Defaults for the page's own fields, in case the fixture's list entry lacks them; the entry's own values win.
+  const pageFields: Record<string, unknown> = {
     brand: null,
     description_format: 'text',
     description_text: base.description,
@@ -32,9 +33,8 @@ function tShirt(): StorefrontRender {
     purchase_block: 'none',
     input_fields: [],
     seo: { title: { ar: base.name, en: base.name }, description: { ar: '', en: '' } },
-    ...base,
-    type: 'product',
-  })
+  }
+  return productPage('/products/basic-t-shirt', { ...pageFields, ...base, type: 'product' })
 }
 
 const soldOut = () =>

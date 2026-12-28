@@ -45,7 +45,7 @@ export function productJsonLd(product: ProductEntity, url: string): string {
     name: product.name,
     image: product.images.length > 0 ? product.images : undefined,
     description: product.description_text ?? undefined,
-    brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+    brand: product.brand?.name ? { '@type': 'Brand', name: product.brand.name } : undefined,
     offers,
     aggregateRating: rating
       ? { '@type': 'AggregateRating', ratingValue: rating.average, reviewCount: rating.count }

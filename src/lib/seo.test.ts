@@ -29,13 +29,13 @@ describe('productJsonLd', () => {
 
   it('a product the store will not sell now is OutOfStock, even in stock', () => {
     expect(ld({ ...shirt, purchasable: false }).offers.availability).toBe('https://schema.org/OutOfStock')
-    expect(ld({ ...shirt, purchase_block: 'paused' }).offers.availability).toBe('https://schema.org/OutOfStock')
+    expect(ld({ ...shirt, purchase_block: 'sample_product' }).offers.availability).toBe('https://schema.org/OutOfStock')
     const variants = shirt.variants.map((v, i) => ({ ...v, price_amount: 45000 + i * 5000 }))
     expect(ld({ ...shirt, variants, purchasable: false }).offers.availability).toBe('https://schema.org/OutOfStock')
   })
 
   it('a product with questions stays InStock: the merchant sells it, only the cart cannot carry the answers yet', () =>
-    expect(ld({ ...shirt, input_fields: [{ key: 'name' }] }).offers.availability).toBe('https://schema.org/InStock'))
+    expect(ld({ ...shirt, input_fields: [{ key: 'name', label: 'الاسم', kind: 'text' as const, required: true, max_length: 20, min_value: 0, max_value: 0, choices: [], extra_price_amount: 0 }] }).offers.availability).toBe('https://schema.org/InStock'))
 
   it('no aggregateRating when count is 0, nor when ratings are off', () => {
     expect(ld(shirt).aggregateRating).toBeUndefined()
@@ -59,7 +59,7 @@ describe('productJsonLd', () => {
   })
 
   it('name, images and brand', () => {
-    const out = ld({ ...shirt, images: ['https://x.test/a.jpg'], brand: 'Nile' })
+    const out = ld({ ...shirt, images: ['https://x.test/a.jpg'], brand: { id: 'b1', slug: 'nile', name: 'Nile' } })
     expect(out).toMatchObject({
       '@context': 'https://schema.org',
       '@type': 'Product',

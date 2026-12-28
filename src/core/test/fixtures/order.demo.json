@@ -1,5 +1,6 @@
 {
   "number": 10482,
+  "access": "link",
   "tracking_token": "demo-token",
   "status": "pending",
   "payment_method": "cod",
@@ -30,7 +31,7 @@
   "shipping_fee_basis": "flat",
   "shipping_zone": { "id": null, "name": null, "name_text": null },
   "confirmation_status": "not_applicable",
-  "confirmation_can_answer": false,
+  "confirmation_answer_state": "closed",
   "customer_notes": null,
   "items": [
     {

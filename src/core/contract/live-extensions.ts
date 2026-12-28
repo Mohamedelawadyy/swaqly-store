@@ -1,24 +1,15 @@
-import type { Bilingual, Quote, StorefrontProduct, StorefrontRender } from './curated'
+import type { Quote, StorefrontProduct, StorefrontRender } from './curated'
 
 /*
- * Sent by the live backend (checked 12 Dec 2026 on GET /storefront/render) but not yet in docs/frontend/types.ts or
- * the OpenAPI, so not in the generated curated.ts. Ask the backend to document them; then delete this file.
+ * Once the live backend's fields that the docs lacked (checked 12–15 Dec 2026). The 25 December contract documents
+ * them all, so the product and quote types below are the contract's own, kept under their old names; what is left
+ * here is the guards and the checkout form reader.
  */
 
-/** Only 'none' has been seen. Any other value means "cannot be bought now", whatever its name. */
-export type PurchaseBlock = 'none' | (string & {})
+/** 'none' or 'sample_product' (a starter store's product: checkout refuses it). Anything but 'none' = cannot be bought. */
+export type PurchaseBlock = StorefrontProduct['purchase_block']
 
-export interface StorefrontProductLive extends StorefrontProduct {
-  brand: string | null
-  description_format: 'text' | 'html'
-  description_text: string | null
-  purchasable: boolean
-  purchase_block: PurchaseBlock
-  /** Questions the shopper answers when buying. Shape undocumented: only "is it empty" is used. */
-  input_fields: unknown[]
-  /** Undocumented, so it may be missing, or lack a language: the page falls back to the product's name. */
-  seo?: { title?: Partial<Bilingual>; description?: Partial<Bilingual> } | null
-}
+export type StorefrontProductLive = StorefrontProduct
 
 /**
  * The product a product page is about. curated.ts types it as { type: 'product' } & StorefrontProduct, whose own type
@@ -38,18 +29,10 @@ export function isProductEntity(
   )
 }
 
-/** Seen on POST /storefront/checkout/quote (14 Dec 2026): state 'remaining' or 'not_applicable' so far. */
-export interface QuoteRemaining {
-  state: 'remaining' | (string & {})
-  amount: number
-}
+/** min_order_remaining / free_shipping_remaining: not_applicable · remaining · reached, measured after discounts. */
+export type QuoteRemaining = Quote['min_order_remaining']
 
-export interface QuoteLive extends Quote {
-  free_shipping_remaining: QuoteRemaining
-  min_order_remaining: QuoteRemaining
-  can_place: boolean
-  can_place_reason: string
-}
+export type QuoteLive = Quote
 
 /** A quote answer we can draw: the lines and the three amounts the summary needs. */
 export function isQuoteLive(value: unknown): value is QuoteLive {
