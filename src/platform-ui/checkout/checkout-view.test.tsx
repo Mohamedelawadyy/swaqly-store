@@ -438,7 +438,9 @@ describe('placing the order', () => {
     fireEvent.click(confirm())
     await waitFor(() => expect(navigated).toEqual(['/orders/track/demo-token?placed=1']))
     expect(sent[0]!.body).toMatchObject({ customer: { name: 'منى', phone: '01001234567' }, payment_method: 'cod' })
-    expect(sent[0]!.body).not.toHaveProperty('website')
+    // The hidden field always goes, empty; no token while the store's bot check is off.
+    expect(sent[0]!.body.website).toBe('')
+    expect(sent[0]!.body).not.toHaveProperty('form_token')
     expect(readCart(window, location.host)).toEqual([])
     expect(localStorage.getItem(`souqly:coupon:${location.host}`)).toBeNull()
     expect(sessionStorage.getItem(`souqly:checkout-draft:${location.host}`)).toBeNull()
@@ -557,6 +559,69 @@ describe('placing the order', () => {
     await waitFor(() => expect(alert).toHaveFocus())
     expect(localStorage.getItem(cartKey(location.host))).not.toBeNull()
     expect(navigated).toHaveLength(0)
+  })
+
+  it('with the bot check on: the token taken on opening goes with the order, the code request and the retry', async () => {
+    const tokens: string[] = []
+    const otp: Record<string, unknown>[] = []
+    server.use(
+      http.get(`${API}/storefront/checkout/form-token`, () => {
+        const issued = Date.now()
+        tokens.push(`ft-${tokens.length + 1}`)
+        return envelope({
+          form_token: tokens[tokens.length - 1],
+          issued_at: new Date(issued).toISOString(),
+          usable_from: new Date(issued + 200).toISOString(),
+          expires_at: new Date(issued + 3_600_000).toISOString(),
+          max_uses: 5,
+          mode: 'on',
+          min_fill_seconds: 1,
+          honeypot_field: 'website',
+          turnstile: 'off',
+        })
+      }),
+      http.post(`${API}/storefront/otp/request`, async ({ request }) => {
+        otp.push((await request.json()) as Record<string, unknown>)
+        return envelope({ expires_in: 300, resend_in: 60 })
+      }),
+    )
+    answerOrders(() => HttpResponse.error())
+    await ready('01000000009', { botCheck: true })
+    await waitFor(() => expect(tokens).toEqual(['ft-1']))
+    fireEvent.click(confirm())
+    await screen.findByText(copy.messages.network)
+    // The retry after a dropped connection: the same token, the same key.
+    fireEvent.click(confirm())
+    const dialog = await screen.findByRole('dialog')
+    expect(sent[0]!.body).toMatchObject({ form_token: 'ft-1', website: '' })
+    expect(sent[1]!.body).toMatchObject({ form_token: 'ft-1', website: '' })
+    expect(sent[1]!.key).toBe(sent[0]!.key)
+    await waitFor(() => expect(otp).toEqual([{ phone: '01000000009', form_token: 'ft-1', website: '' }]))
+    fireEvent.change(within(dialog).getByLabelText(copy.otpLabel), { target: { value: '123456' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: copy.otpSubmit }))
+    await waitFor(() => expect(sent).toHaveLength(3))
+    expect(sent[2]!.body).toMatchObject({ form_token: 'ft-1', website: '' })
+    expect(tokens).toHaveLength(1)
+  })
+
+  it('with the bot check on: after "not accepted" the next try takes a new token', async () => {
+    let n = 0
+    server.use(
+      http.get(`${API}/storefront/checkout/form-token`, () => {
+        n += 1
+        const issued = Date.now()
+        return envelope({ form_token: `ft-${n}`, issued_at: new Date(issued).toISOString(), usable_from: new Date(issued).toISOString(), expires_at: new Date(issued + 3_600_000).toISOString(), max_uses: 5, mode: 'on', min_fill_seconds: 1, honeypot_field: 'website', turnstile: 'off' })
+      }),
+    )
+    answerOrders(() =>
+      HttpResponse.json({ success: false, message: 'تواصل مع المتجر', data: null, errors: null, code: 'order_not_accepted' }, { status: 422 }),
+    )
+    await ready('01001234567', { botCheck: true })
+    fireEvent.click(confirm())
+    await screen.findByText(copy.messages.notAccepted)
+    fireEvent.click(confirm())
+    await waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent.map((s) => s.body.form_token)).toEqual(['ft-1', 'ft-2'])
   })
 
   it('a filled honeypot sends nothing and looks busy', async () => {

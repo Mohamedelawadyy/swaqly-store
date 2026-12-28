@@ -15,7 +15,7 @@ describe('requestOtp', () => {
       }),
     )
     expect(await requestOtp(ctx, '01000000009')).toEqual({ ok: true, status: 200, data: { expires_in: 300, resend_in: 60 } })
-    expect(sent).toEqual({ phone: '01000000009' })
+    expect(sent).toEqual({ phone: '01000000009', website: '' })
   })
 })
 

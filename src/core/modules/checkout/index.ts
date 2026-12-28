@@ -12,6 +12,7 @@ export {
   type ExchangeAnswer,
 } from './orders.api'
 export { requestOtp, verifyOtp } from './otp.api'
+export { fetchFormToken, type BotFields } from './form-token.api'
 export { fetchRegions } from './regions.api'
 export { fetchSlots, SLOT_REFUSALS } from './slots.api'
 export { normalizePhone } from './phone'

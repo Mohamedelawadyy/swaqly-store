@@ -45,6 +45,7 @@ async function AccountContent({ params, searchParams }: { params: Params; search
         locale={locale}
         deviceId={jar.get(DEVICE_COOKIE)?.value ?? null}
         country={bundle.value.store.country}
+        botCheck={shop.order_protection?.bot_check === 'on'}
         path={section.map((s) => decodeURIComponent(s))}
         signup={query.signup === '1'}
         next={query.next === 'checkout' ? 'checkout' : null}

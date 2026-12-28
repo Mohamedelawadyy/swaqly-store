@@ -56,6 +56,7 @@ import { dialCode, Field, fieldDomId } from './field'
 import { forgetFriendCode } from './friend-cookie'
 import { buildForm, missingRequired, toOrderBody, type FieldId, type FormField, type FormValues } from './form-model'
 import { codeNoteOf } from '../offers'
+import { useFormToken } from './form-token'
 import { OtpDialog } from './otp-dialog'
 import { nextStep } from './submit'
 import { MethodPicker, METHODS_ID } from './method-picker'
@@ -83,6 +84,8 @@ export type CheckoutShop = {
   coupons: boolean
   /** A menu store's delivery slots while store.slots.mode is required: the dates on offer, the store's own. */
   slots?: { dates: string[] } | null
+  /** store.order_protection.bot_check is on: the order and the code request carry the form's token (reply §1.6). */
+  botCheck?: boolean
 }
 
 type Props = {
@@ -245,6 +248,7 @@ export function CheckoutView({
     () => ({ apiUrl, store, locale, deviceId: deviceId ?? undefined }),
     [apiUrl, store, locale, deviceId],
   )
+  const formToken = useFormToken(ctx, !!shop.botCheck)
   const host = () => storageScope(window)
 
   const own = <T,>(write: () => T): T => {
@@ -673,7 +677,9 @@ export function CheckoutView({
     const proof =
       readPhoneProof(window, host, phone) ??
       (remembered && phone && remembered.phones.includes(normalizePhone(phone)) ? remembered.token : null)
-    const full: PlaceOrderInput = proof ? { ...body, phone_verification_token: proof } : body
+    // The bot check's token (waited for until it may be sent) and the hidden field, empty: neither changes the attempt's key.
+    const bot = await formToken.take()
+    const full: PlaceOrderInput = { ...(proof ? { ...body, phone_verification_token: proof } : body), ...bot }
     const key = attemptKey(window, host, fingerprint(full))
     const token = session?.token ?? null
     const result = await placeOrder(ctx, full, key, token)
@@ -763,6 +769,8 @@ export function CheckoutView({
           setAlert({ text: copy.startTaken, whatsapp: false })
           break
         }
+        // Never told why: the token may be the reason, so the next try takes a new one.
+        if (step.message === 'notAccepted') formToken.forget()
         const text = step.message === 'holiday' ? holidayText() : step.serverMessage || copy.messages[step.message]
         if (step.message === 'regionInvalid' || step.message === 'regionNotServed') {
           setErrors((before) => ({ ...before, region: copy.messages[step.message] }))
@@ -1280,6 +1288,7 @@ export function CheckoutView({
         dial={dialCode(shop.country)}
         ctx={ctx}
         copy={copy}
+        bot={() => formToken.take()}
         onVerified={verified}
         phoneFieldId={fieldDomId('phone')}
         onChangePhone={closeCode}

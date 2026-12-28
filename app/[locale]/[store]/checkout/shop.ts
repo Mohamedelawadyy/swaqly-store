@@ -31,5 +31,7 @@ export function shopOf(store: PublicStore, locale: Locale): CheckoutShop {
     coupons: store.capabilities?.coupons !== 'off',
     // A menu store asks for a delivery time (backend reply 2026-12-25 §5.3).
     slots: store.slots?.mode === 'required' && Array.isArray(store.slots.dates) ? { dates: store.slots.dates } : null,
+    // The bot check (reply §1.6): a backend without order_protection asks for no token.
+    botCheck: store.order_protection?.bot_check === 'on',
   }
 }

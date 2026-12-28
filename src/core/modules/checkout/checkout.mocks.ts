@@ -69,6 +69,22 @@ export const checkoutHandlers: HttpHandler[] = [
 
   http.post(apiUrl('/otp/request'), () => ok({ expires_in: 300, resend_in: 60 })),
 
+  // The bot check's token (reply §1.6): usable a second after it is issued, an hour, 5 requests.
+  http.get(apiUrl('/checkout/form-token'), () => {
+    const issued = Date.now()
+    return ok({
+      form_token: `ft-${issued}`,
+      issued_at: new Date(issued).toISOString(),
+      usable_from: new Date(issued + 1000).toISOString(),
+      expires_at: new Date(issued + 3_600_000).toISOString(),
+      max_uses: 5,
+      mode: 'on',
+      min_fill_seconds: 1,
+      honeypot_field: 'website',
+      turnstile: 'off',
+    })
+  }),
+
   http.post(apiUrl('/otp/verify'), async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as { phone?: string; code?: string }
     if (body.code !== MOCK_OTP_CODE) return failWith(422, 'otp_invalid', 'الكود غلط', { attempts_left: 2 })

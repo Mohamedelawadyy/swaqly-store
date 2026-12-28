@@ -138,6 +138,32 @@ describe('signed out', () => {
     expect(JSON.parse(localStorage.getItem(KEY)!).customer.name).toBe('سارة')
   })
 
+  it('sign up with the bot check on: the code request carries the token taken when the form opened', async () => {
+    const asked: Record<string, unknown>[] = []
+    let tokens = 0
+    server.use(
+      http.get(`${API}/storefront/checkout/form-token`, () => {
+        tokens += 1
+        return undefined
+      }),
+      http.post(`${API}/storefront/otp/request`, async ({ request }) => {
+        asked.push((await request.clone().json()) as Record<string, unknown>)
+        return undefined
+      }),
+    )
+    draw(
+      <AccountView apiUrl={API} store="demo" locale="ar" deviceId="device-1" country="EG" path={[]} signup next={null} copy={copy} botCheck navigate={(url) => navigated.push(url)} />,
+    )
+    await screen.findByRole('heading', { level: 1, name: copy.signUpTitle })
+    await waitFor(() => expect(tokens).toBe(1))
+    type(copy.phone, MOCK_NEW_PHONE)
+    fireEvent.click(screen.getByRole('button', { name: copy.sendCode }))
+    await screen.findByLabelText(copy.codeLabel, {}, { timeout: 3000 })
+    expect(asked).toHaveLength(1)
+    expect(asked[0]).toMatchObject({ website: '' })
+    expect(String(asked[0]!.form_token)).toMatch(/^ft-/)
+  })
+
   it('sign up with a number that has an account offers sign in and reset', async () => {
     view(['register'])
     await screen.findByRole('heading', { name: copy.signUpTitle })

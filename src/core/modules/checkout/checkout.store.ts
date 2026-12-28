@@ -66,10 +66,15 @@ export function forgetAttempt(target: Window, host: string): void {
   memoryAttempts.get(target)?.delete(host)
 }
 
-/** Stable JSON (sorted keys) of the body without the phone proof: the proof arriving does not make a new attempt. */
+/**
+ * Stable JSON (sorted keys) of the body without the phone proof and the bot check's fields: the proof arriving, or a fresh
+ * form token, does not make a new attempt (a retry must land on the same order).
+ */
 export function fingerprint(body: PlaceOrderInput): string {
   const rest: Record<string, unknown> = { ...body }
   delete rest.phone_verification_token
+  delete rest.form_token
+  delete rest.website
   return JSON.stringify(sorted(rest))
 }
 

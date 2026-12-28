@@ -8,6 +8,7 @@ import { readPhoneProof, requestOtp, savePhoneProof, verifyOtp } from '@/core/mo
 import type { CallFailure } from '@/core/modules/checkout'
 import type { RequestContext } from '@/core/shared/http/request-context'
 import { dialCode } from '../checkout/field'
+import { useFormToken } from '../checkout/form-token'
 import { readPhone } from '../lookup/lookup-form'
 import type { AccountCopy } from './copy'
 import { strongEnough, type AuthScreen } from './sections'
@@ -24,6 +25,8 @@ type Common = {
   country: string
   onSignedIn: (session: CustomerSession) => void
   onScreen: (screen: AuthScreen) => void
+  /** store.order_protection.bot_check is on: the code request carries the form's token (reply §1.6). */
+  botCheck?: boolean
 }
 
 const fill = (template: string, values: Record<string, string | number>) =>
@@ -221,7 +224,10 @@ function ConfirmPhone({
   country,
   onConfirmed,
   submitLabel,
-}: Pick<Common, 'ctx' | 'copy' | 'country'> & { onConfirmed: (proof: Proof, hasAccount: boolean | null) => void; submitLabel: string }) {
+  botCheck = false,
+}: Pick<Common, 'ctx' | 'copy' | 'country' | 'botCheck'> & { onConfirmed: (proof: Proof, hasAccount: boolean | null) => void; submitLabel: string }) {
+  // Taken when the number's form opens: the sign-up and reset forms are protected like the checkout.
+  const formToken = useFormToken(ctx, botCheck)
   const [phone, setPhone] = useState('')
   const [asked, setAsked] = useState<string | null>(null)
   const [code, setCode] = useState('')
@@ -235,11 +241,12 @@ function ConfirmPhone({
   const send = async (to: string): Promise<boolean> => {
     setAlert(null)
     setExpired(false)
-    const result = await requestOtp(ctx, to)
+    const result = await requestOtp(ctx, to, await formToken.take())
     if (result.ok) {
       setWait(result.data.resend_in)
       return true
     }
+    if (result.code === 'order_not_accepted') formToken.forget()
     if (result.code === 'otp_too_soon') {
       setWait(numberFrom(result.errors, 'retry_after') ?? 60)
       return true
@@ -382,7 +389,7 @@ function Steps({ copy, at }: { copy: AccountCopy; at: 'phone' | 'code' | 'detail
 
 // ── Sign up ─────────────────────────────────────────────────────────────────
 
-export function SignUp({ ctx, copy, country, onSignedIn, onScreen }: Common) {
+export function SignUp({ ctx, copy, country, onSignedIn, onScreen, botCheck }: Common) {
   const [proof, setProof] = useState<Proof | null>(null)
   const [taken, setTaken] = useState(false)
   const [name, setName] = useState('')
@@ -459,6 +466,7 @@ export function SignUp({ ctx, copy, country, onSignedIn, onScreen }: Common) {
           ctx={ctx}
           copy={copy}
           country={country}
+          botCheck={botCheck}
           submitLabel={copy.sendCode}
           onConfirmed={(p, hasAccount) => {
             setAlert(null)
@@ -505,7 +513,7 @@ export function SignUp({ ctx, copy, country, onSignedIn, onScreen }: Common) {
 
 // ── Forgot password ─────────────────────────────────────────────────────────
 
-export function ResetPassword({ ctx, copy, country, onSignedIn, onScreen }: Common) {
+export function ResetPassword({ ctx, copy, country, onSignedIn, onScreen, botCheck }: Common) {
   const [proof, setProof] = useState<Proof | null>(null)
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -560,6 +568,7 @@ export function ResetPassword({ ctx, copy, country, onSignedIn, onScreen }: Comm
             ctx={ctx}
             copy={copy}
             country={country}
+            botCheck={botCheck}
             submitLabel={copy.sendCode}
             onConfirmed={(p) => {
               setAlert(null)

@@ -3,7 +3,7 @@
 import { Dialog } from 'radix-ui'
 import { useEffect, useRef, useState } from 'react'
 import type { PhoneProof } from '@/core/contract/curated'
-import { normalizePhone, requestOtp, verifyOtp } from '@/core/modules/checkout'
+import { normalizePhone, requestOtp, verifyOtp, type BotFields } from '@/core/modules/checkout'
 import type { RequestContext } from '@/core/shared/http/request-context'
 import type { CheckoutCopy } from './copy'
 
@@ -22,6 +22,8 @@ type Props = {
   onVerified: (proof: PhoneProof) => void
   onChangePhone: () => void
   onClose: () => void
+  /** The bot check's fields for the code request (the form's token, the hidden field empty). */
+  bot?: () => Promise<BotFields>
 }
 
 const fill = (template: string, values: Record<string, string | number>) =>
@@ -50,7 +52,7 @@ const numberFrom = (errors: unknown, key: string): number | null => {
   return Number.isFinite(n) && value !== null && value !== undefined ? n : null
 }
 
-export function OtpDialog({ phone, dial, ctx, copy, phoneFieldId, onVerified, onChangePhone, onClose }: Props) {
+export function OtpDialog({ phone, dial, ctx, copy, phoneFieldId, onVerified, onChangePhone, onClose, bot }: Props) {
   const changing = useRef(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -63,7 +65,7 @@ export function OtpDialog({ phone, dial, ctx, copy, phoneFieldId, onVerified, on
   const ask = async (to: string) => {
     setError(null)
     setExpired(false)
-    const result = await requestOtp(ctx, to)
+    const result = await requestOtp(ctx, to, bot ? await bot() : { website: '' })
     if (result.ok) {
       setWait(result.data.resend_in)
       return

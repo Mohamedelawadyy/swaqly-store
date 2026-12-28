@@ -42,12 +42,14 @@ type Props = {
   copy: AccountCopy
   /** Leaves the page; tests pass their own. */
   navigate?: (url: string) => void
+  /** store.order_protection.bot_check is on: sign up and reset send the form's token with the code request. */
+  botCheck?: boolean
 }
 
 const leave = (url: string) => location.assign(url)
 const ALL: Features = { invite: true, reviews: true }
 
-export function AccountView({ apiUrl, store, locale, deviceId, country, path, signup, next = null, features = ALL, copy, navigate = leave }: Props) {
+export function AccountView({ apiUrl, store, locale, deviceId, country, path, signup, next = null, features = ALL, copy, navigate = leave, botCheck = false }: Props) {
   const route = useMemo(() => sectionOf(path, signup, features), [path, signup, features])
   /** undefined until this browser's storage is read. */
   const [session, setSession] = useState<CustomerSession | null | undefined>(undefined)
@@ -130,7 +132,7 @@ export function AccountView({ apiUrl, store, locale, deviceId, country, path, si
   }
 
   if (session === null) {
-    const props = { ctx, copy, country, onSignedIn: signedIn, onScreen: goTo }
+    const props = { ctx, copy, country, botCheck, onSignedIn: signedIn, onScreen: goTo }
     return (
       <div className="plt-page plt-lookup plt-account">
         {notice ? (
