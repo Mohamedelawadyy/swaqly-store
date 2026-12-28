@@ -151,9 +151,11 @@ export function OrdersSection({ ctx, token, locale, copy, onExpired }: SectionPr
                 <span>{paid ? copy.paidInFull : fill(copy.due, { amount: formatMoney(order.due_amount, order.currency, locale) })}</span>
               </p>
               <div className="plt-account__actions">
-                <a className="plt-button plt-button--quiet" href={localizedHref(locale, `/orders/track/${encodeURIComponent(order.tracking_token)}`)}>
-                  {copy.details}
-                </a>
+                {order.tracking_token ? (
+                  <a className="plt-button plt-button--quiet" href={localizedHref(locale, `/orders/track/${encodeURIComponent(order.tracking_token)}`)}>
+                    {copy.details}
+                  </a>
+                ) : null}
                 <button type="button" className="plt-link" disabled={busyOrder === order.number} onClick={() => void orderAgain(order)}>
                   {copy.orderAgain}
                 </button>

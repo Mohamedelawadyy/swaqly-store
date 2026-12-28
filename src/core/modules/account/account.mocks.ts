@@ -32,6 +32,7 @@ const baseAccount = (): Account => ({
 const baseAddresses = (): CustomerAddress[] => [
   {
     id: 'addr-home',
+    format: 'structured',
     label: 'البيت',
     city: 'القاهرة',
     area: 'المعادي',
@@ -180,6 +181,7 @@ export const accountHandlers: HttpHandler[] = [
     const first = addresses.length === 0
     const made: CustomerAddress = {
       id: `addr-${nextId++}`,
+      format: 'structured',
       label: (b.label as string) || null,
       city: String(b.city ?? ''),
       area: (b.area as string) || null,

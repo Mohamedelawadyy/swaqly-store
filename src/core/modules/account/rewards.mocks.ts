@@ -44,7 +44,7 @@ const page = <T,>(all: T[], url: URL, fallback = 20) => {
 const listed = (data: unknown, meta: unknown) => HttpResponse.json({ success: true, message: 'ok', data, errors: null, code: null, meta })
 
 const day = (n: number) => new Date(Date.UTC(2026, 10, 30) - n * 86400000).toISOString()
-const line = { debt_change: 0, debt_after: 0, note: null, note_code: 'none' as const, note_params: {} }
+const line = { debt_change: 0, debt_after: 0, money_hidden: false, note: null, note_code: 'none' as const, note_params: {} }
 
 /** 25 lines, newest first, ending at 1260. */
 const basePoints = (): PointEntry[] => {

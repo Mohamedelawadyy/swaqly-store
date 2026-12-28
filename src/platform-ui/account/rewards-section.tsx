@@ -285,12 +285,17 @@ export function RewardsSection({ ctx, token, locale, copy, onExpired }: SectionP
                         {date(l.created_at)}
                       </time>
                     </span>
+                    {/* null only on the dashboard (money_hidden); the shopper always gets the figures. */}
                     <span className="plt-account__move-sum">
-                      <b className={change > 0 ? 'plt-account__plus' : undefined} dir="ltr">
-                        {change > 0 ? '+' : '−'}
-                        {shown(Math.abs(change))}
-                      </b>
-                      <span className="plt-note">{fill(copy.balanceAfter, { balance: shown(l.balance_after) })}</span>
+                      {change !== null ? (
+                        <b className={change > 0 ? 'plt-account__plus' : undefined} dir="ltr">
+                          {change > 0 ? '+' : '−'}
+                          {shown(Math.abs(change))}
+                        </b>
+                      ) : null}
+                      {l.balance_after !== null ? (
+                        <span className="plt-note">{fill(copy.balanceAfter, { balance: shown(l.balance_after) })}</span>
+                      ) : null}
                     </span>
                   </li>
                 )
