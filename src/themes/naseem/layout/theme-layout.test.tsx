@@ -1,7 +1,10 @@
 import { render as draw, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { cartKey } from '@/core'
 import { demo } from '../test/fixtures'
 import { ThemeLayout } from './theme-layout'
+
+afterEach(() => localStorage.clear())
 
 const layout = (
   overrides: {
@@ -104,6 +107,12 @@ describe('Naseem layout', () => {
   it('a services store books instead of a cart: no cart link in the header', () => {
     layout({ store: { ...demo.store(), blueprint: 'services' } })
     expect(screen.getByRole('banner').querySelector('a[href="/cart"]')).toBeNull()
+  })
+
+  it('a services store shows the cart link once the cart holds something', () => {
+    localStorage.setItem(cartKey(location.host), JSON.stringify([{ product_id: 'p', quantity: 1 }]))
+    layout({ store: { ...demo.store(), blueprint: 'services' } })
+    expect(screen.getByRole('banner').querySelector('a[href="/cart"]')).not.toBeNull()
   })
 
   it('every other store keeps the cart link', () => {

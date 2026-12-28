@@ -1,7 +1,7 @@
 import { isRestaurant, isServices, localizedHref, type SectionProps, type StorefrontTheme } from '@/core'
 import { copy } from '../copy'
 import { MobileNav } from '../layout/mobile-nav'
-import { CartCount } from '../ui/cart-count'
+import { CartCount, WhenCartFilled } from '../ui/cart-count'
 import { navLinks } from '../layout/nav-links'
 import { Container } from '../ui/container'
 import { cn } from '../ui/cn'
@@ -18,6 +18,15 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
   const links = isRestaurant(store) ? [{ href: localizedHref(locale, '/menu'), label: t.menuPage }, ...categories] : categories
   const logo = brand?.logo?.status === 'active' && brand.logo.url ? brand.logo.url : null
   const home = localizedHref(locale, '/')
+  const cartLink = (
+    <a href={localizedHref(locale, '/cart')} aria-label={t.cart} className={cn(icon, 'nsm:relative')}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M5 7h14l-1.5 12h-11z" />
+        <path d="M9 7a3 3 0 0 1 6 0" />
+      </svg>
+      <CartCount label={t.cart} labelWithCount={t.cartWithCount} />
+    </a>
+  )
 
   return (
     <header
@@ -73,15 +82,12 @@ export function HeaderV2({ section, store, locale, nav, brand }: SectionProps<Se
               <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
             </svg>
           </a>
-          {isServices(store) ? null : (
-            // A services store books from the product page instead (spec 2026-12-22 services booking): no cart.
-            <a href={localizedHref(locale, '/cart')} aria-label={t.cart} className={cn(icon, 'nsm:relative')}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M5 7h14l-1.5 12h-11z" />
-                <path d="M9 7a3 3 0 0 1 6 0" />
-              </svg>
-              <CartCount label={t.cart} labelWithCount={t.cartWithCount} />
-            </a>
+          {isServices(store) ? (
+            // A services store books from the product page (spec 2026-12-22 services booking), so no cart link,
+            // until a product with no booking set up is added: then the shopper needs a way to the cart.
+            <WhenCartFilled>{cartLink}</WhenCartFilled>
+          ) : (
+            cartLink
           )}
         </div>
       </Container>

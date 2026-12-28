@@ -59,6 +59,13 @@ describe('Naseem productMain in a services store', () => {
     expect(go).toHaveBeenCalledWith(`/book?product=${product.id}&from=${product.slug}`)
   })
 
+  it('a product with no booking set up (not_bookable) still goes in the cart', () => {
+    const base = demo.product()
+    drawProduct({ booking: { ...base.booking, state: 'not_bookable', rental: null } } as unknown as Partial<ProductEntity>)
+    expect(screen.queryByRole('button', { name: 'احجز ميعاد' })).toBeNull()
+    expect(screen.getAllByRole('button', { name: 'أضف للسلة' }).length).toBeGreaterThan(0)
+  })
+
   it('every other store still adds to the cart', () => {
     drawProduct({}, demo.store())
     expect(screen.queryByRole('button', { name: 'احجز ميعاد' })).toBeNull()

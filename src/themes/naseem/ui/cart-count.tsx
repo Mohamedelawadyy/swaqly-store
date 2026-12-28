@@ -2,19 +2,31 @@
 
 import { storageScope } from '@/core/shared/storage'
 import { cartCount, readCart, subscribeCart } from '@/core/modules/cart'
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+
+/** The number of items in the browser's cart: 0 on the server and while hydrating, the browser's cart right after. */
+function useCartCount(): number {
+  return useSyncExternalStore(
+    (onChange) => subscribeCart(window, storageScope(window), onChange),
+    () => cartCount(readCart(window, storageScope(window))),
+    () => 0,
+  )
+}
+
+/**
+ * Draws its children only while the cart holds something. A services store books from the product page, so its
+ * header has no cart link, yet a product with no booking set up still goes in the cart: the link shows once it does.
+ */
+export function WhenCartFilled({ children }: { children: ReactNode }) {
+  return useCartCount() > 0 ? children : null
+}
 
 /**
  * The number of items in the browser's cart, on the header's cart link. Its space is always kept (hidden at 0), so
  * it appearing after load moves nothing. labelWithCount is a template: {n} is the count.
  */
 export function CartCount({ label, labelWithCount }: { label: string; labelWithCount: string }) {
-  // 0 on the server and while hydrating; the browser's cart right after.
-  const count = useSyncExternalStore(
-    (onChange) => subscribeCart(window, storageScope(window), onChange),
-    () => cartCount(readCart(window, storageScope(window))),
-    () => 0,
-  )
+  const count = useCartCount()
   const ref = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
