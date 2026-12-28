@@ -42,6 +42,7 @@ async function CartContent({ params }: { params: Params }) {
         deviceId={jar.get(DEVICE_COOKIE)?.value ?? null}
         copy={copy}
         coupons={bundle.value.store.capabilities?.coupons !== 'off'}
+        maxPerItem={bundle.value.store.order_protection?.max_quantity_per_item ?? 0}
       />
     </>
   )

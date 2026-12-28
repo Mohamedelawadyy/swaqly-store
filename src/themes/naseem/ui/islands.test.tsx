@@ -62,6 +62,26 @@ describe('AddToCart', () => {
     expect(screen.getByText('اتضاف للسلة ✓')).toBeInTheDocument()
   })
 
+  it("the store's limit per order (a meta in the page): less goes in, and the message says why", () => {
+    const meta = document.createElement('meta')
+    meta.name = 'souqly-cart-limit'
+    meta.content = '3'
+    document.head.append(meta)
+    try {
+      const limited = { ...labels, limit: 'لحد {n} في الطلب', limitAdded: 'اتضاف {added} بس، لحد {n}' }
+      draw(<Form><AddToCart formId={FORM} productId="p" variants={sizes} optionKeys={['size']} optionNames={{ size: 'المقاس' }} labels={limited} /></Form>)
+      fireEvent.click(screen.getByRole('radio', { name: 'S' }))
+      fireEvent.change(screen.getByRole('spinbutton', { name: 'الكمية' }), { target: { value: '5' } })
+      fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+      expect(readCart(window, location.host)).toEqual([{ product_id: 'p', variant_id: 'vS', quantity: 3 }])
+      expect(screen.getByText('اتضاف 3 بس، لحد 3')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'أضف للسلة' }))
+      expect(screen.getByText('لحد 3 في الطلب')).toBeInTheDocument()
+    } finally {
+      meta.remove()
+    }
+  })
+
   it('a variant missing one of the chosen keys is not picked', () => {
     const colored = [{ id: 'v1', options: { size: 'S', color: 'red' }, in_stock: true, price_amount: 1, compare_at_amount: null }]
     draw(<Form>{addButton(colored, ['size', 'color'])}</Form>)

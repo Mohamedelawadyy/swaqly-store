@@ -22,6 +22,8 @@ export interface CartCopy extends OfferWords, InputWords {
   dayClosed: string
   unavailableName: string
   onlyLeft: string
+  /** The store's most of one product or option in an order (reply §1.6). */
+  storeLimit: string
   quantityReduced: string
   removeUnavailableHint: string
   removeUnavailable: string
@@ -65,6 +67,7 @@ const ar: CartCopy = {
   dayClosed: 'الصنف ده مش متاح في اليوم ده',
   unavailableName: 'منتج مش متاح',
   onlyLeft: 'متاح {n} بس',
+  storeLimit: 'المتجر بيبيع لحد {n} من ده في الطلب الواحد',
   quantityReduced: 'الكمية نزلت لـ {n}',
   removeUnavailableHint: 'شيل المنتجات اللي مش متاحة عشان تكمّل.',
   removeUnavailable: 'شيلهم',
@@ -108,6 +111,7 @@ const en: CartCopy = {
   dayClosed: "Not available on that day",
   unavailableName: 'Product not available',
   onlyLeft: 'Only {n} available',
+  storeLimit: 'The store sells up to {n} of this per order',
   quantityReduced: 'Quantity reduced to {n}',
   removeUnavailableHint: 'Remove the unavailable items to continue.',
   removeUnavailable: 'Remove them',

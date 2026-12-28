@@ -31,8 +31,8 @@ const shirt = (variant_id: string, quantity = 1): Line => ({ product_id: SHIRT, 
 let calls: Array<{ items: Line[]; coupon_code?: string }> = []
 const answer = (status: number, body: unknown) => HttpResponse.json(body as Record<string, unknown>, { status })
 
-function renderCart({ coupons = true }: { coupons?: boolean } = {}) {
-  return draw(<CartView apiUrl={API} store="demo" locale="en" deviceId="device-1" copy={copy} coupons={coupons} />)
+function renderCart({ coupons = true, maxPerItem = 0 }: { coupons?: boolean; maxPerItem?: number } = {}) {
+  return draw(<CartView apiUrl={API} store="demo" locale="en" deviceId="device-1" copy={copy} coupons={coupons} maxPerItem={maxPerItem} />)
 }
 
 const summary = () => screen.getByRole('region', { name: copy.summary })
@@ -146,6 +146,35 @@ describe('CartView', () => {
     fireEvent.click(screen.getByRole('button', { name: copy.removeUnavailable }))
     expect(readCart(window, location.host)).toEqual([shirt(S, 1)])
     await waitFor(() => expect(screen.getByRole('link', { name: copy.checkout })).toBeInTheDocument())
+  })
+
+  it("the store's limit per order: + stops there, and says so quietly", async () => {
+    seed([shirt(S, 2)])
+    renderCart({ maxPerItem: 3 })
+    await waitFor(() => expect(totalText()).toContain(text(egp(95000))))
+    const plus = screen.getByRole('button', { name: 'Increase quantity of قميص قطن أبيض' })
+    expect(screen.queryByText('The store sells up to 3 of this per order')).toBeNull()
+    fireEvent.click(plus)
+    expect(readCart(window, location.host)[0]!.quantity).toBe(3)
+    expect(plus).toBeDisabled()
+    expect(screen.getByText('The store sells up to 3 of this per order')).toBeInTheDocument()
+  })
+
+  it("a cart over the store's limit is lowered to it, saved and explained", async () => {
+    seed([shirt(S, 6)])
+    server.use(
+      http.post(QUOTE, async ({ request }) => {
+        const body = (await request.json()) as { items: Line[] }
+        calls.push(body)
+        if (body.items[0]!.quantity > 4)
+          return answer(422, { success: false, message: 'limit', data: null, code: 'item_quantity_above_store_limit', errors: { limit: 4, items: [{ product_id: SHIRT, variant_id: S, requested: 6, available: 4 }] } })
+        const a = mockQuote(body)
+        return answer(a.status, a.body)
+      }),
+    )
+    renderCart({ maxPerItem: 4 })
+    expect(await screen.findByText('The store sells up to 4 of this per order')).toBeInTheDocument()
+    expect(readCart(window, location.host)[0]!.quantity).toBe(4)
   })
 
   it('a quantity over the stock is lowered, saved and explained', async () => {

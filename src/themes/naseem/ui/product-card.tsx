@@ -15,6 +15,7 @@ const copy = {
     added: 'اتضافت للسلة',
     cantSave: 'مقدرناش نحفظ السلة في المتصفح',
     full: 'عندك أقصى كمية من المنتج ده في السلة (99)',
+    limit: 'المتجر بيبيع لحد {n} من ده في الطلب الواحد',
     soldOut: 'نفدت الكمية',
     soldOutToday: 'خلص النهارده',
     off: (n: number) => `خصم ${n}%`,
@@ -25,6 +26,7 @@ const copy = {
     added: 'Added to cart',
     cantSave: "Couldn't save the cart in this browser",
     full: 'Your cart already has the most of this you can add (99)',
+    limit: 'The store sells up to {n} of this per order',
     soldOut: 'Sold out',
     soldOutToday: 'Sold out today',
     off: (n: number) => `${n}% off`,
@@ -127,7 +129,7 @@ function CardBody({ view, locale, priority }: { view: CardView; locale: Locale; 
         {view.quickAddable ? (
           <QuickAdd
             productId={view.id}
-            labels={{ add: t.add(view.name), added: t.added, cantSave: t.cantSave, full: t.full }}
+            labels={{ add: t.add(view.name), added: t.added, cantSave: t.cantSave, full: t.full, limit: t.limit }}
           />
         ) : null}
       </div>

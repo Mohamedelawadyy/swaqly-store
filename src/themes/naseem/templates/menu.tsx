@@ -22,6 +22,7 @@ const words = {
     added: 'اتضافت للسلة',
     cantSave: 'مقدرناش نحفظ السلة في المتصفح',
     full: 'عندك أقصى كمية من الصنف ده في السلة (99)',
+    limit: 'المحل بيبيع لحد {n} من الصنف ده في الطلب الواحد',
   },
   en: {
     title: 'Menu',
@@ -38,6 +39,7 @@ const words = {
     added: 'Added to cart',
     cantSave: "Couldn't save the cart in this browser",
     full: 'Your cart already has the most of this you can add (99)',
+    limit: 'The store sells up to {n} of this per order',
   },
 }
 
@@ -111,7 +113,7 @@ function MenuRow({ product, locale }: { product: StorefrontProduct; locale: Loca
           <QuickAdd
             productId={product.id}
             placement="inline"
-            labels={{ add: t.add(product.name), added: t.added, cantSave: t.cantSave, full: t.full }}
+            labels={{ add: t.add(product.name), added: t.added, cantSave: t.cantSave, full: t.full, limit: t.limit }}
           />
         ) : action === 'choose' ? (
           <a

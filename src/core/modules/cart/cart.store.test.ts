@@ -46,8 +46,31 @@ describe('cart store', () => {
       ok: true,
       lines: [{ product_id: 'p', variant_id: 'v', quantity: 1 }],
       added: 1,
+      limited: false,
+      limit: 0,
     })
     expect(readCart(s, host)).toEqual([{ product_id: 'p', variant_id: 'v', quantity: 1 }])
+  })
+
+  it("keeps to the store's limit per product or option, its lines (other answers) together", () => {
+    const s = fakeWindow()
+    expect(addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 3, inputs: { name: 'منى' } }, 5)).toMatchObject({ added: 3, limited: false })
+    // Another line of the same option: only what the limit leaves.
+    expect(addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 4, inputs: { name: 'سارة' } }, 5)).toMatchObject({ added: 2, limited: true, limit: 5 })
+    expect(addToCart(s, host, { product_id: 'p', variant_id: 'v', quantity: 1, inputs: { name: 'سارة' } }, 5)).toMatchObject({ added: 0, limited: true })
+    // Another option is counted on its own.
+    expect(addToCart(s, host, { product_id: 'p', variant_id: 'w', quantity: 5 }, 5)).toMatchObject({ added: 5, limited: false })
+    expect(readCart(s, host).map((l) => l.quantity)).toEqual([3, 2, 5])
+    // Raising a line stops where the limit does.
+    setLineQuantity(s, host, { product_id: 'p', variant_id: 'v', inputs: { name: 'منى' } }, 9, 5)
+    expect(readCart(s, host)[0]!.quantity).toBe(3)
+  })
+
+  it("reads the store's limit from the page", () => {
+    const s = fakeWindow()
+    const meta = { getAttribute: (name: string) => (name === 'content' ? '2' : null) }
+    Object.assign(s, { document: { querySelector: (q: string) => (q.includes('souqly-cart-limit') ? meta : null) } })
+    expect(addToCart(s, host, { product_id: 'p', variant_id: null, quantity: 5 })).toMatchObject({ added: 2, limited: true, limit: 2 })
   })
 
   it('same product and variant add up', () => {

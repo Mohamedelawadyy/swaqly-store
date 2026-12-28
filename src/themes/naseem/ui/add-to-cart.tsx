@@ -25,7 +25,7 @@ interface AddToCartProps {
   /** The product's questions (input_fields): their answers go with the line. */
   inputs?: { key: string; kind: 'text' | 'number' | 'choice' }[]
   /** pickOption is a template: {name} is replaced with the option's name. */
-  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string; full: string; answer?: string }
+  labels: { add: string; added: string; pickOption: string; cantSave: string; unavailableChoice: string; full: string; answer?: string; limit?: string; limitAdded?: string }
   /** The phone's sticky bar: the same add, its message above the button; the in-page one handles the form's submit. */
   compact?: boolean
   /**
@@ -94,9 +94,13 @@ export function AddToCart({ formId, productId, variants, optionKeys, optionNames
     }
     const quantity = Number(data.get('quantity')) || 1
     const saved = addToCart(window, storageScope(window), { product_id: productId, variant_id: variant?.id ?? null, quantity, ...answered })
+    const limitText = (template: string | undefined, added: number) =>
+      saved.ok && template ? template.replace('{n}', String(saved.limit)).replace('{added}', String(added)) : null
     if (!saved.ok) setStatus({ tone: 'error', text: labels.cantSave })
-    // Nothing added: the line was already at the most a line can hold.
-    else if (saved.added === 0) setStatus({ tone: 'error', text: labels.full })
+    // Nothing added: the store's most per order already in the cart (reply §1.6), or the most a line can hold.
+    else if (saved.added === 0) setStatus({ tone: 'error', text: (saved.limited && limitText(labels.limit, 0)) || labels.full })
+    // Less than asked for went in: the store's limit cut it.
+    else if (saved.limited) setStatus({ tone: 'ok', text: limitText(labels.limitAdded, saved.added) ?? labels.added })
     else setStatus({ tone: 'ok', text: labels.added })
   }
 

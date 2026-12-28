@@ -8,6 +8,16 @@ import type { CartLine } from '../../contract'
 /** Dispatched on the window after every change, for the cart count and anything else on the page. */
 export const CART_EVENT = 'souqly:cart'
 export const MAX_LINE_QUANTITY = 99
+/**
+ * The store's most pieces of one product or option in a cart (order_protection.max_quantity_per_item, reply §1.6), put in
+ * the page by the store's layout: read when the cart is written, so every «add» on the page keeps to it. Absent or 0 = none.
+ */
+export const CART_LIMIT_META = 'souqly-cart-limit'
+export function cartLimit(target: Window): number {
+  const raw = target.document?.querySelector(`meta[name="${CART_LIMIT_META}"]`)?.getAttribute('content')
+  const n = Number(raw)
+  return Number.isInteger(n) && n > 0 ? n : 0
+}
 
 /** One cart per store: in production each store has its own domain, and on localhost the host keeps them apart too. */
 export const cartKey = (host: string) => `souqly:cart:${host}`
@@ -71,29 +81,46 @@ function write(target: Window, host: string, lines: CartLine[]): WriteResult {
   return { ok: true, lines }
 }
 
-/** Adds a line, merging with the same product and variant; ok:false when the browser will not save (full, blocked). */
+/**
+ * The most one line may hold: MAX_LINE_QUANTITY, and under the store's limit per product or option (backend reply
+ * 2026-12-25 §1.6, order_protection.max_quantity_per_item, 0 = none) what the item's other lines leave.
+ */
+export function lineRoom(lines: CartLine[], key: LineKey, limit: number): number {
+  if (!(limit > 0)) return MAX_LINE_QUANTITY
+  const own = lineKey(key)
+  const item = itemKey(key)
+  const others = lines.reduce((sum, l) => (itemKey(l) === item && lineKey(l) !== own ? sum + l.quantity : sum), 0)
+  return Math.max(0, Math.min(MAX_LINE_QUANTITY, limit - others))
+}
+
+/**
+ * Adds a line, merging with the same product, variant and answers; ok:false when the browser will not save (full,
+ * blocked). limit: the store's most pieces of one product or option in a cart (0 = none). limited: the store's limit
+ * cut what was asked for.
+ */
 export function addToCart(
   target: Window,
   host: string,
   line: CartLine,
-): { ok: true; lines: CartLine[]; added: number } | { ok: false } {
+  limit = cartLimit(target),
+): { ok: true; lines: CartLine[]; added: number; limited: boolean; limit: number } | { ok: false } {
   const variant = line.variant_id ?? null
   const inputs = cleanInputs(line.inputs)
   const lines = readCart(target, host)
   // The same product with different answers is another line (backend reply 2026-12-25 §1.1).
-  const key = lineKey({ product_id: line.product_id, variant_id: variant, inputs })
-  const same = lines.find((l) => lineKey(l) === key)
-  let added: number
-  if (same) {
-    const before = same.quantity
-    same.quantity = clamp(before + clamp(line.quantity))
-    added = same.quantity - before // 0 when the line was already at MAX_LINE_QUANTITY
-  } else {
-    added = clamp(line.quantity)
-    lines.push({ product_id: line.product_id, variant_id: variant, quantity: added, ...(inputs ? { inputs } : {}) })
-  }
+  const key = { product_id: line.product_id, variant_id: variant, inputs }
+  const same = lines.find((l) => lineKey(l) === lineKey(key))
+  const room = lineRoom(lines, key, limit)
+  const before = same?.quantity ?? 0
+  const wanted = clamp(before + clamp(line.quantity))
+  const after = Math.min(wanted, room)
+  const added = Math.max(0, after - before) // 0 when the line was already full
+  const limited = limit > 0 && wanted > room
+  if (added === 0) return { ok: true, lines, added, limited, limit }
+  if (same) same.quantity = after
+  else lines.push({ product_id: line.product_id, variant_id: variant, quantity: after, ...(inputs ? { inputs } : {}) })
   const saved = write(target, host, lines)
-  return saved.ok ? { ...saved, added } : saved
+  return saved.ok ? { ...saved, added, limited, limit } : saved
 }
 
 /** A cart line's identity: the product, its variant (null when the product has none) and the shopper's answers. */
@@ -125,12 +152,15 @@ export const itemKey = (line: KeyedLine) => `${line.product_id}:${line.variant_i
 /** The identity of a cart line, to pass to setLineQuantity or removeLines. */
 export const keyOfLine = (line: CartLine): LineKey => ({ product_id: line.product_id, variant_id: line.variant_id ?? null, inputs: line.inputs ?? null })
 
-/** Sets one line's quantity (1…99); a line that is not there, or a quantity that is not a number, changes nothing. */
-export function setLineQuantity(target: Window, host: string, key: LineKey, quantity: number): WriteResult {
+/**
+ * Sets one line's quantity (1…99, and within the store's limit per product or option: 0 = none); a line that is not
+ * there, or a quantity that is not a number, changes nothing.
+ */
+export function setLineQuantity(target: Window, host: string, key: LineKey, quantity: number, limit = cartLimit(target)): WriteResult {
   const lines = readCart(target, host)
   const line = lines.find((l) => lineKey(l) === lineKey(key))
   if (!line || !Number.isFinite(quantity)) return { ok: true, lines }
-  line.quantity = clamp(quantity)
+  line.quantity = Math.max(1, Math.min(clamp(quantity), lineRoom(lines, key, limit)))
   return write(target, host, lines)
 }
 

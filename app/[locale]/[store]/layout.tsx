@@ -1,4 +1,5 @@
 import { cssVarsToStyleTag, STORE_META, styleKey } from '@/core'
+import { CART_LIMIT_META } from '@/core/modules/cart'
 import { localeParam } from '@/lib/locale-param'
 import type { ReactNode } from 'react'
 import { loadStoreBundle } from '@/lib/data'
@@ -47,6 +48,10 @@ async function ThemedShell({ children, params }: { children: ReactNode; params: 
     <>
       {/* The browser keys carts and sign-ins by it where one address shows many stores (storageScope). */}
       <meta name={STORE_META} content={slug} />
+      {/* The store's most of one product or option in a cart (reply §1.6): every «add» on the page keeps to it. */}
+      {bundle.store.order_protection?.max_quantity_per_item ? (
+        <meta name={CART_LIMIT_META} content={String(bundle.store.order_protection.max_quantity_per_item)} />
+      ) : null}
       <link rel="stylesheet" href={mod.stylesheet.href} precedence="theme" />
       {mod.fontPreloads(bundle.theme).map((font) => (
         <link key={font.href} rel="preload" as="font" type={font.type} href={font.href} crossOrigin="" />

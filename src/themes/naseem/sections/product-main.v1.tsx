@@ -111,7 +111,10 @@ export function ProductMainV1({ section, store, locale, entity, browser }: Secti
   const specs = productSpecs(product, store.product_fields, t)
   // A rental (business-types §74.2): a stretch of days instead of a quantity, priced by the backend's quote.
   const rental = product.booking?.state === 'bookable' && product.booking.rental ? product.booking.rental : null
-  // A bookable service (business-types §66.2), or any product of a services store: a time instead of a quantity.
+  // A bookable service (business-types §66.2): a time instead of a quantity. The backend always sends booking, so a
+  // product of a services store with no booking set up reads not_bookable and goes in the cart like any other (the
+  // header then shows the cart link once it holds something). Only an answer with no booking at all (the dev data)
+  // books every product of a services store.
   const booking = !rental && (product.booking?.state === 'bookable' || (isServices(store) && !product.booking))
   const showQuantity = section.settings.show_quantity !== false && !booking && !rental
   const about = description(product, locale)
@@ -125,6 +128,9 @@ export function ProductMainV1({ section, store, locale, entity, browser }: Secti
         ].filter((group) => group.cards.length > 0)
       : []
   // Plain data only: these props cross into client code.
+  // The store's most of one product or option per order (reply §1.6), never above a line's 99.
+  const storeLimit = store.order_protection?.max_quantity_per_item ?? 0
+  const maxQuantity = storeLimit > 0 ? Math.min(99, storeLimit) : 99
   const buy = {
     formId: PRODUCT_FORM_ID,
     productId: product.id,
@@ -133,7 +139,7 @@ export function ProductMainV1({ section, store, locale, entity, browser }: Secti
     optionNames: t.optionNames,
     inputs: product.input_fields.map(({ key, kind }) => ({ key, kind })),
     book: booking ? { href: localizedHref(locale, '/book'), from: product.slug } : undefined,
-    labels: { add: booking ? t.bookTime : t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full, answer: t.inputAnswer },
+    labels: { add: booking ? t.bookTime : t.addToCart, added: t.added, pickOption: t.pickOption, cantSave: t.cantSave, unavailableChoice: t.unavailableChoice, full: t.full, answer: t.inputAnswer, limit: t.limit, limitAdded: t.limitAdded },
   }
 
   return (
@@ -183,13 +189,13 @@ export function ProductMainV1({ section, store, locale, entity, browser }: Secti
                     type="number"
                     name="quantity"
                     min={1}
-                    max={99}
+                    max={maxQuantity}
                     defaultValue={1}
                     inputMode="numeric"
                     className="nsm:h-11 nsm:w-20 nsm:rounded-theme nsm:border nsm:border-line nsm:bg-bg nsm:text-center nsm:shadow-[inset_0_1px_2px_color-mix(in_oklab,var(--ink)_8%,transparent)] nsm:transition nsm:focus:border-primary nsm:focus:ring-4 nsm:focus:ring-primary/15 nsm:focus:outline-none"
                   />
                 </label>
-                <QuantityStepper formId={PRODUCT_FORM_ID} labels={{ increase: t.increase, decrease: t.decrease }} />
+                <QuantityStepper formId={PRODUCT_FORM_ID} max={maxQuantity} labels={{ increase: t.increase, decrease: t.decrease }} />
               </div>
             ) : null}
             {rental && !reason ? (

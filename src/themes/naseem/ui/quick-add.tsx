@@ -5,7 +5,7 @@ import { addToCart } from '@/core/modules/cart'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cn } from './cn'
 
-type Status = 'added' | 'full' | 'failed' | null
+type Status = 'added' | 'full' | 'limit' | 'failed' | null
 
 const noSubscribe = () => () => {}
 
@@ -19,7 +19,8 @@ export function QuickAdd({
   placement = 'card',
 }: {
   productId: string
-  labels: { add: string; added: string; cantSave: string; full: string }
+  /** limit: the store's most per order, {n} the number (reply §1.6). */
+  labels: { add: string; added: string; cantSave: string; full: string; limit?: string }
   /** card: over a product card's image (its covering link under it); inline: a plain button in a row (the menu). */
   placement?: 'card' | 'inline'
 }) {
@@ -29,6 +30,7 @@ export function QuickAdd({
     () => false,
   )
   const [status, setStatus] = useState<Status>(null)
+  const [limit, setLimit] = useState(0)
 
   useEffect(() => {
     if (status !== 'added') return
@@ -40,7 +42,8 @@ export function QuickAdd({
 
   function add() {
     const saved = addToCart(window, storageScope(window), { product_id: productId, variant_id: null, quantity: 1 })
-    setStatus(!saved.ok ? 'failed' : saved.added === 0 ? 'full' : 'added')
+    if (saved.ok && saved.added === 0 && saved.limited) setLimit(saved.limit)
+    setStatus(!saved.ok ? 'failed' : saved.added === 0 ? (saved.limited && labels.limit ? 'limit' : 'full') : 'added')
   }
 
   return (
@@ -76,6 +79,8 @@ export function QuickAdd({
           ? labels.added
           : status === 'full'
             ? labels.full
+            : status === 'limit'
+              ? (labels.limit ?? labels.full).replace('{n}', String(limit))
             : status === 'failed'
               ? labels.cantSave
               : ''}

@@ -130,6 +130,9 @@ export const copy = {
     pickOption: 'اختار {name}',
     cantSave: 'مش قادرين نحفظ السلة على المتصفح ده',
     full: 'عندك أقصى كمية من المنتج ده في السلة (99)',
+    /** The store's most per order (reply §1.6): templates, {n} the limit and {added} what went in. */
+    limit: 'المتجر بيبيع لحد {n} من ده في الطلب الواحد',
+    limitAdded: 'اتضاف {added} بس: المتجر بيبيع لحد {n} من ده في الطلب الواحد',
     unavailableChoice: 'الاختيار ده خلص، جرّب اختيار تاني',
     quantity: 'الكمية',
     increase: 'زيادة',
@@ -297,6 +300,8 @@ export const copy = {
     pickOption: 'Choose a {name}',
     cantSave: "We can't save the cart in this browser",
     full: 'Your cart already has the most of this you can add (99)',
+    limit: 'The store sells up to {n} of this per order',
+    limitAdded: 'Only {added} added: the store sells up to {n} of this per order',
     unavailableChoice: 'That choice is sold out, try another',
     quantity: 'Quantity',
     increase: 'Increase',

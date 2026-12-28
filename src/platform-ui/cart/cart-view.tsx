@@ -5,8 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine, QuoteLive } from '@/core/contract'
 import {
   clearCoupon,
+  itemKey,
   keyOfLine,
   lineKey,
+  lineRoom,
+  MAX_LINE_QUANTITY,
   readCart,
   readCoupon,
   removeLines,
@@ -37,6 +40,8 @@ type Props = {
   copy: CartCopy
   /** The store's coupons capability (GET /storefront/store): off = no coupon box, and a saved code is not sent. */
   coupons: boolean
+  /** store.order_protection.max_quantity_per_item: the most of one product or option in the cart (0 = no limit). */
+  maxPerItem?: number
 }
 type QuoteItem = QuoteLive['items'][number]
 type Known = Pick<QuoteItem, 'name' | 'options' | 'image'> & { labels: Record<string, string> }
@@ -44,7 +49,7 @@ type Known = Pick<QuoteItem, 'name' | 'options' | 'image'> & { labels: Record<st
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
 
-export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Props) {
+export function CartView({ apiUrl, store, locale, deviceId, copy, coupons, maxPerItem = 0 }: Props) {
   const [lines, setLines] = useState<CartLine[] | null>(null)
   const [priced, setPriced] = useState<PricedCart | null>(null)
   const [busy, setBusy] = useState(false)
@@ -176,7 +181,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   }, [lines])
 
   const changeQuantity = (line: CartLine, quantity: number) => {
-    const saved = own(() => setLineQuantity(window, host(), keyOfLine(line), quantity))
+    const saved = own(() => setLineQuantity(window, host(), keyOfLine(line), quantity, maxPerItem))
     if (!saved.ok) {
       setSaveError(true)
       return
@@ -276,6 +281,12 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
             const isUnavailable = isLeftOut(issue)
             const name = info?.name ?? copy.unavailableName
             const options = Object.values(info?.options ?? {}).join(' · ')
+            const room = lineRoom(lines, keyOfLine(line), maxPerItem)
+            // The store's limit reached for this product or option (its lines together), not the line's own 99.
+            const atStoreLimit =
+              maxPerItem > 0 &&
+              room < MAX_LINE_QUANTITY &&
+              lines.reduce((sum, l) => (itemKey(l) === itemKey(line) ? sum + l.quantity : sum), 0) >= maxPerItem
             return (
               <li key={key} className={isUnavailable ? 'plt-line plt-line--off' : 'plt-line'} aria-busy={busy}>
                 {info?.image ? (
@@ -307,6 +318,11 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
                   {issue?.kind === 'reduced' ? (
                     <p className="plt-line__issue">{fill(copy.onlyLeft, { n: issue.to })}</p>
                   ) : null}
+                  {issue?.kind === 'store_limit' ? (
+                    <p className="plt-line__issue">{fill(copy.storeLimit, { n: issue.limit })}</p>
+                  ) : atStoreLimit && !isUnavailable ? (
+                    <p className="plt-line__note">{fill(copy.storeLimit, { n: maxPerItem })}</p>
+                  ) : null}
                   {!isUnavailable ? (
                     <div className="plt-line__row">
                       {item && !windingDown ? (
@@ -332,7 +348,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
                           type="button"
                           className="plt-qty__btn"
                           aria-label={fill(copy.increaseLabel, { name })}
-                          disabled={line.quantity >= 99}
+                          disabled={line.quantity >= room}
                           onClick={() => changeQuantity(line, line.quantity + 1)}
                         >
                           +

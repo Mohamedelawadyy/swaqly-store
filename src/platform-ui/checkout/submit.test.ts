@@ -45,6 +45,7 @@ describe('nextStep', () => {
     expect(step(fail(422, 'out_of_stock', null, 'خلص'))).toEqual({ kind: 'reprice', message: 'خلص' })
     expect(step(fail(422, 'product_unavailable'))).toMatchObject({ kind: 'reprice' })
     expect(step(fail(422, 'product_inputs_invalid', { items: [] }))).toMatchObject({ kind: 'reprice' })
+    expect(step(fail(422, 'item_quantity_above_store_limit', { limit: 3, items: [] }))).toMatchObject({ kind: 'reprice' })
     expect(step(fail(422, 'daily_limit_reached', { date: '2026-12-26', items: [] }))).toMatchObject({ kind: 'reprice' })
     expect(step(fail(422, 'coupon_first_order_only', null, 'لأول طلب بس'))).toEqual({ kind: 'coupon', message: 'لأول طلب بس' })
   })

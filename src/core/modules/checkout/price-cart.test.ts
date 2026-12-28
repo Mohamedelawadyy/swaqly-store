@@ -65,6 +65,17 @@ describe('priceCart', () => {
     })
   })
 
+  it("item_quantity_above_store_limit: the store's limit spread over the option's lines, the rest held back", async () => {
+    const withName = (name: string, quantity: number) => ({ ...line('a', quantity, 's'), inputs: { name } })
+    const q = scripted(
+      fail('item_quantity_above_store_limit', { limit: 4, items: [{ product_id: 'a', variant_id: 's', requested: 7, available: 4 }] }),
+      OK,
+    )
+    const result = await priceCart([withName('x', 4), withName('y', 3), line('b')], null, q.call)
+    expect(q.bodies[1]).toEqual({ items: [withName('x', 4), line('b')] })
+    expect(result).toMatchObject({ status: 'priced', issues: { [`a:s:${JSON.stringify([['name', 'y']])}`]: { kind: 'store_limit', to: 0, limit: 4 } } })
+  })
+
   it('out_of_stock with none left: the line is unavailable', async () => {
     const q = scripted(
       fail('out_of_stock', { items: [{ product_id: 'a', variant_id: 'l', requested: 1, available: 0 }] }),

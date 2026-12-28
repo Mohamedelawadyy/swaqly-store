@@ -147,6 +147,12 @@
   font-weight: 600;
   margin: 0;
 }
+/* A rule the line already meets (the store's most per order): said quietly, not as a problem. */
+.plt-line__note {
+  color: var(--_muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
 .plt-line__row {
   display: flex;
   flex-wrap: wrap;

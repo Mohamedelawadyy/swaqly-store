@@ -60,8 +60,9 @@ describe('LookupView', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(copy.title)
     fill('#10482', MOCK_LOOKUP_PHONE)
     expect(await screen.findByText(copy.readOnly)).toBeInTheDocument()
+    // The order's view is loaded on demand: its first load can pass a second on a busy machine.
     expect(
-      await screen.findByRole('heading', { level: 1, name: words.orderTitle.replace('{number}', '10482') }),
+      await screen.findByRole('heading', { level: 1, name: words.orderTitle.replace('{number}', '10482') }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: words.linkTitle })).toBeNull()
     expect(screen.queryByRole('button', { name: words.confirmOrder })).toBeNull()

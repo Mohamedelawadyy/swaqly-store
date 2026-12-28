@@ -15,10 +15,16 @@ export type LineIssue =
   | { kind: 'inputs'; problems: ProductInputProblem[] }
   /** 422 daily_limit_reached (backend reply 2026-12-25 §5.2): none of a daily menu's portions left that day, or the day is closed. */
   | { kind: 'today_out'; closed: boolean }
+  /** 422 item_quantity_above_store_limit (reply §1.6): the store takes at most `limit` of one product or option in a cart. */
+  | { kind: 'store_limit'; to: number; limit: number }
 
 /** A line the quote leaves out until the shopper acts: it cannot be bought now, or its answers were refused. */
 export const isLeftOut = (issue: LineIssue | undefined) =>
-  issue?.kind === 'unavailable' || issue?.kind === 'inputs' || issue?.kind === 'today_out'
+  issue?.kind === 'unavailable' ||
+  issue?.kind === 'inputs' ||
+  issue?.kind === 'today_out' ||
+  // The limit already taken by the item's other lines: this one waits until the shopper lowers them or removes it.
+  (issue?.kind === 'store_limit' && issue.to === 0)
 
 const INPUT_REASONS = new Set<ProductInputProblem['reason']>(['required', 'too_long', 'not_a_number', 'out_of_range', 'not_a_choice', 'unknown_field', 'invalid'])
 export type CouponIssue = { code: string; message: string }
@@ -144,6 +150,33 @@ export async function priceCart(
           } else if (target.quantity > left) {
             target.quantity = left
             issues[key] = { kind: 'reduced', to: left }
+            quantities[key] = left
+            left = 0
+            changed = true
+          } else {
+            left -= target.quantity
+          }
+        }
+      }
+    } else if (result.code === 'item_quantity_above_store_limit' && Array.isArray(errors?.items)) {
+      // The store's most of one product or option (lines summed): what the limit allows goes to its lines in order.
+      const limit = typeof errors.limit === 'number' ? errors.limit : 0
+      for (const raw of errors.items) {
+        const over = record(raw)
+        if (!over || typeof over.product_id !== 'string') continue
+        const item = itemKey({ product_id: over.product_id, variant_id: typeof over.variant_id === 'string' ? over.variant_id : null })
+        const cap = typeof over.available === 'number' ? over.available : limit
+        let left = Math.max(1, cap)
+        for (const target of working) {
+          const key = lineKey(target)
+          if (itemKey(target) !== item || isLeftOut(issues[key])) continue
+          if (left <= 0) {
+            issues[key] = { kind: 'store_limit', to: 0, limit: cap }
+            delete quantities[key]
+            changed = true
+          } else if (target.quantity > left) {
+            target.quantity = left
+            issues[key] = { kind: 'store_limit', to: left, limit: cap }
             quantities[key] = left
             left = 0
             changed = true

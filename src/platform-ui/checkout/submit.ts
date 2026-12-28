@@ -75,7 +75,7 @@ export function nextStep(result: CallResult<PublicOrder>, typedPhone: string): S
   if (code === 'verification_expired') return { kind: 'proof_expired' }
   if (code === 'validation_failed') return { kind: 'fields', ...mapOrderErrors(errors) }
   // A refused answer: priced again, the cart's line says which answer and why.
-  if (code === 'out_of_stock' || code === 'product_unavailable' || code === 'product_inputs_invalid' || code === 'daily_limit_reached')
+  if (code === 'out_of_stock' || code === 'product_unavailable' || code === 'product_inputs_invalid' || code === 'daily_limit_reached' || code === 'item_quantity_above_store_limit')
     return { kind: 'reprice', message }
   if (code === 'offers_changed') return { kind: 'offers_changed' }
   if (SLOT_REFUSALS.has(code)) return { kind: 'slot', code }
