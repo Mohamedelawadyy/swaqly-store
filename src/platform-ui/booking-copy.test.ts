@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { appointmentNote } from '@/core/modules/booking'
 import { checkoutCopy } from './checkout/copy'
 import { orderCopy } from './order/copy'
 
@@ -30,11 +29,6 @@ describe('a services store books, it does not check out', () => {
     expect(orderCopy('en', { booking: true }).thanksNote).toBe(
       'Your booking request is in. The store will call you to confirm the time.',
     )
-  })
-
-  it('the note and the section share one word', () => {
-    expect(appointmentNote('2026-12-26', 10, 'ar').startsWith(`${checkoutCopy('ar').appointment}: `)).toBe(true)
-    expect(appointmentNote('2026-12-26', 10, 'en').startsWith(`${checkoutCopy('en').appointment}: `)).toBe(true)
   })
 
   it('every other store: the same words as before', () => {

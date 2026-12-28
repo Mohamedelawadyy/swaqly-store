@@ -1,15 +1,56 @@
 import type { Locale } from '@/core/shared/i18n'
 import type { FallbackLabels } from './form-model'
 import type { MessageId } from './submit'
+import { INPUT_WORDS, type InputWords } from '../line-inputs'
+import { OFFER_WORDS, type OfferWords } from '../offers'
 
 /** The checkout page's words. Templates: {amount} money, {min}/{max} numbers, {until} a date, {store} the store. */
-export interface CheckoutCopy {
+export interface CheckoutCopy extends OfferWords, InputWords {
   title: string
   /** Booking (a services store): the appointment section, its two groups, the error without a time, and no service. */
   appointment: string
   pickDay: string
   pickHour: string
   chooseSlot: string
+  /** A service's people or places, where the shopper may choose; the time just taken; the terms before paying. */
+  pickResource: string
+  anyResource: string
+  startTaken: string
+  freeCancelUntil: string
+  freeCancelPassed: string
+  depositAsked: string
+  depositDepends: string
+  maxKeep: string
+  /** A menu store's delivery slot (store.slots required). */
+  deliveryTime: string
+  pickDate: string
+  pickSlot: string
+  slotStates: { full: string; too_soon: string; closed: string }
+  slotsLoading: string
+  slotsFailed: string
+  slotsNone: string
+  chooseDeliveryTime: string
+  slotGone: string
+  /** Shipping methods of the shopper's zone (backend reply 2026-12-25 §5.1). */
+  deliveryMethod: string
+  chooseMethod: string
+  methodGone: string
+  methodFree: string
+  methodFreeOver: string
+  methodDays: string
+  methodMinutes: string
+  pickupAt: string
+  methodNoCod: string
+  codNotForMethod: string
+  /** A rental's stretch on /book (business-types §74.2). */
+  rentalTitle: string
+  rentalFrom: string
+  rentalTo: string
+  rentalNights: string
+  rentalDays: string
+  rentalDeposit: string
+  rentalId: string
+  rentalChange: string
   noService: string
   pageTitle: string
   loading: string
@@ -81,6 +122,8 @@ export interface CheckoutCopy {
   placing: string
   requiredField: string
   repriced: string
+  /** 409 offers_changed: an offer ended or a price changed between the quote and the order. */
+  offersChanged: string
   whatsapp: string
   messages: Record<MessageId, string>
   otpTitle: string
@@ -101,11 +144,48 @@ export interface CheckoutCopy {
 }
 
 const ar: CheckoutCopy = {
+  ...OFFER_WORDS.ar,
+  ...INPUT_WORDS.ar,
   title: 'إتمام الطلب',
   appointment: 'الميعاد',
   pickDay: 'اختار اليوم',
   pickHour: 'اختار الساعة',
   chooseSlot: 'اختار اليوم والساعة',
+  pickResource: 'مع مين؟',
+  anyResource: 'أي حد فاضي',
+  startTaken: 'الميعاد ده اتحجز دلوقتي. اختار ميعاد تاني.',
+  freeCancelUntil: 'تقدر تلغي ببلاش لحد {date}.',
+  freeCancelPassed: 'الميعاد قريب: لو لغيت مش هيبقى ببلاش.',
+  depositAsked: 'عربون {amount} بيتدفع مع الحجز.',
+  depositDepends: 'ممكن يتطلب عربون لحد {amount} مع الحجز.',
+  maxKeep: 'لو لغيت متأخر أو مجيتش، المتجر ممكن يحتفظ بـ {percent}٪.',
+  deliveryTime: 'ميعاد التوصيل',
+  pickDate: 'اليوم',
+  pickSlot: 'الميعاد',
+  slotStates: { full: 'محجوز', too_soon: 'قريب أوي', closed: 'مقفول' },
+  slotsLoading: 'بنجيب المواعيد…',
+  slotsFailed: 'معرفناش نجيب مواعيد اليوم ده.',
+  slotsNone: 'مفيش مواعيد فاضية في اليوم ده، اختار يوم تاني.',
+  chooseDeliveryTime: 'اختار ميعاد التوصيل',
+  slotGone: 'الميعاد ده مبقاش متاح، اختار ميعاد تاني.',
+  deliveryMethod: 'طريقة التوصيل',
+  chooseMethod: 'اختار طريقة التوصيل',
+  methodGone: 'طريقة التوصيل دي مبقتش متاحة، اختار طريقة تانية.',
+  methodFree: 'مجاني',
+  methodFreeOver: 'مجاني للطلبات من {amount}',
+  methodDays: 'خلال {min}–{max} أيام',
+  methodMinutes: 'خلال {min}–{max} دقيقة',
+  pickupAt: 'هتستلم من: {place}',
+  methodNoCod: 'من غير دفع عند الاستلام',
+  codNotForMethod: 'الدفع عند الاستلام مش متاح مع طريقة التوصيل دي، اختار طريقة تانية.',
+  rentalTitle: 'أيام الإيجار',
+  rentalFrom: 'الاستلام',
+  rentalTo: 'الرجوع',
+  rentalNights: '{n} ليلة',
+  rentalDays: '{n} يوم',
+  rentalDeposit: 'تأمين {amount} بيتدفع وقت الاستلام، برّه الطلب، وبيرجعلك بعد التسليم.',
+  rentalId: 'هات بطاقتك معاك وقت الاستلام: بنشوفها بس، مش بناخد صورة منها.',
+  rentalChange: 'غيّر الأيام',
   noService: 'اختار خدمة الأول',
   pageTitle: 'إتمام الطلب | {store}',
   loading: 'بنجهّز طلبك…',
@@ -185,6 +265,7 @@ const ar: CheckoutCopy = {
   placing: 'جاري التأكيد...',
   requiredField: 'الخانة دي مطلوبة',
   repriced: 'اتغيّر حاجة في سلتك، راجع الملخص',
+  offersChanged: 'الطلب متبعتش: عرض خلص أو سعر اتغيّر، والحساب اتعمل من جديد. راجعه وأكّد.',
   whatsapp: 'كلّم المتجر على واتساب',
   messages: {
     closedLimit: 'المتجر مش بياخد طلبات دلوقتي، جرّب تاني بعدين',
@@ -197,6 +278,9 @@ const ar: CheckoutCopy = {
     regionInvalid: 'اختار محافظة من القايمة',
     regionNotServed: 'المتجر مش بيوصّل للمحافظة دي لسه',
     codNotInZone: 'الدفع عند الاستلام مش متاح للمحافظة دي',
+    bookingTaken: 'الأيام دي اتحجزت دلوقتي. ارجع اختار أيام تانية.',
+    rentalStretch: 'المدة دي مش مسموحة. ارجع اختار أيام تانية.',
+    bookingLimit: 'عندك حجوزات مفتوحة كتير بنفس الرقم. تابعها من صفحة الطلبات.',
   },
   otpTitle: 'أكّد رقمك',
   otpSent: 'بعتنا كود لـ {phone}',
@@ -216,11 +300,48 @@ const ar: CheckoutCopy = {
 }
 
 const en: CheckoutCopy = {
+  ...OFFER_WORDS.en,
+  ...INPUT_WORDS.en,
   title: 'Checkout',
   appointment: 'Appointment',
   pickDay: 'Day',
   pickHour: 'Time',
   chooseSlot: 'Choose a day and time',
+  pickResource: 'With whom?',
+  anyResource: 'Anyone free',
+  startTaken: 'That time was just booked. Choose another.',
+  freeCancelUntil: 'Free cancellation until {date}.',
+  freeCancelPassed: 'This time is close: cancelling won’t be free.',
+  depositAsked: 'A deposit of {amount} is paid with the booking.',
+  depositDepends: 'A deposit of up to {amount} may be asked with the booking.',
+  maxKeep: 'If you cancel late or don’t come, the store may keep {percent}%.',
+  deliveryTime: 'Delivery time',
+  pickDate: 'Day',
+  pickSlot: 'Time',
+  slotStates: { full: 'Full', too_soon: 'Too soon', closed: 'Closed' },
+  slotsLoading: 'Getting the times…',
+  slotsFailed: "We couldn't get that day's times.",
+  slotsNone: 'No free times that day. Choose another day.',
+  chooseDeliveryTime: 'Choose a delivery time',
+  slotGone: "That time isn't available anymore. Choose another.",
+  deliveryMethod: 'Delivery method',
+  chooseMethod: 'Choose a delivery method',
+  methodGone: "That delivery method isn't available anymore. Choose another.",
+  methodFree: 'Free',
+  methodFreeOver: 'Free on orders of {amount} or more',
+  methodDays: 'In {min}–{max} days',
+  methodMinutes: 'In {min}–{max} minutes',
+  pickupAt: 'Collect from: {place}',
+  methodNoCod: 'No cash on delivery',
+  codNotForMethod: "Cash on delivery isn't available with this delivery method. Choose another.",
+  rentalTitle: 'Rental dates',
+  rentalFrom: 'Pickup',
+  rentalTo: 'Return',
+  rentalNights: '{n} nights',
+  rentalDays: '{n} days',
+  rentalDeposit: 'A {amount} security deposit is paid at pickup, outside the order, and given back after the return.',
+  rentalId: 'Bring your ID to the pickup: it is only looked at, never copied.',
+  rentalChange: 'Change the dates',
   noService: 'Choose a service first',
   pageTitle: 'Checkout | {store}',
   loading: 'Getting your order ready…',
@@ -300,6 +421,7 @@ const en: CheckoutCopy = {
   placing: 'Placing your order...',
   requiredField: 'This field is required',
   repriced: 'Something in your cart changed. Check the summary.',
+  offersChanged: "Your order wasn't placed: an offer ended or a price changed, so the total was worked out again. Check it and confirm.",
   whatsapp: 'Message the store on WhatsApp',
   messages: {
     closedLimit: "The store isn't taking orders right now. Try again later.",
@@ -312,6 +434,9 @@ const en: CheckoutCopy = {
     regionInvalid: 'Choose a governorate from the list.',
     regionNotServed: "The store doesn't deliver to this governorate yet.",
     codNotInZone: "Cash on delivery isn't available in this governorate.",
+    bookingTaken: 'Those dates were just booked. Go back and choose others.',
+    rentalStretch: "That stretch isn't allowed. Go back and choose other dates.",
+    bookingLimit: 'You have too many open bookings with this number. Follow them from the orders page.',
   },
   otpTitle: 'Confirm your number',
   otpSent: 'We sent a code to {phone}',
@@ -334,7 +459,7 @@ const en: CheckoutCopy = {
  * A restaurant delivers, it does not ship (spec 2026-12-22): the pages pass { delivery: isRestaurant(store) }.
  * A services store books a time instead (spec 2026-12-22 services booking): /book passes { booking: true }.
  */
-export const checkoutCopy = (locale: Locale, opts: { delivery?: boolean; booking?: boolean } = {}): CheckoutCopy => {
+export const checkoutCopy = (locale: Locale, opts: { delivery?: boolean; booking?: boolean; rental?: boolean } = {}): CheckoutCopy => {
   let copy = locale === 'ar' ? ar : en
   if (opts.delivery)
     copy =
@@ -346,5 +471,10 @@ export const checkoutCopy = (locale: Locale, opts: { delivery?: boolean; booking
       locale === 'ar'
         ? { ...copy, title: 'احجز ميعاد', pageTitle: 'احجز ميعاد | {store}', placeOrder: 'احجز الميعاد', backToCart: 'ارجع للخدمة' }
         : { ...copy, title: 'Book a time', pageTitle: 'Book a time | {store}', placeOrder: 'Book', backToCart: 'Back to the service' }
+  if (opts.rental)
+    copy =
+      locale === 'ar'
+        ? { ...copy, title: 'احجز الإيجار', pageTitle: 'احجز الإيجار | {store}', placeOrder: 'احجز', backToCart: 'ارجع للمنتج' }
+        : { ...copy, title: 'Book the rental', pageTitle: 'Book the rental | {store}', placeOrder: 'Book', backToCart: 'Back to the product' }
   return copy
 }

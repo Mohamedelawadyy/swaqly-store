@@ -47,6 +47,30 @@ const regionRequired = quoteWith({
   due_amount: 90000,
 })
 
+const OFFER = 'offer-2-for-1'
+const withOffer = (over: Record<string, unknown> = {}) =>
+  quoteWith({
+    items: [{ ...quoteFixture.items[0]!, offer_id: OFFER, offer_quantity: 2, offer_discount_amount: 15000 }],
+    discount_amount: 15000,
+    offer_discount_amount: 15000,
+    offers_state: 'applied',
+    discount_lines: [
+      {
+        source: 'offer',
+        offer_id: OFFER,
+        offer_kind: 'quantity_tiers',
+        code: '',
+        label: { ar: 'اشتري ٢ وفّر', en: 'Buy 2, save' },
+        label_text: 'اشتري ٢ وفّر',
+        amount: 15000,
+        items: [{ product_id: SHIRT, variant_id: S, quantity: 2, amount: 15000 }],
+      },
+    ],
+    total_amount: 80000,
+    due_amount: 80000,
+    ...over,
+  })
+
 const seedCart = () =>
   localStorage.setItem(cartKey(location.host), JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 2 }]))
 
@@ -205,6 +229,37 @@ describe('CheckoutView', () => {
     expect(note).toBeInTheDocument()
     expect(within(summary()).getByRole('link', { name: copy.backToCart })).toHaveAttribute('href', '/cart')
     expect(confirm()).toBeDisabled()
+  })
+
+  it('each discount by its name, and the line an offer covers', async () => {
+    seedCart()
+    answerQuotes(() => withOffer())
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    const line = await within(summary()).findByTestId('plt-discount')
+    expect(text(line.textContent)).toContain('اشتري ٢ وفّر')
+    expect(text(line.textContent)).toContain(text(egp(15000)))
+    expect(text(within(summary()).getByText(new RegExp(copy.offerOnLine)).textContent)).toContain(text(egp(15000)))
+  })
+
+  it('a coupon the offer beats: said why, not «applied», and left out of the order', async () => {
+    seedCart()
+    localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
+    answerQuotes(() => withOffer({ code_state: 'not_applied', code_reason: 'offers_save_more', coupon_code: null }))
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    const note = await within(summary()).findByText(copy.codeNotUsed.offers_save_more.replace('{code}', 'SAVE10'), { exact: false })
+    expect(note).toHaveTextContent('SAVE10')
+    expect(within(summary()).queryByText(new RegExp(`^${copy.couponApplied}`))).toBeNull()
+  })
+
+  it('a code used instead of the offers says so', async () => {
+    seedCart()
+    localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
+    answerQuotes(() => quoteWith({ code_state: 'applied', code_reason: 'code_saves_more', coupon_code: 'SAVE10' }))
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    expect(await within(summary()).findByText(copy.codeOverOffers)).toBeInTheDocument()
   })
 
   it('restores the draft and prices the current cart', async () => {
@@ -425,6 +480,66 @@ describe('placing the order', () => {
       token: 'proof-+201000000009',
       typed: '01000000009',
     })
+  })
+
+  it("each line's answers show in the summary and go with the quote and the order", async () => {
+    answerOrders()
+    localStorage.setItem(cartKey(location.host), JSON.stringify([{ product_id: SHIRT, variant_id: S, quantity: 2, inputs: { name: 'منى' } }]))
+    const kept = { key: 'name', label: { ar: 'الاسم', en: 'Name' }, label_text: 'الاسم', kind: 'text', value: 'منى', value_label: { ar: 'منى', en: 'منى' }, value_text: 'منى', extra_price_amount: 0 }
+    answerQuotes(() => quoteWith({ items: [{ ...quoteFixture.items[0]!, inputs: [kept] }] }))
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    expect(within(summary()).getByText('الاسم:')).toBeInTheDocument()
+    expect((quoteBodies.at(-1) as { items?: unknown[] }).items).toEqual([{ product_id: SHIRT, variant_id: S, quantity: 2, inputs: { name: 'منى' } }])
+    fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: '01001234567' } })
+    fireEvent.change(screen.getByLabelText(/المدينة/), { target: { value: 'القاهرة' } })
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع التحرير' } })
+    fireEvent.click(confirm())
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]!.body.items).toEqual([{ product_id: SHIRT, variant_id: S, quantity: 2, inputs: { name: 'منى' } }])
+  })
+
+  it('sends the total the shopper saw', async () => {
+    answerOrders()
+    await ready()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]!.body.expected_total_amount).toBe(quoteFixture.total_amount)
+  })
+
+  it('a coupon the quote left unused does not go with the order', async () => {
+    answerOrders()
+    localStorage.setItem(`souqly:coupon:${location.host}`, 'SAVE10')
+    seedCart()
+    answerQuotes(() => withOffer({ code_state: 'not_applied', code_reason: 'offers_save_more', coupon_code: null }))
+    renderCheckout()
+    await screen.findByTestId('plt-due')
+    fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: '01001234567' } })
+    fireEvent.change(screen.getByLabelText(/المدينة/), { target: { value: 'القاهرة' } })
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع التحرير' } })
+    fireEvent.click(confirm())
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]!.body).not.toHaveProperty('coupon_code')
+    expect(sent[0]!.body.expected_total_amount).toBe(80000)
+  })
+
+  it('409 offers_changed: nothing placed, the cart priced again, and the shopper told to look', async () => {
+    answerOrders(() =>
+      HttpResponse.json(
+        { success: false, message: 'changed', data: null, errors: { quote: quoteFixture }, code: 'offers_changed' },
+        { status: 409 },
+      ),
+    )
+    await ready()
+    const before = quoteBodies.length
+    fireEvent.click(confirm())
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(copy.offersChanged)
+    await waitFor(() => expect(quoteBodies.length).toBeGreaterThan(before))
+    expect(navigated).toHaveLength(0)
+    expect(confirm()).toBeEnabled()
   })
 
   it('402: the store is not taking orders, said without plans, and the cart stays', async () => {
@@ -801,6 +916,353 @@ describe('a friend code and store credit', () => {
     expect(quotes.at(-1)!.auth).toBeNull()
     expect(quotes.at(-1)!.body).not.toHaveProperty('use_credit')
     expect(localStorage.getItem(SESSION)).toBeNull()
+  })
+})
+
+describe('delivery slots (a menu store)', () => {
+  const SLOTS = `${API}/storefront/slots`
+  const ORDERS = `${API}/storefront/orders`
+  const slot = (from: string, to: string, state = 'available') => ({
+    starts_at: `2026-12-27T${from}:00+02:00`,
+    ends_at: `2026-12-27T${to}:00+02:00`,
+    from,
+    to,
+    state,
+  })
+  let slotDates: string[] = []
+  let orders: Record<string, unknown>[] = []
+  const serveSlots = (list: ReturnType<typeof slot>[]) =>
+    server.use(
+      http.get(SLOTS, ({ request }) => {
+        const date = new URL(request.url).searchParams.get('date')!
+        slotDates.push(date)
+        return envelope({ date, dates: ['2026-12-27', '2026-12-28'], slots: list })
+      }),
+    )
+  const serveOrders = (answer?: () => Response) =>
+    server.use(
+      http.post(ORDERS, async ({ request }) => {
+        orders.push((await request.json()) as Record<string, unknown>)
+        return answer ? answer() : envelope(orderFixture, 201)
+      }),
+    )
+  const fill = () => {
+    fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: '01001234567' } })
+    fireEvent.change(screen.getByLabelText(/المدينة/), { target: { value: 'القاهرة' } })
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع التحرير' } })
+  }
+  const slotsShop = { slots: { dates: ['2026-12-27', '2026-12-28'] } }
+
+  beforeEach(() => {
+    slotDates = []
+    orders = []
+  })
+
+  it("the store's dates, the first day's slots, and the taken ones greyed with why", async () => {
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    serveSlots([slot('13:00', '14:00'), slot('14:00', '15:00', 'full'), slot('15:00', '16:00', 'too_soon')])
+    renderCheckout(slotsShop)
+    const times = await screen.findByRole('group', { name: copy.pickSlot })
+    expect(slotDates).toEqual(['2026-12-27'])
+    expect(within(screen.getByRole('group', { name: copy.pickDate })).getAllByRole('button')).toHaveLength(2)
+    const buttons = within(times).getAllByRole('button')
+    expect(buttons[0]).toBeEnabled()
+    expect(buttons[1]).toBeDisabled()
+    expect(buttons[1]).toHaveTextContent(copy.slotStates.full)
+    expect(buttons[2]).toHaveTextContent(copy.slotStates.too_soon)
+  })
+
+  it('no time chosen: asked for one and nothing sent; a time goes with the quote and the order as it came', async () => {
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    serveSlots([slot('13:00', '14:00')])
+    serveOrders()
+    renderCheckout(slotsShop)
+    await screen.findByTestId('plt-due')
+    const times = await screen.findByRole('group', { name: copy.pickSlot })
+    fill()
+    fireEvent.click(confirm())
+    expect(await screen.findByText(copy.chooseDeliveryTime)).toBeInTheDocument()
+    expect(orders).toHaveLength(0)
+
+    fireEvent.click(within(times).getByRole('button', { name: /13:00/ }))
+    await waitFor(() => expect((quoteBodies.at(-1) as { slot_starts_at?: string }).slot_starts_at).toBe('2026-12-27T13:00:00+02:00'))
+    await screen.findByTestId('plt-due')
+    fireEvent.click(confirm())
+    await waitFor(() => expect(orders).toHaveLength(1))
+    expect(orders[0]!.slot_starts_at).toBe('2026-12-27T13:00:00+02:00')
+  })
+
+  it('another day loads its slots and lets the chosen time go', async () => {
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    serveSlots([slot('13:00', '14:00')])
+    renderCheckout(slotsShop)
+    const times = await screen.findByRole('group', { name: copy.pickSlot })
+    fireEvent.click(within(times).getByRole('button', { name: /13:00/ }))
+    expect(within(times).getByRole('button', { name: /13:00/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(within(screen.getByRole('group', { name: copy.pickDate })).getAllByRole('button')[1]!)
+    await waitFor(() => expect(slotDates).toEqual(['2026-12-27', '2026-12-28']))
+    const again = await screen.findByRole('group', { name: copy.pickSlot })
+    expect(within(again).getByRole('button', { name: /13:00/ })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('409 slot_full on the order: the time is let go, the day read again, and the shopper asked for another', async () => {
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    serveSlots([slot('13:00', '14:00')])
+    serveOrders(() => HttpResponse.json({ success: false, message: 'full', data: null, errors: null, code: 'slot_full' }, { status: 409 }))
+    renderCheckout(slotsShop)
+    await screen.findByTestId('plt-due')
+    const times = await screen.findByRole('group', { name: copy.pickSlot })
+    fill()
+    fireEvent.click(within(times).getByRole('button', { name: /13:00/ }))
+    await screen.findByTestId('plt-due')
+    await waitFor(() => expect((quoteBodies.at(-1) as { slot_starts_at?: string }).slot_starts_at).toBeDefined())
+    await waitFor(() => expect(confirm()).toBeEnabled())
+    fireEvent.click(confirm())
+    await waitFor(() => expect(orders).toHaveLength(1))
+    expect((await screen.findAllByText(copy.slotGone)).length).toBeGreaterThan(0)
+    await waitFor(() => expect(slotDates.length).toBe(2))
+    expect(within(await screen.findByRole('group', { name: copy.pickSlot })).getByRole('button', { name: /13:00/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(navigated).toHaveLength(0)
+  })
+
+  it('a time refused on the quote: priced without it, the day read again, and asked for another', async () => {
+    seedCart()
+    answerQuotes(() => quoteFixture)
+    server.use(
+      http.post(QUOTE, async ({ request }) => {
+        const body = (await request.json()) as { slot_starts_at?: string; shipping_address?: { region: string } }
+        quoteBodies.push(body)
+        return body.slot_starts_at
+          ? HttpResponse.json({ success: false, message: 'closed', data: null, errors: null, code: 'slot_closed' }, { status: 409 })
+          : envelope(quoteFixture)
+      }),
+    )
+    serveSlots([slot('13:00', '14:00')])
+    renderCheckout(slotsShop)
+    const times = await screen.findByRole('group', { name: copy.pickSlot })
+    fireEvent.click(within(times).getByRole('button', { name: /13:00/ }))
+    expect(await screen.findByText(copy.slotGone)).toBeInTheDocument()
+    await waitFor(() => expect(slotDates.length).toBe(2))
+    expect((quoteBodies.at(-1) as { slot_starts_at?: string }).slot_starts_at).toBeUndefined()
+    expect(await screen.findByTestId('plt-due')).toBeInTheDocument()
+  })
+
+  it('a cart with nothing to deliver asks for no time', async () => {
+    seedCart()
+    answerQuotes(() => quoteWith({ requires_shipping: false }))
+    serveSlots([slot('13:00', '14:00')])
+    renderCheckout(slotsShop)
+    await screen.findByTestId('plt-due')
+    expect(screen.queryByRole('heading', { name: new RegExp(copy.deliveryTime) })).toBeNull()
+  })
+})
+
+describe('delivery and pickup methods (a zones store)', () => {
+  const ORDERS = `${API}/storefront/orders`
+  const SLOTS = `${API}/storefront/slots`
+  const method = (id: string, kind: 'delivery' | 'express' | 'pickup', name: string, fee: number, over: Record<string, unknown> = {}) => ({
+    id,
+    kind,
+    name: { ar: name, en: name },
+    name_text: name,
+    fee_amount: fee,
+    free_shipping: { mode: 'none', over_amount: 0 },
+    eta: { mode: 'days', min: 1, max: 2 },
+    cod: 'allowed',
+    pickup_point: null,
+    ...over,
+  })
+  const HOME = method('m-home', 'delivery', 'توصيل للبيت', 5000, { free_shipping: { mode: 'over_amount', over_amount: 200000 } })
+  const BRANCH = method('m-branch', 'pickup', 'استلام من الفرع', 0, {
+    eta: { mode: 'none', min: 0, max: 0 },
+    pickup_point: { source: 'named', name: { ar: 'فرع المعادي', en: 'Maadi' }, name_text: 'فرع المعادي', address: '٩ شارع ٢٣٣' },
+  })
+  const region = (code: string, name: string, methods: unknown[]) => ({
+    code,
+    name: { ar: name, en: name },
+    name_text: name,
+    served: 'zone',
+    served_by: methods.length ? 'methods' : 'zone',
+    fee_amount: methods.length ? null : 6000,
+    free_shipping: { mode: 'none', over_amount: 0 },
+    eta: null,
+    cod: null,
+    zone: { id: 'z1', name: null, name_text: null },
+    methods,
+  })
+  let regionCalls = 0
+  let orders: Record<string, unknown>[] = []
+  const serveRegions = (cairo: unknown[], giza: unknown[] = []) =>
+    server.use(
+      http.get(REGIONS, () => {
+        regionCalls++
+        return envelope({ country: 'EG', mode: 'zones', regions: [region('EG-C', 'القاهرة', cairo), region('EG-GZ', 'الجيزة', giza)] })
+      }),
+    )
+  type Body = { shipping_address?: { region: string }; shipping_method_id?: string; slot_starts_at?: string }
+  /** Priced like the server: no region, region_required; 2+ methods and none sent, method_required; else the method's fee. */
+  const priceMethods = (methods: Array<ReturnType<typeof method>>) =>
+    answerQuotes((raw) => {
+      const body = raw as Body
+      if (!body.shipping_address?.region) return regionRequired
+      const chosen = methods.find((m) => m.id === body.shipping_method_id) ?? (methods.length === 1 ? methods[0] : null)
+      if (!chosen)
+        return quoteWith({
+          shipping: { ...quoteFixture.shipping, basis: 'method_required', method: { ...quoteFixture.shipping.method, kind: 'not_chosen' } },
+          shipping_amount: 0,
+        })
+      return quoteWith({
+        shipping: {
+          ...quoteFixture.shipping,
+          basis: 'zone',
+          method: { id: chosen.id, kind: chosen.kind, name: chosen.name, name_text: chosen.name_text, pickup_point: chosen.pickup_point },
+          cod: chosen.cod,
+        },
+        shipping_amount: chosen.fee_amount,
+        total_amount: 90000 + chosen.fee_amount,
+        due_amount: 90000 + chosen.fee_amount,
+      })
+    })
+  const serveOrders = (answer?: () => Response) =>
+    server.use(
+      http.post(ORDERS, async ({ request }) => {
+        orders.push((await request.json()) as Record<string, unknown>)
+        return answer ? answer() : envelope(orderFixture, 201)
+      }),
+    )
+  const fill = () => {
+    fireEvent.change(screen.getByLabelText(/الاسم بالكامل/), { target: { value: 'منى' } })
+    fireEvent.change(screen.getByLabelText(/رقم الموبايل/), { target: { value: '01001234567' } })
+    fireEvent.change(screen.getByLabelText(/المدينة/), { target: { value: 'القاهرة' } })
+    fireEvent.change(screen.getByLabelText(/الشارع/), { target: { value: 'شارع التحرير' } })
+  }
+  const pickRegion = async (code: string) =>
+    fireEvent.change(await screen.findByLabelText(/المحافظة \/ المنطقة/), { target: { value: code } })
+  const methods = () => screen.getByRole('radiogroup', { name: copy.deliveryMethod })
+
+  beforeEach(() => {
+    regionCalls = 0
+    orders = []
+  })
+
+  it('the region\'s methods as cards: no fee until one is chosen, then it goes with the quote and the order', async () => {
+    seedCart()
+    serveRegions([HOME, BRANCH])
+    priceMethods([HOME, BRANCH])
+    serveOrders()
+    renderCheckout()
+    await pickRegion('EG-C')
+    await waitFor(() => expect(text(within(summary()).getByTestId('plt-shipping').textContent)).toContain(copy.chooseMethod))
+    expect(within(summary()).queryByTestId('plt-total')).toBeNull()
+    expect(confirm()).toBeDisabled()
+
+    const cards = within(methods()).getAllByRole('radio')
+    expect(cards).toHaveLength(2)
+    expect(text(methods().textContent)).toContain(text(egp(5000)))
+    expect(text(methods().textContent)).toContain(text(egp(200000)))
+    expect(methods()).toHaveTextContent('فرع المعادي — ٩ شارع ٢٣٣')
+
+    fireEvent.click(within(methods()).getByRole('radio', { name: /استلام من الفرع/ }))
+    await waitFor(() => expect((quoteBodies.at(-1) as Body).shipping_method_id).toBe('m-branch'))
+    await within(summary()).findByTestId('plt-due')
+    await waitFor(() => expect(confirm()).toBeEnabled())
+    fill()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(orders).toHaveLength(1))
+    expect(orders[0]!.shipping_method_id).toBe('m-branch')
+  })
+
+  it('another region drops the method chosen', async () => {
+    seedCart()
+    serveRegions([HOME, BRANCH], [HOME, BRANCH])
+    priceMethods([HOME, BRANCH])
+    renderCheckout()
+    await pickRegion('EG-C')
+    fireEvent.click(within(methods()).getByRole('radio', { name: /توصيل للبيت/ }))
+    await waitFor(() => expect((quoteBodies.at(-1) as Body).shipping_method_id).toBe('m-home'))
+    await pickRegion('EG-GZ')
+    await waitFor(() => expect((quoteBodies.at(-1) as Body).shipping_address).toEqual({ region: 'EG-GZ' }))
+    expect((quoteBodies.at(-1) as Body).shipping_method_id).toBeUndefined()
+    expect(within(methods()).getAllByRole('radio').every((r) => !(r as HTMLInputElement).checked)).toBe(true)
+  })
+
+  it('one method is shown without a choice; a zone with none shows nothing', async () => {
+    seedCart()
+    serveRegions([BRANCH], [])
+    priceMethods([BRANCH])
+    renderCheckout()
+    await pickRegion('EG-C')
+    expect(await screen.findByText(/فرع المعادي/)).toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: copy.deliveryMethod })).toBeNull()
+    await pickRegion('EG-GZ')
+    await waitFor(() => expect(screen.queryByText(/فرع المعادي/)).toBeNull())
+  })
+
+  it('422 shipping_method_invalid on the order: the methods read again and the shopper asked for another', async () => {
+    seedCart()
+    serveRegions([HOME, BRANCH])
+    priceMethods([HOME, BRANCH])
+    serveOrders(() =>
+      HttpResponse.json(
+        { success: false, message: 'x', data: null, errors: { shipping_method_id: 'm-home', zone_id: 'z1' }, code: 'shipping_method_invalid' },
+        { status: 422 },
+      ),
+    )
+    renderCheckout()
+    await pickRegion('EG-C')
+    fireEvent.click(within(methods()).getByRole('radio', { name: /توصيل للبيت/ }))
+    await within(summary()).findByTestId('plt-due')
+    await waitFor(() => expect(confirm()).toBeEnabled())
+    fill()
+    fireEvent.click(confirm())
+    await waitFor(() => expect(screen.getAllByText(copy.methodGone).length).toBeGreaterThan(0))
+    expect(regionCalls).toBe(2)
+    await waitFor(() => expect((quoteBodies.at(-1) as Body).shipping_method_id).toBeUndefined())
+  })
+
+  it('a method refused on the quote: priced without it and asked again', async () => {
+    seedCart()
+    serveRegions([HOME, BRANCH])
+    server.use(
+      http.post(QUOTE, async ({ request }) => {
+        const body = (await request.json()) as Body
+        quoteBodies.push(body)
+        if (body.shipping_method_id)
+          return HttpResponse.json(
+            { success: false, message: 'x', data: null, errors: { shipping_method_id: body.shipping_method_id }, code: 'shipping_method_invalid' },
+            { status: 422 },
+          )
+        return envelope(body.shipping_address ? quoteWith({ shipping: { ...quoteFixture.shipping, basis: 'method_required' } }) : regionRequired)
+      }),
+    )
+    renderCheckout()
+    await pickRegion('EG-C')
+    fireEvent.click(within(methods()).getByRole('radio', { name: /توصيل للبيت/ }))
+    expect(await screen.findByText(copy.methodGone)).toBeInTheDocument()
+    expect((quoteBodies.at(-1) as Body).shipping_method_id).toBeUndefined()
+    expect(confirm()).toBeDisabled()
+  })
+
+  it('a pickup takes no delivery time', async () => {
+    seedCart()
+    serveRegions([HOME, BRANCH])
+    priceMethods([HOME, BRANCH])
+    server.use(
+      http.get(SLOTS, ({ request }) => {
+        const date = new URL(request.url).searchParams.get('date')!
+        return envelope({ date, dates: ['2026-12-27'], slots: [] })
+      }),
+    )
+    renderCheckout({ slots: { dates: ['2026-12-27'] } })
+    await pickRegion('EG-C')
+    expect(screen.getByRole('heading', { name: new RegExp(copy.deliveryTime) })).toBeInTheDocument()
+    fireEvent.click(within(methods()).getByRole('radio', { name: /استلام من الفرع/ }))
+    await waitFor(() => expect(screen.queryByRole('heading', { name: new RegExp(copy.deliveryTime) })).toBeNull())
   })
 })
 

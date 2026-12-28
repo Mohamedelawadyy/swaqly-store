@@ -1,5 +1,6 @@
 import type { PublicOrder } from '@/core/contract/curated'
 import type { CallResult } from '@/core/modules/checkout'
+import { SLOT_REFUSALS } from '@/core/modules/checkout/slots.api'
 import { mapOrderErrors, type FieldId } from './form-model'
 
 /** What the page does with the answer to POST /storefront/orders (spec 2026-12-15 §7, the error table). */
@@ -15,12 +16,22 @@ export type MessageId =
   | 'regionInvalid'
   | 'regionNotServed'
   | 'codNotInZone'
+  /** A booking's or rental's refusals (business-types §74.4): the time went, the stretch is not allowed, too many open. */
+  | 'bookingTaken'
+  | 'rentalStretch'
+  | 'bookingLimit'
 
 export type SubmitStep =
   | { kind: 'done'; order: PublicOrder }
   | { kind: 'fields'; byField: Partial<Record<FieldId, string>>; general: string[] }
   | { kind: 'verify'; phone: string }
   | { kind: 'reprice'; message: string }
+  /** 409 offers_changed: nothing was placed; price again and show the new total before the shopper confirms. */
+  | { kind: 'offers_changed' }
+  /** A delivery slot refusal (slot_required, slot_full, slot_closed, slot_too_soon, slots_off …): pick another time. */
+  | { kind: 'slot'; code: string }
+  /** 422 shipping_method_required / shipping_method_invalid: read the region's methods again and ask for one. */
+  | { kind: 'method'; code: 'shipping_method_required' | 'shipping_method_invalid' }
   | { kind: 'coupon'; message: string }
   | { kind: 'new_key' }
   | { kind: 'proof_expired' }
@@ -37,6 +48,10 @@ const STOPS: Record<string, MessageId> = {
   shipping_region_invalid: 'regionInvalid',
   shipping_region_not_served: 'regionNotServed',
   payment_method_unavailable_in_zone: 'codNotInZone',
+  booking_slot_taken: 'bookingTaken',
+  rental_stretch_invalid: 'rentalStretch',
+  rental_one_unit_per_line: 'rentalStretch',
+  booking_limit_per_phone: 'bookingLimit',
 }
 
 function namedPhone(errors: unknown): string | null {
@@ -59,7 +74,15 @@ export function nextStep(result: CallResult<PublicOrder>, typedPhone: string): S
   if (code === 'phone_verification_required') return { kind: 'verify', phone: namedPhone(errors) ?? typedPhone }
   if (code === 'verification_expired') return { kind: 'proof_expired' }
   if (code === 'validation_failed') return { kind: 'fields', ...mapOrderErrors(errors) }
-  if (code === 'out_of_stock' || code === 'product_unavailable') return { kind: 'reprice', message }
+  // A refused answer: priced again, the cart's line says which answer and why.
+  if (code === 'out_of_stock' || code === 'product_unavailable' || code === 'product_inputs_invalid' || code === 'daily_limit_reached')
+    return { kind: 'reprice', message }
+  if (code === 'offers_changed') return { kind: 'offers_changed' }
+  if (SLOT_REFUSALS.has(code)) return { kind: 'slot', code }
+  if (code === 'shipping_method_required' || code === 'shipping_method_invalid') return { kind: 'method', code }
+  // The message says whether the zone refuses cash or only the chosen method does: shown as it is.
+  if (code === 'payment_method_unavailable_in_zone')
+    return message ? { kind: 'stop', message: 'codNotInZone', serverMessage: message } : { kind: 'stop', message: 'codNotInZone' }
   if (code.startsWith('coupon_')) return { kind: 'coupon', message }
   const stop = STOPS[code]
   if (stop) return { kind: 'stop', message: stop }

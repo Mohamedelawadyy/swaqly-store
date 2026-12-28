@@ -7,6 +7,7 @@ import type {
   CustomerAddress,
   CustomerSession,
   CustomField,
+  DeliverySlotList,
   PhoneProof,
   PlaceOrderInput,
   ShippingRegions,
@@ -15,6 +16,7 @@ import type { CheckoutFormLive } from '@/core/contract/live-extensions'
 import { clearSession, listAddresses, logout, readSession, subscribeSession } from '@/core/modules/account'
 import {
   clearCoupon,
+  keyOfLine,
   lineKey,
   readCart,
   readCoupon,
@@ -29,8 +31,10 @@ import {
   clearPhoneProof,
   fetchQuote,
   fetchRegions,
+  fetchSlots,
   fingerprint,
   forgetAttempt,
+  isLeftOut,
   normalizePhone,
   placeOrder,
   priceCart,
@@ -39,9 +43,11 @@ import {
   rememberOrder,
   saveDraft,
   savePhoneProof,
+  SLOT_REFUSALS,
   type PricedCart,
 } from '@/core/modules/checkout'
-import { appointmentNote, bookingDays, type BookingDay } from '@/core/modules/booking'
+import { addDays, fetchServiceDates, fetchServiceStarts, rentalOf, storeToday } from '@/core/modules/booking'
+import type { BookingAvailability, BookingDates } from '@/core/contract/curated'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
 import { BookingPicker, HOURS_ID } from './booking-picker'
@@ -49,8 +55,12 @@ import type { CheckoutCopy } from './copy'
 import { dialCode, Field, fieldDomId } from './field'
 import { forgetFriendCode } from './friend-cookie'
 import { buildForm, missingRequired, toOrderBody, type FieldId, type FormField, type FormValues } from './form-model'
+import { codeNoteOf } from '../offers'
 import { OtpDialog } from './otp-dialog'
 import { nextStep } from './submit'
+import { MethodPicker, METHODS_ID } from './method-picker'
+import { RentalStretch } from './rental-stretch'
+import { SlotPicker, SLOTS_ID } from './slot-picker'
 import { Summary } from './summary'
 
 /*
@@ -71,6 +81,8 @@ export type CheckoutShop = {
   checkoutFields: CustomField[]
   /** The store's coupons capability (GET /storefront/store): off = no coupon box, and a saved code is not sent. */
   coupons: boolean
+  /** A menu store's delivery slots while store.slots.mode is required: the dates on offer, the store's own. */
+  slots?: { dates: string[] } | null
 }
 
 type Props = {
@@ -93,9 +105,6 @@ type Props = {
 
 export type Booking = { line: CartLine | null; backHref: string; timeZone: string | null }
 
-/** Room kept in the 1000-character notes for the appointment line (about 55 characters). */
-const NOTE_ROOM = 80
-const NOTES_MAX = 1000
 
 /** Booking leaves the cart's draft note where it is: the rest of the draft is shared. */
 function withoutNotes(values: Record<string, string | boolean>): Record<string, string | boolean> {
@@ -139,10 +148,17 @@ export function CheckoutView({
 }: Props) {
   /* Booking: the lines never come from, or go to, the cart. Kept in a ref so the callbacks below read it. */
   const fixed = useRef<CartLine[] | null>(booking ? (booking.line ? [booking.line] : []) : null)
+  /* A rental's stretch, priced on the product page (business-types §74.2): no day or hour to pick here. */
+  const rental = booking ? rentalOf(booking.line) : null
   const linesNow = useCallback(() => fixed.current ?? readCart(window, storageScope(window)), [])
-  const [days, setDays] = useState<BookingDay[]>([])
+  /* A service's time (business-types §66.2): the store's days, then the chosen day's starts, as the booking API lists them. */
+  const service = !!booking && !rental && !!booking.line
+  const [days, setDays] = useState<BookingDates['dates'] | null>(null)
   const [day, setDay] = useState<string | null>(null)
-  const [hour, setHour] = useState<number | null>(null)
+  const [starts, setStarts] = useState<BookingAvailability | null>(null)
+  const [startsState, setStartsState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [start, setStart] = useState<string | null>(null)
+  const [resource, setResource] = useState<string | null>(null)
   const [slotError, setSlotError] = useState<string | null>(null)
   /** The draft to keep: in booking, the stored customer_notes stays as the checkout left it. */
   const draftOf = useCallback((next: Record<string, string | boolean>) => {
@@ -155,8 +171,8 @@ export function CheckoutView({
     const stored = readDraft(window, storageScope(window)) ?? {}
     return fixed.current ? withoutNotes(stored) : stored
   }, [])
-  /** The store's time zone for the days, read once like the cart. */
-  const zone = useRef(booking ? { timeZone: booking.timeZone } : null)
+  /** The store's time zone for the days and starts. */
+  const timeZone = booking?.timeZone || 'Africa/Cairo'
   const [lines, setLines] = useState<CartLine[] | null>(null)
   const [priced, setPriced] = useState<PricedCart | null>(null)
   const [busy, setBusy] = useState(false)
@@ -188,6 +204,8 @@ export function CheckoutView({
   const [picked, setPicked] = useState('')
   /** Why the friend's code went (refused, a coupon took its place); null while it stands or there was none. */
   const [friendNote, setFriendNote] = useState<string | null>(null)
+  /** code_state not_applied (why the code sent went unused) or code_saves_more (the code replaced the offers). */
+  const [codeNote, setCodeNote] = useState<string | null>(null)
   const [useCredit, setUseCredit] = useState(false)
 
   /** Set at once on submit (state lags a render): a second click while an order is on its way does nothing. */
@@ -199,6 +217,21 @@ export function CheckoutView({
   const requestId = useRef(0)
   const ownWrite = useRef(false)
   const region = useRef<string | null>(null)
+  /* A menu store's delivery slot (backend reply 2026-12-25 §5.3): read by price() too, its day counts the portions. */
+  const slotsOn = !booking && !!shop.slots && shop.slots.dates.length > 0
+  const slotRef = useRef<string | null>(null)
+  const [slotDate, setSlotDate] = useState<string | null>(slotsOn ? shop.slots!.dates[0]! : null)
+  const slotDateRef = useRef(slotDate)
+  const [slotList, setSlotList] = useState<DeliverySlotList | null>(null)
+  const [slotsState, setSlotsState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [deliverySlot, setDeliverySlot] = useState<string | null>(null)
+  const [deliveryError, setDeliveryError] = useState<string | null>(null)
+  /** 409 slots_off: the store stopped asking for a time since the page opened. */
+  const [slotsStopped, setSlotsStopped] = useState(false)
+  /* The zone's delivery method (backend reply 2026-12-25 §5.1): read by price() too, the fee is the method's. */
+  const methodRef = useRef<string | null>(null)
+  const [method, setMethod] = useState<string | null>(null)
+  const [methodError, setMethodError] = useState<string | null>(null)
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const draftHadAddress = useRef(false)
   const autoPicked = useRef(false)
@@ -223,6 +256,51 @@ export function CheckoutView({
     }
   }
 
+  /** A day's slots; a chosen one that is no longer available there is let go. */
+  const loadSlots = useCallback(
+    async (date: string) => {
+      const result = await fetchSlots(ctx, date)
+      if (!result.ok) {
+        setSlotsState('failed')
+        return
+      }
+      setSlotList(result.data)
+      setSlotsState('ready')
+      const still = result.data.slots.some((s) => s.starts_at === slotRef.current && s.state === 'available')
+      if (slotRef.current && !still) {
+        slotRef.current = null
+        setDeliverySlot(null)
+      }
+    },
+    [ctx],
+  )
+
+  /** The chosen time was refused (on the quote or the order): let it go, read the day again, ask for another. */
+  const slotGone = useCallback(
+    (code: string) => {
+      slotRef.current = null
+      setDeliverySlot(null)
+      if (code === 'slots_off' || code === 'slot_invalid') {
+        // slots_off: the store stopped asking; slot_invalid: nothing in this cart is delivered.
+        if (code === 'slots_off') setSlotsStopped(true)
+        return
+      }
+      setDeliveryError(code === 'slot_required' ? copy.chooseDeliveryTime : copy.slotGone)
+      if (slotDateRef.current) {
+        setSlotsState('loading')
+        void loadSlots(slotDateRef.current)
+      }
+    },
+    [copy, loadSlots],
+  )
+
+  /** No method chosen any more (another region, or the server refused it). */
+  const dropMethod = useCallback(() => {
+    methodRef.current = null
+    setMethod(null)
+    setMethodError(null)
+  }, [])
+
   const price = useCallback(
     async (current: CartLine[], coupon: string | null, opts: { couponJustTried?: boolean } = {}) => {
       const id = ++requestId.current
@@ -231,21 +309,46 @@ export function CheckoutView({
       const token = tokenRef.current
       const credit = creditRef.current && !!token
       let ended = false
+      let slotRefused: string | null = null
+      let methodRefused = false
       const result = await priceCart(
         current,
         coupon,
         async (body) => {
-          const guest = picked ? { ...body, shipping_address: { region: picked } } : body
+          const slot = slotRef.current
+          const chosen = methodRef.current
+          const withSlot = slot ? { ...body, slot_starts_at: slot } : body
+          const withMethod = chosen ? { ...withSlot, shipping_method_id: chosen } : withSlot
+          const guest = picked ? { ...withMethod, shipping_address: { region: picked } } : withMethod
           if (token && !ended) {
             const answer = await fetchQuote(ctx, credit ? { ...guest, use_credit: true } : guest, undefined, token)
             if (answer.ok || (answer.status !== 401 && answer.code !== 'credit_requires_account')) return answer
             // The session ended: priced as a guest from here, and the name and phone are asked again.
             ended = true
           }
-          return fetchQuote(ctx, guest)
+          const answer = await fetchQuote(ctx, guest)
+          if (!answer.ok && chosen && answer.code === 'shipping_method_invalid' && methodRef.current === chosen) {
+            // The method went (archived, or not of this region's zone): priced without it, then asked again.
+            methodRef.current = null
+            methodRefused = true
+            return fetchQuote(ctx, { ...guest, shipping_method_id: undefined })
+          }
+          if (!answer.ok && slot && SLOT_REFUSALS.has(answer.code) && slotRef.current === slot) {
+            // The time went (full, closed, too soon, or nothing here is delivered): priced without it, then asked again.
+            slotRef.current = null
+            slotRefused = answer.code
+            return fetchQuote(ctx, { ...guest, slot_starts_at: undefined })
+          }
+          return answer
         },
         friendRef.current,
       )
+      if (slotRefused) slotGone(slotRefused)
+      if (methodRefused) {
+        setMethod(null)
+        setMethodError(copy.methodGone)
+        void fetchRegions(ctx).then((r) => r.ok && setRegions(r.data))
+      }
       if (ended && tokenRef.current === token) {
         endSession()
         setAlert({ text: copy.sessionEnded, whatsapp: false, signIn: true })
@@ -260,17 +363,15 @@ export function CheckoutView({
             for (const [key, quantity] of lowered) {
               const line = current.find((l) => lineKey(l) === key)
               if (line)
-                setLineQuantity(
-                  window,
-                  storageScope(window),
-                  { product_id: line.product_id, variant_id: line.variant_id ?? null },
-                  quantity,
-                )
+                setLineQuantity(window, storageScope(window), keyOfLine(line), quantity)
             }
           })
           setLines(readCart(window, storageScope(window)))
         }
-        setAnnounce(opts.couponJustTried && !result.couponIssue ? copy.couponApplied : copy.totalUpdated)
+        const note = codeNoteOf(result.quote, coupon && !result.couponIssue ? coupon : coupon ? null : friendRef.current, copy)
+        setCodeNote(note)
+        const unused = result.quote.code_state === 'not_applied'
+        setAnnounce(opts.couponJustTried && !result.couponIssue ? (unused && note ? note : copy.couponApplied) : copy.totalUpdated)
       }
       if ((result.status === 'priced' || result.status === 'all_unavailable') && coupon) {
         if (result.couponIssue) {
@@ -294,8 +395,15 @@ export function CheckoutView({
       }
       setPriced(result)
     },
-    [ctx, copy, keepCoupon],
+    [ctx, copy, keepCoupon, slotGone],
   )
+
+  // The first date's slots, once.
+  useEffect(() => {
+    if (!slotsOn || closed || !slotDateRef.current) return
+    void loadSlots(slotDateRef.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once when the page opens; later days load on a pick
+  }, [])
 
   // First read: the draft, the cart, the regions; then changes to the cart from other tabs.
   useEffect(() => {
@@ -308,11 +416,6 @@ export function CheckoutView({
     setLines(current)
     setAppliedCoupon(coupon)
     setCouponInput(coupon ?? '')
-    if (zone.current) {
-      const open = bookingDays(new Date(), zone.current.timeZone)
-      setDays(open)
-      setDay(open[0]?.date ?? null)
-    }
     const signedIn = readSession(window, storageScope(window))
     tokenRef.current = signedIn?.token ?? null
     setSession(signedIn)
@@ -378,12 +481,13 @@ export function CheckoutView({
         return next
       })
       if (known?.mode === 'zones') {
+        if (code !== region.current) dropMethod()
         region.current = code
         const current = linesNow()
         if (current.length) void price(current, savedCoupon())
       }
     },
-    [price, savedCoupon, linesNow, draftOf],
+    [price, savedCoupon, linesNow, draftOf, dropMethod],
   )
 
   // Signed in: the address book, once the regions are known; the default fills an empty address the first time.
@@ -450,6 +554,17 @@ export function CheckoutView({
 
   const quote = priced?.status === 'priced' ? priced.quote : null
   const requiresShipping = quote?.requires_shipping ?? true
+  // The picked region's methods (zones mode only): two or more ask for a choice, one is shown as it is.
+  const regionCode = typeof values.region === 'string' ? values.region : ''
+  const regionMethods =
+    requiresShipping && regions?.mode === 'zones' && regionCode
+      ? (regions.regions.find((r) => r.code === regionCode)?.methods ?? [])
+      : []
+  const chosenMethod = regionMethods.find((m) => m.id === method) ?? (regionMethods.length === 1 ? regionMethods[0]! : null)
+  // A pickup takes no delivery time (backend reply 2026-12-25 §5.1).
+  const pickup = chosenMethod?.kind === 'pickup' || quote?.shipping?.method?.kind === 'pickup'
+  // Nothing delivered (a cart with nothing to ship, or a pickup): no time to choose.
+  const showSlots = slotsOn && !slotsStopped && requiresShipping && !pickup
   const allFields = useMemo(
     () =>
       buildForm({
@@ -465,12 +580,8 @@ export function CheckoutView({
   // Signed in, the name and phone are the account's: not asked (spec 2026-12-16 §10).
   const fields = useMemo(() => {
     const asked = session ? allFields.filter((f) => f.id !== 'name' && f.id !== 'phone') : allFields
-    if (!booking) return asked
-    // The appointment line fills the notes: never required, and room is kept for it.
-    return asked.map((f) =>
-      f.id === 'customer_notes' ? { ...f, required: false, maxLength: NOTES_MAX - NOTE_ROOM } : f,
-    )
-  }, [allFields, session, booking])
+    return asked
+  }, [allFields, session])
 
   const setValue = (id: FieldId, value: string | boolean) => {
     const next = { ...values, [id]: value }
@@ -482,6 +593,8 @@ export function CheckoutView({
       DRAFT_MS,
     )
     if (id === 'region') {
+      // Another region, another zone: the old method is dropped (it would answer shipping_method_invalid).
+      dropMethod()
       region.current = typeof value === 'string' && value ? value : null
       if (lines?.length) void price(lines, appliedCoupon)
     }
@@ -518,7 +631,7 @@ export function CheckoutView({
     return until ? fill(copy.holiday, { until }) : copy.messages.holiday
   }
 
-  const placed = (order: { number: number; tracking_token: string; placed_at: string }) => {
+  const placed = (order: { number: number; tracking_token: string | null; placed_at: string }) => {
     if (draftTimer.current) clearTimeout(draftTimer.current)
     const host = storageScope(window)
     own(() => {
@@ -527,7 +640,7 @@ export function CheckoutView({
         removeLines(
           window,
           host,
-          readCart(window, host).map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })),
+          readCart(window, host).map(keyOfLine),
         )
       // Only a code that went with the order is used up; while coupons are off it waits for them to come back.
       if (shop.coupons) keepCoupon(null)
@@ -536,6 +649,11 @@ export function CheckoutView({
     // The draft is the checkout's too: a booking leaves it for the cart's order.
     if (!fixed.current) clearDraft(window, host)
     forgetAttempt(window, host)
+    // A placed order always has its token (access link); without one, the lookup page finds it.
+    if (!order.tracking_token) {
+      navigate(localizedHref(locale, '/orders'))
+      return
+    }
     rememberOrder(window, host, {
       number: order.number,
       tracking_token: order.tracking_token,
@@ -608,6 +726,10 @@ export function CheckoutView({
         setAlert({ text: copy.repriced, whatsapp: false })
         void price(linesNow(), appliedCoupon)
         break
+      case 'offers_changed':
+        setAlert({ text: copy.offersChanged, whatsapp: false })
+        void price(linesNow(), appliedCoupon)
+        break
       case 'coupon':
         own(() => keepCoupon(null))
         setAppliedCoupon(null)
@@ -616,10 +738,31 @@ export function CheckoutView({
         setAlert({ text: step.message || copy.repriced, whatsapp: false })
         void price(linesNow(), null)
         break
+      case 'slot':
+        slotGone(step.code)
+        setAlert({ text: step.code === 'slot_required' ? copy.chooseDeliveryTime : step.code === 'slots_off' ? copy.repriced : copy.slotGone, whatsapp: false })
+        if (step.code === 'slots_off') void price(linesNow(), appliedCoupon)
+        break
+      case 'method': {
+        const text = step.code === 'shipping_method_required' ? copy.chooseMethod : copy.methodGone
+        dropMethod()
+        setMethodError(text)
+        setAlert({ text, whatsapp: false })
+        void reloadRegions()
+        void price(linesNow(), appliedCoupon)
+        break
+      }
       case 'retry':
         setAlert({ text: copy.messages.network, whatsapp: false })
         break
       case 'stop': {
+        if (service && step.message === 'bookingTaken') {
+          // The time was taken meanwhile: the day's starts again, and another is asked for.
+          if (day) pickServiceDay(day)
+          setSlotError(copy.startTaken)
+          setAlert({ text: copy.startTaken, whatsapp: false })
+          break
+        }
         const text = step.message === 'holiday' ? holidayText() : step.serverMessage || copy.messages[step.message]
         if (step.message === 'regionInvalid' || step.message === 'regionNotServed') {
           setErrors((before) => ({ ...before, region: copy.messages[step.message] }))
@@ -640,18 +783,9 @@ export function CheckoutView({
       setPlacing(true)
       return
     }
-    // The days were worked out when the page opened: an hour that has started since is no longer bookable.
-    const open = zone.current ? bookingDays(new Date(), zone.current.timeZone) : days
-    const stillOpen = !!day && hour !== null && !!open.find((d) => d.date === day)?.hours.includes(hour)
-    if (booking && !stillOpen) {
-      if (day && hour !== null) {
-        setDays(open)
-        setDay(open.some((d) => d.date === day) ? day : (open[0]?.date ?? null))
-        setHour(null)
-      }
+    if (service && !start) {
       setSlotError(copy.chooseSlot)
-      // After the refreshed hours render, when they changed.
-      setTimeout(() => document.querySelector<HTMLButtonElement>(`#${HOURS_ID} button`)?.focus(), 0)
+      setTimeout(() => document.querySelector<HTMLButtonElement>(`#${HOURS_ID} button:not(:disabled)`)?.focus(), 0)
       return
     }
     const missing = missingRequired(fields, values)
@@ -664,15 +798,28 @@ export function CheckoutView({
       fields,
       values,
       items: linesNow(),
-      coupon: appliedCoupon,
+      // A code the quote left unused stays out of the order (the server would drop it anyway).
+      coupon: quote?.code_state === 'not_applied' ? null : appliedCoupon,
       signedIn: !!session,
     })
-    if (booking && day && hour !== null) {
-      // The time rides on the notes until the backend books (backend-requests §6), even where the form hides them.
-      body.customer_notes = [appointmentNote(day, hour, locale), body.customer_notes].filter(Boolean).join('\n')
-    }
     if (session && creditRef.current) body.use_credit = true
+    if (regionMethods.length > 1 && !chosenMethod) {
+      setMethodError(copy.chooseMethod)
+      document.querySelector<HTMLInputElement>(`#${METHODS_ID} input`)?.focus()
+      return
+    }
+    if (method && chosenMethod?.id === method) body.shipping_method_id = method
+    if (showSlots) {
+      if (!deliverySlot) {
+        setDeliveryError(copy.chooseDeliveryTime)
+        document.querySelector<HTMLButtonElement>(`#${SLOTS_ID} button:not(:disabled), #plt-sec-slot ~ * button`)?.focus()
+        return
+      }
+      body.slot_starts_at = deliverySlot
+    }
     if (quote?.referral_code) body.referral_code = quote.referral_code
+    // The total the shopper saw: an offer that ended in between answers 409 offers_changed instead of a different total.
+    if (quote) body.expected_total_amount = quote.total_amount
     void send(body)
   }
 
@@ -692,6 +839,105 @@ export function CheckoutView({
     setVerifyPhone(null)
     pending.current = null
     void send(body)
+  }
+
+  /* The service's days, then the chosen day's starts (business-types §66.2). dayRef drops a late answer for another day. */
+  const dayRef = useRef<string | null>(null)
+  const loadStarts = async (date: string) => {
+    const line = fixed.current?.[0]
+    if (!line) return
+    dayRef.current = date
+    setStarts(null)
+    setStartsState('loading')
+    const result = await fetchServiceStarts(ctx, line.product_id, date, { variant: line.variant_id })
+    if (dayRef.current !== date) return
+    if (result.ok) setStarts(result.data)
+    setStartsState(result.ok ? 'ready' : 'failed')
+  }
+  const loadDays = async () => {
+    const line = fixed.current?.[0]
+    if (!line) return
+    setStartsState('loading')
+    const today = storeToday(new Date(), timeZone)
+    const result = await fetchServiceDates(ctx, line.product_id, { from: today, to: addDays(today, 13), variant: line.variant_id })
+    if (!result.ok) return setStartsState('failed')
+    setDays(result.data.dates)
+    const first = result.data.dates.find((d) => d.state === 'open')
+    if (!first) return setStartsState('ready')
+    setDay(first.date)
+    void loadStarts(first.date)
+  }
+  /** The service line carries the chosen time (exactly as listed) and, where chosen, the person or place. */
+  const bookLine = (time: { starts_at: string; resource_id?: string } | null) => {
+    const line = fixed.current?.[0]
+    if (!line) return
+    const next: CartLine = { ...line }
+    if (time) next.booking = time
+    else delete next.booking
+    fixed.current = [next]
+  }
+  const pickStart = (startsAt: string) => {
+    setStart(startsAt)
+    setResource(null)
+    setSlotError(null)
+    bookLine({ starts_at: startsAt })
+    void price(linesNow(), appliedCoupon)
+  }
+  const pickPerson = (id: string | null) => {
+    if (!start) return
+    setResource(id)
+    bookLine(id ? { starts_at: start, resource_id: id } : { starts_at: start })
+    void price(linesNow(), appliedCoupon)
+  }
+  /** Another day, or the time went: nothing is chosen, and the day's starts load again. */
+  const pickServiceDay = (date: string) => {
+    const had = start !== null
+    setDay(date)
+    setStart(null)
+    setResource(null)
+    bookLine(null)
+    void loadStarts(date)
+    if (had) void price(linesNow(), appliedCoupon)
+  }
+
+  // The service's days, once (later days load on a pick).
+  useEffect(() => {
+    if (!service || closed) return
+    void loadDays()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once when the page opens
+  }, [])
+
+  const pickDate = (date: string) => {
+    const had = slotRef.current !== null
+    setSlotDate(date)
+    slotDateRef.current = date
+    setSlotsState('loading')
+    setDeliveryError(null)
+    slotRef.current = null
+    setDeliverySlot(null)
+    void loadSlots(date)
+    if (had && lines?.length) void price(linesNow(), appliedCoupon)
+  }
+
+  const pickSlot = (startsAt: string) => {
+    slotRef.current = startsAt
+    setDeliverySlot(startsAt)
+    setDeliveryError(null)
+    // The slot's day is the one the portions are counted on: price again with it.
+    if (lines?.length) void price(linesNow(), appliedCoupon)
+  }
+
+  const pickMethod = (id: string) => {
+    methodRef.current = id
+    setMethod(id)
+    setMethodError(null)
+    if (regionMethods.find((m) => m.id === id)?.kind === 'pickup' && slotRef.current) {
+      // A pickup takes no delivery time: the one chosen is let go.
+      slotRef.current = null
+      setDeliverySlot(null)
+      setDeliveryError(null)
+    }
+    if (lines?.length) void price(linesNow(), appliedCoupon)
   }
 
   const reloadRegions = async () => {
@@ -740,14 +986,16 @@ export function CheckoutView({
   }
 
   const issues = priced && (priced.status === 'priced' || priced.status === 'all_unavailable') ? priced.issues : {}
-  const unavailable = lines.filter((l) => issues[lineKey(l)]?.kind === 'unavailable')
+  const unavailable = lines.filter((l) => isLeftOut(issues[lineKey(l)]))
   const regionRequired = quote?.shipping?.basis === 'region_required'
+  const methodRequired = quote?.shipping?.basis === 'method_required'
   const codRefused = quote?.shipping?.cod === 'not_allowed'
   const minOrderLeft = quote?.min_order_remaining?.state === 'remaining' ? quote.min_order_remaining.amount : 0
   const canPlace =
     !!quote &&
     !busy &&
     !regionRequired &&
+    !methodRequired &&
     !codRefused &&
     minOrderLeft === 0 &&
     unavailable.length === 0 &&
@@ -795,23 +1043,37 @@ export function CheckoutView({
 
       <div className="plt-cart__layout plt-checkout__layout">
         <form id="plt-checkout-form" className="plt-checkout__form" noValidate onSubmit={submit}>
-          {booking ? (
+          {booking && rental ? (
+            <RentalStretch
+              number={1}
+              startsAt={rental.starts_at}
+              endsAt={rental.ends_at}
+              timeZone={booking.timeZone}
+              terms={quote?.booking?.rental ?? null}
+              changeHref={booking.backHref}
+              locale={locale}
+              copy={copy}
+              money={money}
+            />
+          ) : booking ? (
             <BookingPicker
               number={1}
-              days={days}
+              dates={days}
               day={day}
-              hour={hour}
+              starts={starts?.starts ?? null}
+              state={startsState}
+              chosen={start}
+              resource={resource}
+              timeZone={starts?.time_zone || timeZone}
               error={slotError}
               locale={locale}
               copy={copy}
-              onDay={(date) => {
-                setDay(date)
-                setHour(null)
-              }}
-              onHour={(h) => {
-                setHour(h)
-                setSlotError(null)
-              }}
+              onDay={pickServiceDay}
+              onStart={pickStart}
+              onResource={pickPerson}
+              onRetry={() => void (day ? loadStarts(day) : loadDays())}
+              terms={quote?.booking?.state === 'booked' ? quote.booking : null}
+              money={money}
             />
           ) : null}
           {sections.map((section, index) => {
@@ -882,10 +1144,37 @@ export function CheckoutView({
               </section>
             )
           })}
+          {regionMethods.length > 0 ? (
+            <MethodPicker
+              number={sections.length + first}
+              methods={regionMethods}
+              chosen={chosenMethod?.id ?? null}
+              error={methodError}
+              copy={copy}
+              money={money}
+              onPick={pickMethod}
+            />
+          ) : null}
+          {showSlots ? (
+            <SlotPicker
+              number={sections.length + first + (regionMethods.length > 0 ? 1 : 0)}
+              dates={slotList?.dates.length ? slotList.dates : (shop.slots?.dates ?? [])}
+              date={slotDate}
+              slots={slotList?.date === slotDate ? slotList.slots : null}
+              state={slotsState}
+              chosen={deliverySlot}
+              error={deliveryError}
+              locale={locale}
+              copy={copy}
+              onDate={pickDate}
+              onSlot={pickSlot}
+              onRetry={() => slotDate && pickDate(slotDate)}
+            />
+          ) : null}
           <section className="plt-checkout__section" aria-labelledby="plt-sec-payment">
             <h2 id="plt-sec-payment" className="plt-checkout__heading">
               <span className="plt-checkout__num" aria-hidden="true">
-                {sections.length + first}
+                {sections.length + first + (regionMethods.length > 0 ? 1 : 0) + (showSlots ? 1 : 0)}
               </span>
               {copy.payment}
             </h2>
@@ -917,6 +1206,7 @@ export function CheckoutView({
                 }
           }
           friend={{ code: quote?.referral_code ?? null, note: friendNote, onRemove: removeFriend }}
+          codeNote={codeNote}
           credit={
             session && quote && (quote.credit_balance ?? 0) > 0
               ? { balance: quote.credit_balance ?? 0, using: useCredit, onToggle: toggleCredit }
@@ -924,7 +1214,7 @@ export function CheckoutView({
           }
         >
           {priced?.status === 'winding_down' ? <p className="plt-alert">{copy.windingDown}</p> : null}
-          {priced?.status === 'failed' ? (
+          {priced?.status === 'failed' && !(service && !start && priced.code === 'booking_required') ? (
             <div className="plt-alert">
               <p>{priced.message || copy.failed}</p>
               <button
@@ -936,7 +1226,13 @@ export function CheckoutView({
               </button>
             </div>
           ) : null}
-          {codRefused ? <p className="plt-alert">{copy.codNotAllowed}</p> : null}
+          {codRefused ? (
+            <p className="plt-alert">
+              {chosenMethod?.cod === 'not_allowed' && regionMethods.some((m) => m.cod === 'allowed')
+                ? copy.codNotForMethod
+                : copy.codNotAllowed}
+            </p>
+          ) : null}
           {regionRequired && regions?.mode !== 'zones' ? (
             // The quote wants a governorate but the list did not load: offer it again rather than a dead end.
             <div className="plt-alert plt-checkout__blocker">

@@ -1,6 +1,9 @@
 'use client'
 
 import type { QuoteLive } from '@/core/contract'
+import { lineKey } from '@/core/modules/cart'
+import { LineAnswers } from '../line-inputs'
+import { DiscountRows, LineOffer } from '../offers'
 import type { CheckoutCopy } from './copy'
 
 type Props = {
@@ -20,6 +23,8 @@ type Props = {
   friend: { code: string | null; note: string | null; onRemove: () => void }
   /** Store credit, offered when the signed-in shopper has some (spec 2026-12-17 §8). */
   credit: { balance: number; using: boolean; onToggle: (use: boolean) => void } | null
+  /** Why the code sent went unused, or that it replaced the offers; null otherwise. */
+  codeNote?: string | null
   children: React.ReactNode
 }
 
@@ -27,8 +32,11 @@ const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
 
 /** The order as the backend priced it. No total is drawn while the shipping fee is unknown (region_required). */
-export function Summary({ quote, busy, copy, money, coupon, friend, credit, children }: Props) {
-  const regionRequired = quote?.shipping?.basis === 'region_required'
+export function Summary({ quote, busy, copy, money, coupon, friend, credit, codeNote = null, children }: Props) {
+  const codeUnused = quote?.code_state === 'not_applied'
+  // The fee is not known yet: no region, or the zone's methods and none chosen (not in the total either).
+  const regionRequired = quote?.shipping?.basis === 'region_required' || quote?.shipping?.basis === 'method_required'
+  const methodRequired = quote?.shipping?.basis === 'method_required'
   const eta = quote?.shipping?.eta
   return (
     <section className="plt-summary plt-checkout__summary" aria-label={copy.summary} aria-busy={busy}>
@@ -38,7 +46,7 @@ export function Summary({ quote, busy, copy, money, coupon, friend, credit, chil
           {quote.items.map((item) => {
             const options = Object.values(item.options ?? {}).join(' · ')
             return (
-              <li key={`${item.product_id}:${item.variant_id ?? ''}`} className="plt-mini-line">
+              <li key={lineKey(item)} className="plt-mini-line">
                 <span className="plt-mini-line__media">
                   {item.image ? <img src={item.image} alt="" width={56} height={56} /> : null}
                   <span className="plt-mini-line__qty" dir="ltr">
@@ -49,6 +57,8 @@ export function Summary({ quote, busy, copy, money, coupon, friend, credit, chil
                 <span className="plt-mini-line__body">
                   <span className="plt-mini-line__name">{item.name}</span>
                   {options ? <span className="plt-mini-line__options">{options}</span> : null}
+                  <LineAnswers inputs={item.inputs ?? []} words={copy} money={money} />
+                  <LineOffer item={item} words={copy} money={money} />
                 </span>
                 <span className="plt-mini-line__total">{money(item.total_amount)}</span>
               </li>
@@ -86,7 +96,15 @@ export function Summary({ quote, busy, copy, money, coupon, friend, credit, chil
               {coupon.error}
             </p>
           ) : null}
-          {coupon.applied && !coupon.error ? (
+          {coupon.applied && !coupon.error && codeUnused ? (
+            <p className="plt-note" role="status">
+              {codeNote}{' '}
+              <button type="button" className="plt-link" onClick={coupon.onRemove}>
+                {copy.couponRemove}
+              </button>
+            </p>
+          ) : null}
+          {coupon.applied && !coupon.error && !codeUnused ? (
             <p className="plt-note">
               {copy.couponApplied}: <bdi>{coupon.applied}</bdi>{' '}
               <button type="button" className="plt-link" onClick={coupon.onRemove}>
@@ -106,6 +124,8 @@ export function Summary({ quote, busy, copy, money, coupon, friend, credit, chil
         </p>
       ) : null}
       {friend.note ? <p className="plt-note">{friend.note}</p> : null}
+      {/* A friend's code the offers beat (no coupon box to carry the note), or a code used instead of the offers. */}
+      {codeNote && !(coupon?.applied && codeUnused) ? <p className="plt-note">{codeNote}</p> : null}
 
       {credit ? (
         <label className="plt-checkout__credit">
@@ -120,16 +140,11 @@ export function Summary({ quote, busy, copy, money, coupon, friend, credit, chil
             <dt>{copy.subtotal}</dt>
             <dd>{money(quote.subtotal_amount)}</dd>
           </div>
-          {quote.discount_amount > 0 ? (
-            <div data-testid="plt-discount">
-              <dt>{copy.discount}</dt>
-              <dd>−{money(quote.discount_amount)}</dd>
-            </div>
-          ) : null}
+          <DiscountRows quote={quote} fallback={copy.discount} money={money} />
           {quote.requires_shipping ? (
             <div data-testid="plt-shipping">
               <dt>{copy.shipping}</dt>
-              <dd>{regionRequired ? copy.chooseRegion : quote.shipping_amount === 0 ? copy.shippingFree : money(quote.shipping_amount)}</dd>
+              <dd>{methodRequired ? copy.chooseMethod : regionRequired ? copy.chooseRegion : quote.shipping_amount === 0 ? copy.shippingFree : money(quote.shipping_amount)}</dd>
             </div>
           ) : null}
           {regionRequired ? null : (

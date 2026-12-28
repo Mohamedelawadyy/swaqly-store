@@ -1,4 +1,5 @@
-import { isServices } from '@/core'
+import { cleanInputs, takesBookings } from '@/core'
+import { rentalBooking } from '@/core/modules/booking'
 import { cookies } from 'next/headers'
 import { env } from '@/env'
 import { localizedHref } from '@/core/shared/i18n'
@@ -23,10 +24,25 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
 const SAFE = /^[A-Za-z0-9-]{1,80}$/
 const one = (value: string | string[] | undefined): string | null =>
   typeof value === 'string' && SAFE.test(value) ? value : null
+/** A rental's instant from the product page: ISO-8601 with its offset, whole minutes; anything else is ignored. */
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:00)?([+-]\d{2}:\d{2}|Z)$/
+const instantParam = (value: string | string[] | undefined): string | null =>
+  typeof value === 'string' && INSTANT.test(value) ? value : null
+
+/** The service's answers (?inputs={json}, from the product page): unreadable ones are dropped; the quote checks the rest. */
+function answers(value: string | string[] | undefined) {
+  if (typeof value !== 'string' || value.length > 8000) return null
+  try {
+    return cleanInputs(JSON.parse(value))
+  } catch {
+    return null
+  }
+}
 
 /**
  * Booking a service (spec 2026-12-22 services booking): the checkout in booking mode, the one service from the address
- * (?product=&variant=&from=). Only a services store has it; elsewhere the theme's not-found page.
+ * (?product=&variant=&inputs=&from=). Only a services store has it; elsewhere the theme's not-found page.
+ * A rental (business-types §74.2), in any store: ?starts=&ends=&unit= add the stretch the quote priced to the line.
  */
 export default function BookPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return <BookContent params={params} searchParams={searchParams} />
@@ -40,15 +56,27 @@ async function BookContent({ params, searchParams }: { params: Params; searchPar
   // An unknown or closed store: the layout shows the platform's page instead.
   if (!bundle.ok) return null
   const info = bundle.value.store
-  if (!isServices(info)) {
+  const starts = instantParam(query.starts)
+  const ends = instantParam(query.ends)
+  const rental = !!starts && !!ends && Date.parse(starts) < Date.parse(ends)
+  if (!takesBookings(info) && !rental) {
     const mod = await loadTheme(bundle.value.theme.theme.key)
     return <ThemeMissing mod={mod} store={info} locale={locale} />
   }
-  const copy = checkoutCopy(locale, { booking: true })
+  const copy = checkoutCopy(locale, { booking: true, rental })
   const product = one(query.product)
   const from = one(query.from)
+  const inputs = answers(query.inputs)
   const booking: Booking = {
-    line: product ? { product_id: product, variant_id: one(query.variant), quantity: 1 } : null,
+    line: product
+      ? {
+          product_id: product,
+          variant_id: one(query.variant),
+          quantity: 1,
+          ...(inputs ? { inputs } : {}),
+          ...(rental ? { booking: rentalBooking(starts!, ends!, one(query.unit)) } : {}),
+        }
+      : null,
     backHref: localizedHref(locale, from ? `/products/${from}` : '/'),
     timeZone: info.timezone ?? null,
   }

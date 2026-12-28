@@ -29,5 +29,7 @@ export function shopOf(store: PublicStore, locale: Locale): CheckoutShop {
     checkoutFields: Array.isArray(store.checkout_fields) ? store.checkout_fields : [],
     // A backend without capabilities: coupons stay on, as before.
     coupons: store.capabilities?.coupons !== 'off',
+    // A menu store asks for a delivery time (backend reply 2026-12-25 §5.3).
+    slots: store.slots?.mode === 'required' && Array.isArray(store.slots.dates) ? { dates: store.slots.dates } : null,
   }
 }
