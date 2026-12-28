@@ -77,7 +77,7 @@ export async function mockOrders(page: Page, options: Options = {}): Promise<Req
     const confirmed = answer === 'confirm'
     return ok(route, {
       outcome: confirmed ? 'confirmed' : 'declined',
-      order: { ...tracked, status: confirmed ? 'confirmed' : 'cancelled', confirmation_can_answer: false },
+      order: { ...tracked, status: confirmed ? 'confirmed' : 'cancelled', confirmation_answer_state: 'closed' },
     })
   })
 

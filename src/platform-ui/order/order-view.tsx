@@ -5,12 +5,18 @@ import type { PublicOrder, StorefrontReviewsConfig } from '@/core/contract/curat
 import { answerConfirmation, trackOrder } from '@/core/modules/checkout'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
+import { LineAnswers } from '../line-inputs'
 import type { OrderCopy } from './copy'
+import { ExchangeRequests } from './exchange-requests'
+import { RentalExtend } from './rental-extend'
+import { RentalFacts } from './rental-facts'
+import { ServiceBooking } from './service-booking'
 import { endedAs, orderSteps } from './order-steps'
 
 /*
  * The order page (spec 2026-12-15 §7): thanks right after ordering (?placed=1), and tracking afterwards. The order is
  * fetched from the browser by its token. Every amount is the order's own; what is left to pay is due_amount.
+ * The number + phone lookup passes the order it found instead (access 'lookup'): read only, no link and no actions.
  */
 
 /** «قيّم مشترياتك» and the review form: loaded only for a delivered order of a store that takes reviews. */
@@ -21,7 +27,10 @@ type Props = {
   store: string
   locale: Locale
   deviceId: string | null
-  token: string
+  /** null: the lookup's order, given in `order`. */
+  token: string | null
+  /** An order already fetched (the lookup's); not fetched again. */
+  order?: PublicOrder | null
   placed: boolean
   copy: OrderCopy
   whatsapp?: string | null
@@ -43,6 +52,7 @@ export function OrderView({
   locale,
   deviceId,
   token,
+  order: given = null,
   placed,
   copy,
   whatsapp,
@@ -50,7 +60,7 @@ export function OrderView({
   review = false,
   reviewProduct = null,
 }: Props) {
-  const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
+  const [phase, setPhase] = useState<Phase>(given ? { kind: 'ready', order: given } : { kind: 'loading' })
   const [link, setLink] = useState('')
   const [copyState, setCopyState] = useState<'' | 'copied' | 'failed'>('')
   const [asking, setAsking] = useState(false)
@@ -64,6 +74,7 @@ export function OrderView({
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
+      if (!token) return
       setPhase({ kind: 'loading' })
       const result = await trackOrder(ctx, token, signal)
       if (signal?.aborted) return
@@ -74,15 +85,28 @@ export function OrderView({
   )
 
   useEffect(() => {
+    if (!token) return
     const controller = new AbortController()
     // The tracking link without ?placed=1: opened later, it should track, not thank again.
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- the page's own address is only known in the browser */
     setLink(`${location.origin}${location.pathname}`)
     void load(controller.signal)
     return () => controller.abort()
-  }, [load])
+  }, [load, token])
 
   const money = (minor: number, currency: string) => formatMoney(minor, currency, locale)
+  /** A menu store's delivery slot, on the store's clock as the instants carry it (their own offset). */
+  const slotOf = (o: { slot_starts_at?: string | null; slot_ends_at?: string | null }) => {
+    if (!o.slot_starts_at) return null
+    const day = o.slot_starts_at.slice(0, 10)
+    const [y, m, d] = day.split('-').map(Number)
+    const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+      Date.UTC(y!, m! - 1, d!, 12),
+    )
+    const from = o.slot_starts_at.slice(11, 16)
+    const to = o.slot_ends_at?.slice(11, 16)
+    return `${date}${locale === 'ar' ? '، ' : ', '}${from}${to ? `–${to}` : ''}`
+  }
   const date = (iso: string) => {
     const d = new Date(iso)
     return Number.isNaN(d.getTime())
@@ -100,6 +124,7 @@ export function OrderView({
   }
 
   const answer = async (choice: 'confirm' | 'decline') => {
+    if (!token) return
     setAnswering(true)
     setAnswerNote('')
     const result = await answerConfirmation(ctx, token, choice)
@@ -158,10 +183,19 @@ export function OrderView({
   }
 
   const order = phase.order
+  // The lookup's order: shown, but nothing can be done from it (the tracking link can).
+  const readOnly = !token || order.access === 'lookup'
   const steps = orderSteps(order)
   const ended = endedAs(order)
   const currency = order.currency
   const address = order.shipping_address
+  const slotText = slotOf(order)
+  // As it was shown when the order was placed (backend reply 2026-12-25 §5.1): right even if the store later moves.
+  const method = order.shipping_method ?? null
+  const point = method?.kind === 'pickup' ? method.pickup_point : null
+  const pointText = point ? [point.name_text, point.address].filter((p) => p && p.trim()).join(' — ') : ''
+  const methodName =
+    method && (method.kind === 'delivery' || method.kind === 'express') ? (method.name_text ?? method.name?.[locale] ?? '') : ''
   const addressText = address
     ? [
         address.street,
@@ -179,7 +213,9 @@ export function OrderView({
     <div className="plt-page plt-order">
       <header className="plt-order__head">
         <h1 className="plt-cart__title plt-order__title">
-          {placed ? fill(copy.thanks, { name: order.customer_name }) : fill(copy.orderTitle, { number: order.number })}
+          {placed
+            ? fill(copy.thanks, { name: order.customer_name ?? '' })
+            : fill(copy.orderTitle, { number: order.number })}
         </h1>
         {placed ? <p className="plt-order__lead">{copy.thanksNote}</p> : null}
         <div className="plt-order__meta">
@@ -199,29 +235,31 @@ export function OrderView({
         </div>
       </header>
 
-      <section className="plt-order__card plt-order__link" aria-labelledby="plt-order-link">
-        <h2 id="plt-order-link" className="plt-order__h2">
-          {copy.linkTitle}
-        </h2>
-        <div className="plt-coupon__row">
-          <input
-            className="plt-input"
-            readOnly
-            dir="ltr"
-            value={link}
-            aria-labelledby="plt-order-link"
-            onFocus={(e) => e.target.select()}
-          />
-          <button type="button" className="plt-button plt-button--quiet" onClick={() => void copyLink()}>
-            {copy.copyLink}
-          </button>
-        </div>
-        <p className="plt-note" role="status" aria-live="polite">
-          {copyState === 'copied' ? copy.copied : copyState === 'failed' ? copy.copyFailed : copy.linkHint}
-        </p>
-      </section>
+      {readOnly ? null : (
+        <section className="plt-order__card plt-order__link" aria-labelledby="plt-order-link">
+          <h2 id="plt-order-link" className="plt-order__h2">
+            {copy.linkTitle}
+          </h2>
+          <div className="plt-coupon__row">
+            <input
+              className="plt-input"
+              readOnly
+              dir="ltr"
+              value={link}
+              aria-labelledby="plt-order-link"
+              onFocus={(e) => e.target.select()}
+            />
+            <button type="button" className="plt-button plt-button--quiet" onClick={() => void copyLink()}>
+              {copy.copyLink}
+            </button>
+          </div>
+          <p className="plt-note" role="status" aria-live="polite">
+            {copyState === 'copied' ? copy.copied : copyState === 'failed' ? copy.copyFailed : copy.linkHint}
+          </p>
+        </section>
+      )}
 
-      {order.confirmation_can_answer ? (
+      {!readOnly && order.confirmation_answer_state === 'open' ? (
         <section className="plt-order__card plt-order__ask" aria-labelledby="plt-order-ask">
           <h2 id="plt-order-ask" className="plt-order__h2">
             {copy.askConfirm}
@@ -288,9 +326,69 @@ export function OrderView({
           ))}
         </ol>
         {ended ? <p className={`plt-badge plt-badge--${ended} plt-order-steps__ended`}>{copy.status[ended]}</p> : null}
+        {order.status === 'ready_for_pickup' ? <p className="plt-note">{copy.readyForPickup}</p> : null}
       </section>
 
-      {order.status === 'delivered' && reviews?.enabled ? (
+      {order.booking?.rental ? (
+        <RentalFacts
+          booking={order.booking}
+          rental={order.booking.rental}
+          locale={locale}
+          copy={copy}
+          money={money}
+          extend={
+            !readOnly &&
+            order.booking.rental.role === 'first' &&
+            order.booking.state === 'booked' &&
+            !order.booking.rental.handed_back_at ? (
+              <RentalExtend
+                orderNumber={order.number}
+                rental={order.booking.rental}
+                timeZone={order.booking.time_zone || 'Africa/Cairo'}
+                ctx={ctx}
+                locale={locale}
+                copy={copy}
+                money={money}
+                onReload={() => {
+                  if (token) void trackOrder(ctx, token).then((r) => r.ok && setPhase({ kind: 'ready', order: r.data }))
+                }}
+              />
+            ) : null
+          }
+        />
+      ) : order.booking ? (
+        <ServiceBooking
+          booking={order.booking}
+          productId={order.items[0]?.product_id ?? null}
+          token={token}
+          readOnly={readOnly}
+          ctx={ctx}
+          locale={locale}
+          copy={copy}
+          onOrder={(next) => setPhase({ kind: 'ready', order: next })}
+          onReload={() => {
+            if (token) void trackOrder(ctx, token).then((r) => r.ok && setPhase({ kind: 'ready', order: r.data }))
+          }}
+        />
+      ) : null}
+
+      <ExchangeRequests
+        order={order}
+        token={token}
+        readOnly={readOnly}
+        ctx={ctx}
+        locale={locale}
+        copy={copy}
+        money={money}
+        date={date}
+        onOrder={(next) => setPhase({ kind: 'ready', order: next })}
+        // Read again in place: the page stays, so the note about why stays with it.
+        onReload={() => {
+          if (token) void trackOrder(ctx, token).then((r) => r.ok && setPhase({ kind: 'ready', order: r.data }))
+        }}
+      />
+
+      {token && !readOnly && order.status === 'delivered' && reviews?.enabled ? (
         <Suspense fallback={null}>
           <OrderReviews
             ctx={ctx}
@@ -323,6 +421,8 @@ export function OrderView({
                   <span className="plt-mini-line__body">
                     <span className="plt-mini-line__name">{item.name}</span>
                     {options ? <span className="plt-mini-line__options">{options}</span> : null}
+                    {/* Hidden (null) on a lookup's read-only view. */}
+                    <LineAnswers inputs={item.inputs ?? []} words={copy} money={(minor) => money(minor, currency)} />
                     <span className="plt-mini-line__options" dir="ltr">
                       {item.quantity} × {money(item.unit_amount, currency)}
                     </span>
@@ -404,7 +504,26 @@ export function OrderView({
                 {copy.cod} · {copy.paymentStatus[order.payment_status] ?? order.payment_status}
               </dd>
             </div>
-            {addressText ? (
+            {methodName ? (
+              <div>
+                <dt>{copy.deliveryMethod}</dt>
+                <dd>{methodName}</dd>
+              </div>
+            ) : null}
+            {pointText ? (
+              <div data-testid="plt-order-pickup">
+                <dt>{copy.pickupFrom}</dt>
+                <dd>{pointText}</dd>
+              </div>
+            ) : null}
+            {slotText ? (
+              <div>
+                <dt>{copy.deliveryTime}</dt>
+                <dd>{slotText}</dd>
+              </div>
+            ) : null}
+            {/* A pickup still carries the address it was asked for (backend gap): where to collect is what counts. */}
+            {addressText && !pointText ? (
               <div>
                 <dt>{copy.address}</dt>
                 <dd>{addressText}</dd>

@@ -34,6 +34,21 @@ describe('orderSteps', () => {
     expect(endedAs(order)).toBe('cancelled')
   })
 
+  it('a pickup order is never shipped: ready for pickup, then collected', () => {
+    const pickup = { kind: 'pickup' as const }
+    const order = { status: 'ready_for_pickup' as const, shipping_method: pickup, timeline: [at('pending', 'a'), at('processing', 'b'), at('ready_for_pickup', 'c')] }
+    expect(orderSteps(order).map((s) => [s.key, s.state])).toEqual([
+      ['pending', 'done'],
+      ['confirmed', 'done'],
+      ['processing', 'done'],
+      ['ready_for_pickup', 'current'],
+      ['collected', 'todo'],
+    ])
+    // Not yet ready: known by its method alone.
+    expect(orderSteps({ status: 'confirmed', shipping_method: pickup, timeline: [] }).map((s) => s.key)).toContain('collected')
+    expect(orderSteps({ status: 'collected', timeline: [] }).at(-1)).toEqual({ key: 'collected', state: 'current', at: null })
+  })
+
   it('a returned order reached delivery first', () => {
     const order = {
       status: 'returned' as const,

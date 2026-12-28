@@ -3,7 +3,9 @@ import { env } from '@/env'
 import { loadStoreBundle } from '@/lib/data'
 import { localeParam } from '@/lib/locale-param'
 import { DEVICE_COOKIE } from '@/lib/request'
+import { isRestaurant, isServices } from '@/core'
 import { lookupCopy } from '@/platform-ui/lookup/copy'
+import { orderCopy } from '@/platform-ui/order/copy'
 import { LookupView } from '@/platform-ui/lookup/lookup-view'
 import { NoScriptNote } from '@/platform-ui/no-script-note'
 import '@/platform-ui/platform.css'
@@ -41,6 +43,10 @@ async function OrdersContent({ params }: { params: Params }) {
         deviceId={jar.get(DEVICE_COOKIE)?.value ?? null}
         whatsapp={bundle.value.store.contact?.whatsapp ?? null}
         copy={copy}
+        orderCopy={orderCopy(locale, {
+          delivery: isRestaurant(bundle.value.store),
+          booking: isServices(bundle.value.store),
+        })}
       />
     </>
   )
