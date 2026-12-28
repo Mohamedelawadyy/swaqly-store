@@ -11,3 +11,4 @@ test-results/
 *.tsbuildinfo
 public/themes/
 .playwright-mcp/
+/docs/
