@@ -1,7 +1,9 @@
 import type { Locale } from '@/core/shared/i18n'
+import { INPUT_WORDS, type InputWords } from '../line-inputs'
+import { OFFER_WORDS, type OfferWords } from '../offers'
 
 /** The cart page's words. Templates: {n} a number, {amount} money, {name} a product name, {store} the store. */
-export interface CartCopy {
+export interface CartCopy extends OfferWords, InputWords {
   title: string
   pageTitle: string
   loading: string
@@ -15,6 +17,9 @@ export interface CartCopy {
   quantityLabel: string
   unitPrice: string
   unavailable: string
+  /** daily_limit_reached: the menu's portions for the day ran out, or the day is closed. */
+  soldOutToday: string
+  dayClosed: string
   unavailableName: string
   onlyLeft: string
   quantityReduced: string
@@ -41,6 +46,8 @@ export interface CartCopy {
 }
 
 const ar: CartCopy = {
+  ...OFFER_WORDS.ar,
+  ...INPUT_WORDS.ar,
   title: 'سلة التسوق',
   pageTitle: 'سلة التسوق | {store}',
   loading: 'بنجهّز سلتك…',
@@ -54,6 +61,8 @@ const ar: CartCopy = {
   quantityLabel: 'كمية {name}',
   unitPrice: 'سعر القطعة',
   unavailable: 'مش متاح دلوقتي',
+  soldOutToday: 'الكمية بتاعة اليوم ده خلصت',
+  dayClosed: 'الصنف ده مش متاح في اليوم ده',
   unavailableName: 'منتج مش متاح',
   onlyLeft: 'متاح {n} بس',
   quantityReduced: 'الكمية نزلت لـ {n}',
@@ -80,6 +89,8 @@ const ar: CartCopy = {
 }
 
 const en: CartCopy = {
+  ...OFFER_WORDS.en,
+  ...INPUT_WORDS.en,
   title: 'Your cart',
   pageTitle: 'Cart | {store}',
   loading: 'Getting your cart ready…',
@@ -93,6 +104,8 @@ const en: CartCopy = {
   quantityLabel: 'Quantity of {name}',
   unitPrice: 'Unit price',
   unavailable: 'Not available',
+  soldOutToday: "Sold out for the day",
+  dayClosed: "Not available on that day",
   unavailableName: 'Product not available',
   onlyLeft: 'Only {n} available',
   quantityReduced: 'Quantity reduced to {n}',

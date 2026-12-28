@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartLine, QuoteLive } from '@/core/contract'
 import {
   clearCoupon,
+  keyOfLine,
   lineKey,
   readCart,
   readCoupon,
@@ -14,9 +15,11 @@ import {
   subscribeCart,
   type LineKey,
 } from '@/core/modules/cart'
-import { fetchQuote, priceCart, type PricedCart } from '@/core/modules/checkout'
+import { fetchQuote, isLeftOut, priceCart, type PricedCart } from '@/core/modules/checkout'
 import { localizedHref, type Locale } from '@/core/shared/i18n'
 import { formatMoney } from '@/core/shared/money'
+import { InputProblems, inputLabels, LineAnswers } from '../line-inputs'
+import { codeNoteOf, DiscountRows, LineOffer, PairedProducts } from '../offers'
 import type { CartCopy } from './copy'
 
 /*
@@ -36,12 +39,10 @@ type Props = {
   coupons: boolean
 }
 type QuoteItem = QuoteLive['items'][number]
-type Known = Pick<QuoteItem, 'name' | 'options' | 'image'>
+type Known = Pick<QuoteItem, 'name' | 'options' | 'image'> & { labels: Record<string, string> }
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ''))
-
-const keyOf = (l: CartLine): LineKey => ({ product_id: l.product_id, variant_id: l.variant_id ?? null })
 
 export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Props) {
   const [lines, setLines] = useState<CartLine[] | null>(null)
@@ -52,6 +53,8 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   const [couponError, setCouponError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState(false)
   const [announce, setAnnounce] = useState('')
+  /** code_state not_applied (why the code went unused) or code_saves_more (it replaced the offers). */
+  const [codeNote, setCodeNote] = useState<string | null>(null)
 
   /** Names and pictures from earlier answers, for a line the latest answer left out (unavailable now). */
   const [known, setKnown] = useState<Record<string, Known>>({})
@@ -92,21 +95,24 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
 
       if (result.status === 'priced') {
         const seen = Object.fromEntries(
-          result.quote.items.map((i) => [lineKey(i), { name: i.name, options: i.options, image: i.image }]),
+          result.quote.items.map((i) => [lineKey(i), { name: i.name, options: i.options, image: i.image, labels: inputLabels(i.inputs ?? []) }]),
         )
         setKnown((before) => ({ ...before, ...seen }))
+        const note = codeNoteOf(result.quote, coupon && !result.couponIssue ? coupon : null, copy)
+        setCodeNote(note)
         const lowered = Object.entries(result.quantities)
         if (lowered.length) {
           own(() => {
             for (const [key, quantity] of lowered) {
               const line = current.find((l) => lineKey(l) === key)
-              if (line) setLineQuantity(window, host(), keyOf(line), quantity)
+              if (line) setLineQuantity(window, host(), keyOfLine(line), quantity)
             }
           })
           setLines(readCart(window, host()))
           setAnnounce(fill(copy.quantityReduced, { n: lowered[0]![1] }))
         } else {
-          setAnnounce(opts.couponJustTried && !result.couponIssue ? copy.couponApplied : copy.totalUpdated)
+          const unused = result.quote.code_state === 'not_applied' && note
+          setAnnounce(opts.couponJustTried && !result.couponIssue ? (unused ? note : copy.couponApplied) : copy.totalUpdated)
         }
       }
       if ((result.status === 'priced' || result.status === 'all_unavailable') && coupon) {
@@ -170,7 +176,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   }, [lines])
 
   const changeQuantity = (line: CartLine, quantity: number) => {
-    const saved = own(() => setLineQuantity(window, host(), keyOf(line), quantity))
+    const saved = own(() => setLineQuantity(window, host(), keyOfLine(line), quantity))
     if (!saved.ok) {
       setSaveError(true)
       return
@@ -217,7 +223,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
   const issues = priced && (priced.status === 'priced' || priced.status === 'all_unavailable') ? priced.issues : {}
   const quote = priced?.status === 'priced' ? priced.quote : null
   const items = useMemo(() => new Map((quote?.items ?? []).map((i) => [lineKey(i), i])), [quote])
-  const unavailable = (lines ?? []).filter((l) => issues[lineKey(l)]?.kind === 'unavailable')
+  const unavailable = (lines ?? []).filter((l) => isLeftOut(issues[lineKey(l)]))
 
   if (lines === null || (priced === null && lines.length > 0)) {
     return <p className="plt-cart__loading" data-plt-waiting="">{copy.loading}</p>
@@ -244,6 +250,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
     quote?.free_shipping_remaining?.state === 'remaining' ? quote.free_shipping_remaining.amount : 0
   const canCheckout = !!quote && !busy && unavailable.length === 0 && quote.can_place !== false && minOrderLeft === 0
   const count = lines.reduce((sum, l) => sum + l.quantity, 0)
+  const codeUnused = quote?.code_state === 'not_applied'
 
   return (
     <div className="plt-cart">
@@ -264,9 +271,9 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
           {lines.map((line) => {
             const key = lineKey(line)
             const item = items.get(key)
-            const info: Known | undefined = item ?? known[key]
+            const info: Known | undefined = (item ? { ...item, labels: inputLabels(item.inputs ?? []) } : undefined) ?? known[key]
             const issue = issues[key]
-            const isUnavailable = issue?.kind === 'unavailable'
+            const isUnavailable = isLeftOut(issue)
             const name = info?.name ?? copy.unavailableName
             const options = Object.values(info?.options ?? {}).join(' · ')
             return (
@@ -288,7 +295,15 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
                     {name}
                   </h2>
                   {options ? <p className="plt-line__options">{options}</p> : null}
-                  {isUnavailable ? <p className="plt-line__issue">{copy.unavailable}</p> : null}
+                  {item && !windingDown ? (
+                    <LineOffer item={item} words={copy} money={(minor) => money(minor, quote!.currency)} />
+                  ) : null}
+                  {item ? <LineAnswers inputs={item.inputs ?? []} words={copy} money={(minor) => money(minor, quote!.currency)} /> : null}
+                  {issue?.kind === 'unavailable' ? <p className="plt-line__issue">{copy.unavailable}</p> : null}
+                  {issue?.kind === 'today_out' ? (
+                    <p className="plt-line__issue">{issue.closed ? copy.dayClosed : copy.soldOutToday}</p>
+                  ) : null}
+                  {issue?.kind === 'inputs' ? <InputProblems problems={issue.problems} labels={info?.labels ?? {}} words={copy} /> : null}
                   {issue?.kind === 'reduced' ? (
                     <p className="plt-line__issue">{fill(copy.onlyLeft, { n: issue.to })}</p>
                   ) : null}
@@ -332,7 +347,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
                     type="button"
                     className="plt-link"
                     aria-label={fill(copy.removeLabel, { name })}
-                    onClick={() => remove([keyOf(line)])}
+                    onClick={() => remove([keyOfLine(line)])}
                   >
                     {copy.remove}
                   </button>
@@ -363,12 +378,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
                 <dt>{copy.subtotal}</dt>
                 <dd>{money(quote.subtotal_amount, quote.currency)}</dd>
               </div>
-              {quote.discount_amount > 0 ? (
-                <div data-testid="plt-discount">
-                  <dt>{copy.discount}</dt>
-                  <dd>−{money(quote.discount_amount, quote.currency)}</dd>
-                </div>
-              ) : null}
+              <DiscountRows quote={quote} fallback={copy.discount} money={(minor) => money(minor, quote.currency)} />
               <div data-testid="plt-shipping">
                 <dt>{copy.shipping}</dt>
                 <dd>
@@ -412,7 +422,15 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
                   {couponError}
                 </p>
               ) : null}
-              {appliedCoupon && !couponError ? (
+              {appliedCoupon && !couponError && codeUnused ? (
+                <p className="plt-note" role="status">
+                  {codeNote}{' '}
+                  <button type="button" className="plt-link" onClick={removeCoupon}>
+                    {copy.couponRemove}
+                  </button>
+                </p>
+              ) : null}
+              {appliedCoupon && !couponError && !codeUnused ? (
                 <p className="plt-note">
                   {copy.couponApplied}: <bdi>{appliedCoupon}</bdi>{' '}
                   <button type="button" className="plt-link" onClick={removeCoupon}>
@@ -422,6 +440,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
               ) : null}
             </form>
           ) : null}
+          {codeNote && !codeUnused ? <p className="plt-note">{codeNote}</p> : null}
 
           {unavailable.length > 0 ? (
             <div className="plt-note">
@@ -429,7 +448,7 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
               <button
                 type="button"
                 className="plt-button plt-button--quiet"
-                onClick={() => remove(unavailable.map(keyOf))}
+                onClick={() => remove(unavailable.map(keyOfLine))}
               >
                 {copy.removeUnavailable}
               </button>
@@ -447,6 +466,14 @@ export function CartView({ apiUrl, store, locale, deviceId, copy, coupons }: Pro
           )}
         </section>
       </div>
+      {quote && !windingDown ? (
+        <PairedProducts
+          cards={quote.frequently_bought_together}
+          locale={locale}
+          words={copy}
+          money={money}
+        />
+      ) : null}
     </div>
   )
 }

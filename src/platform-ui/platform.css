@@ -655,6 +655,118 @@
   color: var(--_muted);
   font-size: 0.8125rem;
 }
+.plt-line-offer {
+  display: block;
+  color: var(--_ok);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+/* A line's answers to the product's questions: the question muted, the answer as typed. */
+.plt-answers {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+}
+.plt-answers__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.plt-answers__row dt {
+  color: var(--_muted);
+}
+.plt-answers__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.plt-answers__extra {
+  color: var(--_muted);
+}
+.plt-answers__problems {
+  margin: 0 0 0.25rem;
+  padding-inline-start: 1.1rem;
+}
+/* The quote's frequently_bought_together: a quiet band under the cart, swiped sideways on a phone. */
+.plt-paired {
+  margin-top: 2rem;
+  padding: 1.25rem 1rem;
+  border-radius: var(--_radius-l);
+  background: var(--_soft);
+}
+.plt-paired__title {
+  margin: 0 0 0.875rem;
+  font-size: 1.0625rem;
+}
+.plt-paired__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(15rem, 80%);
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+@media (width >= 40rem) {
+  .plt-paired__list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    overflow: visible;
+  }
+}
+.plt-paired__card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem;
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  scroll-snap-align: start;
+}
+.plt-paired__media {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--_radius);
+  background: var(--_bg);
+  overflow: hidden;
+}
+.plt-paired__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.plt-paired__body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.125rem;
+}
+.plt-paired__name {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plt-paired__name:hover {
+  text-decoration: underline;
+}
+.plt-paired__price {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.plt-paired__was {
+  margin-inline-start: 0.375rem;
+  color: var(--_muted);
+}
+.plt-paired__action {
+  flex: none;
+}
 .plt-mini-line__total {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1545,6 +1657,33 @@
   grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
   gap: 0.5rem;
 }
+/* Moving a booking on the tracking page: the picker inside the booking's card. */
+.plt-booking-move {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--_line);
+}
+.plt-booking-move__title {
+  margin: 0;
+  font-size: 1rem;
+}
+/* The people or places free at the chosen start, then what the booking binds the shopper to. */
+.plt-booking__people {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.plt-booking__terms {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  color: var(--_muted);
+  font-size: 0.9375rem;
+}
 .plt-slot {
   display: grid;
   justify-items: center;
@@ -1580,4 +1719,135 @@
 }
 .plt-slot[aria-pressed='true'] .plt-slot__top {
   color: inherit;
+}
+/* A delivery slot that cannot be chosen: greyed, with why under the time. */
+.plt-slot:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  color: var(--_muted);
+  background: transparent;
+}
+.plt-slot:disabled:hover {
+  border-color: var(--_line);
+}
+.plt-slot__why {
+  font-size: 0.75rem;
+}
+
+/* Delivery methods at checkout (backend reply 2026-12-25 §5.1): a radio card each, the fee on the line's end. */
+.plt-methods {
+  display: grid;
+  gap: 0.5rem;
+}
+.plt-method {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+  background: var(--_surface);
+  cursor: pointer;
+}
+.plt-method--only {
+  cursor: default;
+}
+.plt-method:has(input:checked) {
+  border-color: var(--_primary);
+  box-shadow: inset 0 0 0 1px var(--_primary);
+  background: var(--_soft);
+}
+.plt-method:has(input:focus-visible) {
+  outline: 2px solid var(--_primary);
+  outline-offset: 2px;
+}
+.plt-method input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  accent-color: var(--_primary);
+}
+.plt-method__body {
+  flex: 1;
+}
+.plt-method__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.plt-method__fee {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.plt-method__place {
+  font-size: 0.9375rem;
+}
+
+/* Exchange requests on the tracking page (backend reply 2026-12-25 §7.2). */
+.plt-exchanges {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plt-exchange {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--_line);
+  border-radius: var(--_radius);
+}
+.plt-exchange__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.plt-exchange__lines {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plt-exchange__lines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.plt-exchange__money {
+  margin: 0;
+  font-weight: 700;
+}
+.plt-exchange__note {
+  margin: 0;
+  color: var(--_muted);
+  white-space: pre-line;
+}
+
+/* A rental's stretch on /book (business-types §74.2). */
+.plt-rental {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+.plt-rental dt {
+  color: var(--_muted);
+  font-size: 0.875rem;
+}
+.plt-rental dd {
+  margin: 0;
+  font-weight: 700;
+}
+.plt-rental__terms {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.75rem 0;
+  padding-inline-start: 1.25rem;
+  color: var(--_muted);
+  font-size: 0.9375rem;
 }

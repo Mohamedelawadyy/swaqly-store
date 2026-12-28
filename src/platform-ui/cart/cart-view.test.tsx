@@ -20,7 +20,7 @@ const copy = cartCopy('en')
 const egp = (minor: number) => formatMoney(minor, 'EGP', 'en')
 const text = (s: string) => s.replace(/\s+/g, ' ')
 
-type Line = { product_id: string; variant_id: string | null; quantity: number }
+type Line = { product_id: string; variant_id: string | null; quantity: number; inputs?: Record<string, string | number> }
 const seed = (lines: Line[], coupon?: string) => {
   localStorage.setItem(cartKey(location.host), JSON.stringify(lines))
   if (coupon) localStorage.setItem(couponKey(location.host), coupon)
@@ -303,6 +303,132 @@ describe('CartView', () => {
     expect(await screen.findByText(copy.cantSave)).toBeInTheDocument()
     expect(screen.getByLabelText('Quantity of قميص قطن أبيض')).toHaveTextContent('1')
     spy.mockRestore()
+  })
+})
+
+describe('offers, codes and products bought together', () => {
+  const PAIRED_SIMPLE = '01a20f95-0000-7000-8000-00000000c0de'
+  const quoteData = (over: Record<string, unknown>) => ({ success: true, message: 'ok', errors: null, code: null, data: { ...quoteFixture, ...over } })
+  const serve = (over: Record<string, unknown>) =>
+    server.use(
+      http.post(QUOTE, async ({ request }) => {
+        calls.push((await request.json()) as { items: Line[]; coupon_code?: string })
+        return answer(200, quoteData(over))
+      }),
+    )
+  const cards = [
+    {
+      id: PAIRED_SIMPLE,
+      slug: 'leather-belt',
+      name: 'Leather belt',
+      image: null,
+      price: { amount: 25000, compare_at_amount: 30000, currency: 'EGP' },
+      purchase: 'simple',
+    },
+    {
+      id: '01a20f95-0000-7000-8000-0000000000aa',
+      slug: 'cotton-socks',
+      name: 'Cotton socks',
+      image: null,
+      price: { amount: 9000, compare_at_amount: null, currency: 'EGP' },
+      purchase: 'has_variants',
+    },
+  ]
+
+  it('each discount by its name, and the line an offer covers', async () => {
+    seed([shirt(S, 2)])
+    serve({
+      items: [{ ...quoteFixture.items[0]!, offer_id: 'of-1', offer_quantity: 2, offer_discount_amount: 15000 }],
+      discount_amount: 15000,
+      discount_lines: [
+        { source: 'offer', offer_id: 'of-1', offer_kind: 'quantity_tiers', code: '', label: { ar: '', en: 'Buy 2, save' }, label_text: 'Buy 2, save', amount: 15000, items: [] },
+      ],
+    })
+    renderCart()
+    const row = await screen.findByTestId('plt-discount')
+    expect(text(row.textContent!)).toContain('Buy 2, save')
+    expect(text(screen.getByText(new RegExp(copy.offerOnLine)).textContent!)).toContain(text(egp(15000)))
+  })
+
+  it('a coupon the offer beats: said why instead of «applied»', async () => {
+    seed([shirt(S, 2)], 'SAVE10')
+    serve({ code_state: 'not_applied', code_reason: 'minimum_after_offers', coupon_code: null })
+    renderCart()
+    expect(await screen.findByText(copy.codeNotUsed.minimum_after_offers.replace('{code}', 'SAVE10'), { exact: false })).toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(`^${copy.couponApplied}`))).toBeNull()
+  })
+
+  it('adds a product with no options in one tap, and sends one with options to its page', async () => {
+    seed([shirt(S, 1)])
+    serve({ frequently_bought_together: cards })
+    renderCart()
+    const band = await screen.findByRole('region', { name: copy.boughtTogether })
+    expect(within(band).getByRole('link', { name: 'Choose an option for Cotton socks' })).toHaveAttribute('href', '/en/products/cotton-socks')
+    const before = calls.length
+    fireEvent.click(within(band).getByRole('button', { name: 'Add Leather belt to the cart' }))
+    expect(readCart(window, location.host)).toContainEqual({ product_id: PAIRED_SIMPLE, variant_id: null, quantity: 1 })
+    await waitFor(() => expect(calls.length).toBeGreaterThan(before))
+    expect(calls.at(-1)!.items).toHaveLength(2)
+    expect(screen.getByText('Leather belt added to the cart')).toBeInTheDocument()
+  })
+
+  it('no band while the quote lists none', async () => {
+    seed([shirt(S, 1)])
+    renderCart()
+    await screen.findByRole('link', { name: copy.checkout })
+    expect(screen.queryByRole('region', { name: copy.boughtTogether })).toBeNull()
+  })
+})
+
+describe("the shopper's answers", () => {
+  const answer1 = { key: 'name', label: { ar: 'الاسم', en: 'Name' }, label_text: 'Name', kind: 'text', value: 'Mona', value_label: { ar: 'Mona', en: 'Mona' }, value_text: 'Mona', extra_price_amount: 5000 }
+
+  it('each line shows its answers and what they add', async () => {
+    seed([{ ...shirt(S, 1), inputs: { name: 'Mona' } }])
+    server.use(
+      http.post(QUOTE, () =>
+        answer(200, { success: true, message: 'ok', errors: null, code: null, data: { ...quoteFixture, items: [{ ...quoteFixture.items[0]!, quantity: 1, inputs: [answer1], inputs_extra_amount: 5000 }] } }),
+      ),
+    )
+    renderCart()
+    expect(await screen.findByText('Name:')).toBeInTheDocument()
+    expect(screen.getByText('Mona')).toBeInTheDocument()
+    expect(screen.getByText(`+${text(egp(5000))} per piece`, { exact: false, normalizer: text })).toBeInTheDocument()
+  })
+
+  it('refused answers: the line says which and why, is held back, and checkout waits', async () => {
+    seed([{ ...shirt(S, 1), inputs: { name: 'A very long name' } }, shirt(M, 1)])
+    let n = 0
+    server.use(
+      http.post(QUOTE, () => {
+        n++
+        return n === 1
+          ? answer(422, { success: false, message: 'bad', data: null, code: 'product_inputs_invalid', errors: { items: [{ product_id: SHIRT, variant_id: S, key: 'name', reason: 'too_long', max_length: 10 }] } })
+          : answer(200, { success: true, message: 'ok', errors: null, code: null, data: quoteFixture })
+      }),
+    )
+    renderCart()
+    expect(await screen.findByText('«name» is longer than 10 characters.')).toBeInTheDocument()
+    expect(screen.getByText(copy.inputFix)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: copy.checkout })).toBeDisabled()
+  })
+})
+
+describe("a daily menu's portions", () => {
+  it('a line whose portions ran out today says so, and checkout waits', async () => {
+    seed([shirt(S, 1), shirt(M, 1)])
+    let n = 0
+    server.use(
+      http.post(QUOTE, () => {
+        n++
+        return n === 1
+          ? answer(422, { success: false, message: 'gone', data: null, code: 'daily_limit_reached', errors: { date: '2026-12-26', items: [{ product_id: SHIRT, name: 'x', requested: 2, left: 0, status: 'sold_out' }] } })
+          : answer(200, { success: true, message: 'ok', errors: null, code: null, data: quoteFixture })
+      }),
+    )
+    renderCart()
+    expect(await screen.findAllByText(copy.soldOutToday)).toHaveLength(2)
+    expect(screen.getByRole('button', { name: copy.checkout })).toBeDisabled()
   })
 })
 
